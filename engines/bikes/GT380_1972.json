@@ -1,0 +1,92 @@
+{
+  "name": "GT380",
+  "year": 1972,
+  "kind": "2ストローク",
+  "engine": {
+    "displacementCc": 371,
+    "cycle": 1,
+    "compressionRatio": 7.2,
+    "idleRpm": 1200,
+    "redlineRpm": 8000,
+    "torqueCurve": [
+      {
+        "rpm": 1000,
+        "torqueNewtonMeters": 16
+      },
+      {
+        "rpm": 3000,
+        "torqueNewtonMeters": 24
+      },
+      {
+        "rpm": 5000,
+        "torqueNewtonMeters": 32
+      },
+      {
+        "rpm": 6500,
+        "torqueNewtonMeters": 37.3
+      },
+      {
+        "rpm": 7500,
+        "torqueNewtonMeters": 35.6
+      },
+      {
+        "rpm": 8500,
+        "torqueNewtonMeters": 22
+      },
+      {
+        "rpm": 9500,
+        "torqueNewtonMeters": 8
+      },
+      {
+        "rpm": 10500,
+        "torqueNewtonMeters": 0
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.0096,
+    "low": 0.0061,
+    "high": 0.0161
+  },
+  "closedLoss": {
+    "standing": 3.6,
+    "perThousandRpm": 0.57
+  },
+  "clutchTorque": 50,
+  "pipes": [
+    {
+      "id": "CHAMBER",
+      "name": "チャンバー",
+      "sound": "GT380_1972_CHAMBER",
+      "lufs": [
+        -40.79,
+        -43.86,
+        -50.75,
+        -63.6
+      ]
+    },
+    {
+      "id": "STRAIGHT",
+      "name": "3本直管",
+      "sound": "GT380_1972_STRAIGHT",
+      "lufs": [
+        -34.39,
+        -35.98,
+        -39.45,
+        -47.59
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "純正 4本出し",
+      "sound": "GT380_1972_STOCK",
+      "lufs": [
+        -46.01,
+        -49.43,
+        -56.27,
+        -68.4
+      ]
+    }
+  ],
+  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500 (another table 6,700), primary ratio 2.576. Estimated: every other point of the torque curve, the idle and the red zone. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html lufs: tools/bike-loudness.mjs."
+}

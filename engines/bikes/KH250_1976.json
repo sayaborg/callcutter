@@ -1,0 +1,92 @@
+{
+  "name": "KH250",
+  "year": 1976,
+  "kind": "2ストローク",
+  "engine": {
+    "displacementCc": 249,
+    "cycle": 1,
+    "compressionRatio": 7.5,
+    "idleRpm": 1200,
+    "redlineRpm": 8000,
+    "torqueCurve": [
+      {
+        "rpm": 1000,
+        "torqueNewtonMeters": 9
+      },
+      {
+        "rpm": 3000,
+        "torqueNewtonMeters": 14
+      },
+      {
+        "rpm": 5000,
+        "torqueNewtonMeters": 21
+      },
+      {
+        "rpm": 7000,
+        "torqueNewtonMeters": 26.5
+      },
+      {
+        "rpm": 7500,
+        "torqueNewtonMeters": 26.2
+      },
+      {
+        "rpm": 8500,
+        "torqueNewtonMeters": 17
+      },
+      {
+        "rpm": 9500,
+        "torqueNewtonMeters": 6
+      },
+      {
+        "rpm": 10500,
+        "torqueNewtonMeters": 0
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.0067,
+    "low": 0.0042,
+    "high": 0.0111
+  },
+  "closedLoss": {
+    "standing": 2.4,
+    "perThousandRpm": 0.37
+  },
+  "clutchTorque": 36,
+  "pipes": [
+    {
+      "id": "CHAMBER",
+      "name": "チャンバー",
+      "sound": "KH250_1976_CHAMBER",
+      "lufs": [
+        -41.08,
+        -44.64,
+        -52.89,
+        -66.01
+      ]
+    },
+    {
+      "id": "STRAIGHT",
+      "name": "3本直管",
+      "sound": "KH250_1976_STRAIGHT",
+      "lufs": [
+        -35.96,
+        -37.73,
+        -41.77,
+        -50.75
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "KH250_1976_STOCK",
+      "lufs": [
+        -46.49,
+        -50.52,
+        -58.74,
+        -69.41
+      ]
+    }
+  ],
+  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000. Estimated: every other point of the torque curve, the idle, the red zone and the primary ratio (2.22). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."
+}

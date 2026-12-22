@@ -1,5 +1,5 @@
 // Measures each bike's pipes at the kernel's rates and writes them into engines/bikes/: SUPER OUTRIDE's drive and meter
-// (origin/tools/authoring/engine-loudness.ts, version 8).  node --import tsx tools/bike-loudness.mjs
+// (origin/tools/authoring/engine-loudness.ts, version 8).  node --import tsx tools/bike-loudness.mjs [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { compressed } from '../src/engine-chain.js';
 import { EXHAUST_RATE_DIVISORS, ExhaustRenderer } from '../src/exhaust-rate.js';
@@ -43,11 +43,15 @@ function integratedLoudness(signal) {
   const loudness = (power) => -0.691 + 10 * Math.log10(power);
   const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
   const audible = powers.filter((power) => loudness(power) > -70);
+  // Nothing above the meter's floor: the floor itself.
+  if (!audible.length) return -70;
   const gate = loudness(mean(audible)) - 10;
   return loudness(mean(audible.filter((power) => loudness(power) > gate)));
 }
 
+const asked = process.argv.slice(2);
 for (const bike of await loadBikes()) {
+  if (asked.length && !asked.includes(bike.id)) continue;
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);
   const written = JSON.parse(await readFile(file, 'utf8'));
   bike.pipes.forEach(({ sound }, i) => {

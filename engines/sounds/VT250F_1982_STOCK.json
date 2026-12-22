@@ -1,0 +1,98 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.375
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0302,
+      "open": 0.396
+    },
+    "primaries": [
+      {
+        "length": 0.55,
+        "diameter": 0.028,
+        "to": 0
+      },
+      {
+        "length": 0.75,
+        "diameter": 0.028,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.15,
+        "diameter": 0.07,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.032,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.032,
+        "from": 1,
+        "to": 3
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.075,
+        "from": 2,
+        "to": 4
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.075,
+        "from": 3,
+        "to": 5
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.02,
+        "from": 4,
+        "to": 6
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.02,
+        "from": 5,
+        "to": 7
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.075,
+        "from": 6,
+        "to": 8
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.075,
+        "from": 7,
+        "to": 9
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.02,
+        "from": 8,
+        "to": null
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.02,
+        "from": 9,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "VT250F, stock: a joining chamber and two silencers, taken: the layout was not confirmed. Firing 270 and 450 degrees: not confirmed. Each silencer is written as two rooms joined by a narrow pipe. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

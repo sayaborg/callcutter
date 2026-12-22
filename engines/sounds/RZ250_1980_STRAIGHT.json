@@ -1,0 +1,44 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.5
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.028,
+      "open": 0.53
+    },
+    "primaries": [
+      {
+        "length": 0.3,
+        "diameter": 0.036,
+        "to": 0
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.036,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.65,
+        "diameter": 0.0405,
+        "from": 0,
+        "to": null
+      },
+      {
+        "length": 0.65,
+        "diameter": 0.0405,
+        "from": 1,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "RZ250, two straight open pipes: no one maker's. Even 180-degree firing. Port and its opening are estimates. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

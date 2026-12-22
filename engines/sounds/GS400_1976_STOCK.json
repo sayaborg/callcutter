@@ -1,0 +1,92 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.03,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.75,
+        "diameter": 0.0335,
+        "to": 0
+      },
+      {
+        "length": 0.75,
+        "diameter": 0.0335,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.35,
+        "diameter": 0.036,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.28,
+        "diameter": 0.085,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.025,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.085,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.025,
+        "from": 5,
+        "to": null
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.036,
+        "from": 1,
+        "to": 6
+      },
+      {
+        "length": 0.28,
+        "diameter": 0.085,
+        "from": 6,
+        "to": 7
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.025,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.085,
+        "from": 8,
+        "to": 9
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.025,
+        "from": 9,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "GS400, stock: a silencer to each cylinder, taken as wholly apart. Uneven firing, 180 and 540 degrees. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

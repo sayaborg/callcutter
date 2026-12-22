@@ -1,0 +1,56 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.3333,
+    0.6667
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.027,
+      "open": 0.47
+    },
+    "primaries": [
+      {
+        "length": 0.36,
+        "diameter": 0.036,
+        "to": 0
+      },
+      {
+        "length": 0.36,
+        "diameter": 0.036,
+        "to": 1
+      },
+      {
+        "length": 0.36,
+        "diameter": 0.036,
+        "to": 2
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.6,
+        "diameter": 0.0405,
+        "from": 0,
+        "to": null
+      },
+      {
+        "length": 0.66,
+        "diameter": 0.0405,
+        "from": 1,
+        "to": null
+      },
+      {
+        "length": 0.6,
+        "diameter": 0.0405,
+        "from": 2,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "GT380, three straight open pipes: no one maker's. Even 120-degree firing. Port and its opening are estimates. The middle one is taken a little longer. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

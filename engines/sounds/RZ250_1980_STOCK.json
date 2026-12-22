@@ -1,0 +1,82 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.5
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.028,
+      "open": 0.53
+    },
+    "primaries": [
+      {
+        "length": 0.32,
+        "diameter": 0.036,
+        "to": 0
+      },
+      {
+        "length": 0.32,
+        "diameter": 0.036,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.5,
+        "diameter": 0.08,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.021,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.06,
+        "from": 3,
+        "to": 4,
+        "wool": 0.012
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.021,
+        "from": 4,
+        "to": null
+      },
+      {
+        "length": 0.5,
+        "diameter": 0.08,
+        "from": 1,
+        "to": 5
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.021,
+        "from": 5,
+        "to": 6
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.06,
+        "from": 6,
+        "to": 7,
+        "wool": 0.012
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.021,
+        "from": 7,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "RZ250, stock: a chamber ending in a silencer to each cylinder. Even 180-degree firing. Port and its opening are estimates. The silencer is written as a straight core in 12 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

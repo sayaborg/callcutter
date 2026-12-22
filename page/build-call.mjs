@@ -1,4 +1,4 @@
-// Builds the call page, one file: bundles call.ts and lays it and the bike into call.html.  -> page/call-index.html
+// Builds the call page, one file: bundles call.ts and lays it and the bikes into call.html.  -> page/call-index.html
 import { buildSync } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { callFacts, loadBikes } from '../tests/bikes.mjs';
@@ -14,20 +14,32 @@ const { outputFiles } = buildSync({
   minify: true,
   write: false,
 });
-const [bike] = await loadBikes();
-// One gain for the bike, its loudest pipe's: the pipes keep their differences.
-const lufs = bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i])));
-const data = {
-  name: bike.name,
-  facts: callFacts(bike),
-  redlineRpm: bike.engine.redlineRpm,
-  lufs,
-  pipes: bike.pipes.map(({ id, name, sound }) => ({ id, name, sound })),
-};
+// The bikes in the order the page lists them: the calls' own first, by how they fire.
+const ORDER = [
+  'CBX400F_1981', 'XJR400_1993', 'JADE_1991', 'BALIUS_1991', 'ZX25R_2020', // four cylinders
+  'CB400T_1977', 'GS400_1976', 'VT250F_1982', // two
+  'GT380_1972', 'KH250_1976', 'RZ250_1980', // two-strokes
+];
+const loaded = await loadBikes();
+const unlisted = loaded.filter(({ id }) => !ORDER.includes(id));
+if (unlisted.length) throw new Error(`Not in the page's order: ${unlisted.map(({ id }) => id).join(', ')}`);
+const data = ORDER.map((id) => {
+  const bike = loaded.find((one) => one.id === id);
+  return {
+    id,
+    name: bike.name,
+    kind: bike.kind,
+    facts: callFacts(bike),
+    redlineRpm: bike.engine.redlineRpm,
+    // One gain for the bike, its loudest pipe's: the pipes keep their differences.
+    lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
+    pipes: bike.pipes.map(({ id, name, sound }) => ({ id, name, sound })),
+  };
+});
 writeFileSync(
   here('call-index.html'),
   readFileSync(here('call.html'), 'utf8')
     .replace('__BUNDLE__', () => outputFiles[0].text)
-    .replace('__BIKE__', () => JSON.stringify(data)),
+    .replace('__BIKES__', () => JSON.stringify(data)),
 );
-console.log(`page/call-index.html: ${bike.name}, ${data.pipes.map(({ name }) => name).join(', ')}`);
+for (const { name, pipes } of data) console.log(`${name}: ${pipes.map((pipe) => pipe.name).join(', ')}`);

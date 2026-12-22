@@ -1,0 +1,98 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.5
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.032,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.66,
+        "diameter": 0.033,
+        "to": 0
+      },
+      {
+        "length": 0.66,
+        "diameter": 0.033,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.2,
+        "diameter": 0.09,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.036,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.036,
+        "from": 1,
+        "to": 3
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.085,
+        "from": 2,
+        "to": 4
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.085,
+        "from": 3,
+        "to": 5
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.024,
+        "from": 4,
+        "to": 6
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.024,
+        "from": 5,
+        "to": 7
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.085,
+        "from": 6,
+        "to": 8
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.085,
+        "from": 7,
+        "to": 9
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.024,
+        "from": 8,
+        "to": null
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.024,
+        "from": 9,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "HAWK II, stock: two into one chamber, then two silencers (published). Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

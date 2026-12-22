@@ -13,6 +13,8 @@ export interface CallEngineFacts {
   readonly closedLoss: { readonly standing: number; readonly perThousandRpm: number };
   /** The most the fully engaged clutch drags, N m at the crank. */
   readonly clutchTorque: number;
+  /** A rev limiter, on the bikes that have one: at `rpm` nothing fires for `cutSeconds`, then it all comes back. */
+  readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
 }
 
 /** The model's own values, none measured on an engine: how the bars feel. */
@@ -54,6 +56,9 @@ export class CallEngine {
   state: CallEngineState = 'stopped';
   /** The share of a full charge the throttle lets in now; idle's own air is not counted. */
   charge = 0;
+  /** The limiter is holding the firing off. */
+  cut = false;
+  private cutLeft = 0;
   private load = 0;
   private plates = 0;
   private since = 0;
@@ -125,8 +130,15 @@ export class CallEngine {
       const follow = 1 - Math.exp(-seconds / Math.min(0.1, 120 / Math.max(rpm, 1)));
       this.load += follow * (CallEngine.drawn(this.idleAir * thin + thrown, rpm) - this.load);
       this.charge += follow * (CallEngine.drawn(thrown, rpm) - this.charge);
-      torque += this.load * (this.fullTorque(rpm) + loss);
-    } else this.load = this.charge = 0;
+      const { limiter } = facts;
+      this.cutLeft -= seconds;
+      if (limiter && this.cutLeft <= 0 && rpm >= limiter.rpm) this.cutLeft = limiter.cutSeconds;
+      this.cut = this.cutLeft > 0;
+      if (!this.cut) torque += this.load * (this.fullTorque(rpm) + loss);
+    } else {
+      this.load = this.charge = this.cutLeft = 0;
+      this.cut = false;
+    }
 
     this.rpm = Math.max(0, rpm + ((torque / (facts.inertia * this.weight)) * seconds) / RADIANS);
     if (

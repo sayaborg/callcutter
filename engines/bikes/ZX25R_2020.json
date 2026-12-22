@@ -1,0 +1,100 @@
+{
+  "name": "ZX-25R",
+  "year": 2020,
+  "kind": "4ストローク 4気筒",
+  "engine": {
+    "displacementCc": 249.8,
+    "cycle": 2,
+    "compressionRatio": 11.5,
+    "idleRpm": 1500,
+    "redlineRpm": 17000,
+    "torqueCurve": [
+      {
+        "rpm": 1000,
+        "torqueNewtonMeters": 9
+      },
+      {
+        "rpm": 4000,
+        "torqueNewtonMeters": 14
+      },
+      {
+        "rpm": 8000,
+        "torqueNewtonMeters": 17.5
+      },
+      {
+        "rpm": 11000,
+        "torqueNewtonMeters": 20
+      },
+      {
+        "rpm": 13000,
+        "torqueNewtonMeters": 21
+      },
+      {
+        "rpm": 15500,
+        "torqueNewtonMeters": 20.4
+      },
+      {
+        "rpm": 17000,
+        "torqueNewtonMeters": 17.5
+      },
+      {
+        "rpm": 18000,
+        "torqueNewtonMeters": 15
+      },
+      {
+        "rpm": 20000,
+        "torqueNewtonMeters": 0
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.0031,
+    "low": 0.0019,
+    "high": 0.0051
+  },
+  "closedLoss": {
+    "standing": 3,
+    "perThousandRpm": 0.28
+  },
+  "clutchTorque": 28,
+  "limiter": {
+    "rpm": 18000,
+    "cutSeconds": 0.06
+  },
+  "pipes": [
+    {
+      "id": "FULL",
+      "name": "4-2-1 フルエキ",
+      "sound": "ZX25R_2020_FULL",
+      "lufs": [
+        -40.22,
+        -41.73,
+        -44.18,
+        -50.78
+      ]
+    },
+    {
+      "id": "STRAIGHT",
+      "name": "直管",
+      "sound": "ZX25R_2020_STRAIGHT",
+      "lufs": [
+        -34.75,
+        -36.49,
+        -40.6,
+        -48.72
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "ZX25R_2020_STOCK",
+      "lufs": [
+        -51.81,
+        -55.34,
+        -61.26,
+        -68.09
+      ]
+    }
+  ],
+  "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000 and the limiter at 18,000. Estimated: every other point of the torque curve, the idle, and how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html lufs: tools/bike-loudness.mjs."
+}

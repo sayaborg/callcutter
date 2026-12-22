@@ -21,9 +21,10 @@ npm run page    # builds page/index.html, one file, and plays it once in Node
 npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
-`page/call-index.html` is the first prototype of the simulator: a CBX400F with three pipes, played on two bars, the
-throttle and the half clutch. Its engine (`src/call-engine.ts`) turns an inertia estimated from its parts, made heavier by ear (`CALL_ENGINE.weight`), and stalls when the
-clutch drags it too slow.
+`page/call-index.html` is the first prototype of the simulator: eleven motorcycles, three pipes each, played on two
+bars, the throttle and the half clutch. Its engine (`src/call-engine.ts`) turns an inertia estimated from its parts,
+made heavier by ear (`CALL_ENGINE.weight`), and stalls when the clutch drags it too slow. The ZX-25R has its rev
+limiter; no other bike is given one.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.
 
@@ -57,7 +58,7 @@ chain, Engine loudness) and [origin/docs/calibration.md](origin/docs/calibration
 | --- | --- |
 | `src/` | The kernel, made to stand alone. `exhaust-waveguide.ts` and `exhaust-acoustics.ts` (the kernel and its gas, wall loss and wool), `engine-chain.ts` (compressor, gain, soft clip) and `vehicle-engine-sound.ts` are the game's files unchanged. `exhaust-rate.ts` keeps the renderer and its doubler and drops the game's other kernel and its quality settings; `engine-sound.ts` carries its own error class. |
 | `engines/sounds/` | The 34 engine sounds, as the game had them: valve, primaries, pipes with their diameters, boxes and wool, and each one's authoring notes (`metadata`). |
-| `engines/bikes/` | The bikes calls are played on, each with its engine, its pipes and what of it is published or estimated. Their pipes' sounds are in `engines/sounds/` as `CBX400F_1981_*`, beside the game's 34; `tools/bike-loudness.mjs` measures their loudness. |
+| `engines/bikes/` | The bikes calls are played on, each with its engine, its pipes and what of it is published or estimated. Their pipes' sounds are in `engines/sounds/` as `<bike>_<pipe>`, beside the game's 34; `tools/bike-loudness.mjs` measures their loudness. |
 | `engines/vehicles.json` | The game's 37 vehicles: which sound each plays, what the sound reads of its engine, and its measured loudness (LUFS of its compressed sound at each rate, 48, 24, 12 and 6 kHz). |
 | `tests/` | The game's two tests of this kernel, reading the engines here, and the game's saved values. |
 | `page/` | The free-rev page: `sim.ts` (a stand-in engine, the kernel, the chain), `page.html`, `build.mjs`, `check.mjs`. The call prototype: `call.ts`, `call.html`, `build-call.mjs`. |

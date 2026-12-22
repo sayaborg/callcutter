@@ -1,0 +1,56 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.3333,
+    0.6667
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.024,
+      "open": 0.47
+    },
+    "primaries": [
+      {
+        "length": 0.32,
+        "diameter": 0.032,
+        "to": 0
+      },
+      {
+        "length": 0.32,
+        "diameter": 0.032,
+        "to": 1
+      },
+      {
+        "length": 0.32,
+        "diameter": 0.032,
+        "to": 2
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.6,
+        "diameter": 0.0355,
+        "from": 0,
+        "to": null
+      },
+      {
+        "length": 0.66,
+        "diameter": 0.0355,
+        "from": 1,
+        "to": null
+      },
+      {
+        "length": 0.6,
+        "diameter": 0.0355,
+        "from": 2,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "KH250, three straight open pipes: no one maker's. Even 120-degree firing. Port and its opening are estimates. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

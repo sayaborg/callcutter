@@ -25,10 +25,11 @@ export async function loadBikes() {
 }
 
 /** A bike's facts as `CallEngine` takes them. */
-export const callFacts = ({ engine, inertia, closedLoss, clutchTorque }) => ({
+export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter }) => ({
   idleRpm: engine.idleRpm,
   torqueCurve: engine.torqueCurve,
   inertia: inertia.value,
   closedLoss,
   clutchTorque,
+  limiter,
 });

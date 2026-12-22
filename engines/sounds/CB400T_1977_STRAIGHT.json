@@ -1,0 +1,38 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.5
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.032,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.72,
+        "diameter": 0.0357,
+        "to": 0
+      },
+      {
+        "length": 0.72,
+        "diameter": 0.0357,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.75,
+        "diameter": 0.0484,
+        "from": 0,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "HAWK II, a 2-1 with an open tail and no silencer: no one maker's. Headers 38.1 mm, tail 50.8 mm outside taken. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

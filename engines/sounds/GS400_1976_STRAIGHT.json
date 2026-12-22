@@ -1,0 +1,44 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.03,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.75,
+        "diameter": 0.0357,
+        "to": 0
+      },
+      {
+        "length": 0.75,
+        "diameter": 0.0357,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.6,
+        "diameter": 0.0403,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.0484,
+        "from": 1,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "GS400, a 2-1 with a narrow open tail, for 吸い込み: no one maker's. Uneven firing, 180 and 540 degrees. Headers 38.1 mm, tail 42.7 mm and mouth 50.8 mm outside taken. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

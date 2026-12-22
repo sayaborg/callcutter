@@ -3,7 +3,7 @@ import test from 'node:test';
 import { CallEngine } from '../src/call-engine.js';
 import { callFacts, loadBikes } from './bikes.mjs';
 
-const [bike] = await loadBikes();
+const bike = (await loadBikes()).find(({ id }) => id === 'CBX400F_1981');
 const DT = 1 / 3000;
 
 function running(rpm) {

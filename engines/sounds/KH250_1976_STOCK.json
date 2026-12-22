@@ -1,0 +1,110 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.3333,
+    0.6667
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.024,
+      "open": 0.47
+    },
+    "primaries": [
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 0
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 1
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 2
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.3,
+        "diameter": 0.065,
+        "from": 0,
+        "to": 3
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.019,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.065,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.019,
+        "from": 5,
+        "to": null
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.065,
+        "from": 1,
+        "to": 6
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.019,
+        "from": 6,
+        "to": 7
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.065,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.019,
+        "from": 8,
+        "to": null
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.065,
+        "from": 2,
+        "to": 9
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.019,
+        "from": 9,
+        "to": 10
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.065,
+        "from": 10,
+        "to": 11
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.019,
+        "from": 11,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. Port and its opening are estimates. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

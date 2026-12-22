@@ -1,0 +1,51 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.375
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0302,
+      "open": 0.396
+    },
+    "primaries": [
+      {
+        "length": 0.6,
+        "diameter": 0.0294,
+        "to": 0
+      },
+      {
+        "length": 0.8,
+        "diameter": 0.0294,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.45,
+        "diameter": 0.0403,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.0646,
+        "from": 1,
+        "to": 2,
+        "wool": 0.008
+      },
+      {
+        "length": 0.04,
+        "diameter": 0.0403,
+        "from": 2,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "VT250F, a 2-1 with a 67 x 300 mm straight-through silencer in 8 mm of wool: no one maker's. Firing 270 and 450 degrees: not confirmed. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

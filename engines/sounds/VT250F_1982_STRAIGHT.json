@@ -1,0 +1,44 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.375
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0302,
+      "open": 0.396
+    },
+    "primaries": [
+      {
+        "length": 0.6,
+        "diameter": 0.0294,
+        "to": 0
+      },
+      {
+        "length": 0.8,
+        "diameter": 0.0294,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.65,
+        "diameter": 0.0403,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.0484,
+        "from": 1,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "VT250F, a 2-1 with an open tail: no one maker's. Firing 270 and 450 degrees, taken from the 90-degree V on a common pin: not confirmed. The longer header is the rear or front one, whichever: taken. Tail 42.7 mm and mouth 50.8 mm outside taken. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

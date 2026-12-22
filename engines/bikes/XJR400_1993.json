@@ -1,0 +1,96 @@
+{
+  "name": "XJR400",
+  "year": 1993,
+  "kind": "4ストローク 4気筒",
+  "engine": {
+    "displacementCc": 399,
+    "cycle": 2,
+    "compressionRatio": 10.7,
+    "idleRpm": 1200,
+    "redlineRpm": 12000,
+    "torqueCurve": [
+      {
+        "rpm": 1000,
+        "torqueNewtonMeters": 17
+      },
+      {
+        "rpm": 3000,
+        "torqueNewtonMeters": 24
+      },
+      {
+        "rpm": 5000,
+        "torqueNewtonMeters": 28
+      },
+      {
+        "rpm": 7000,
+        "torqueNewtonMeters": 31.5
+      },
+      {
+        "rpm": 9500,
+        "torqueNewtonMeters": 35
+      },
+      {
+        "rpm": 11000,
+        "torqueNewtonMeters": 33.8
+      },
+      {
+        "rpm": 12000,
+        "torqueNewtonMeters": 29
+      },
+      {
+        "rpm": 13000,
+        "torqueNewtonMeters": 18
+      },
+      {
+        "rpm": 14500,
+        "torqueNewtonMeters": 0
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.006,
+    "low": 0.0038,
+    "high": 0.01
+  },
+  "closedLoss": {
+    "standing": 4.8,
+    "perThousandRpm": 0.6
+  },
+  "clutchTorque": 47,
+  "pipes": [
+    {
+      "id": "PRETTY",
+      "name": "PRETTY管 改",
+      "sound": "XJR400_1993_PRETTY",
+      "lufs": [
+        -35.3,
+        -37.12,
+        -40.77,
+        -48.43
+      ]
+    },
+    {
+      "id": "RPM",
+      "name": "RPM管",
+      "sound": "XJR400_1993_RPM",
+      "lufs": [
+        -42.41,
+        -43.48,
+        -45.84,
+        -52.74
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "XJR400_1993_STOCK",
+      "lufs": [
+        -47.61,
+        -51.31,
+        -57.31,
+        -66.82
+      ]
+    }
+  ],
+  "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 35 N m at 9,500. Estimated: every other point of the torque curve, the idle, the red zone and the primary ratio (2.2). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 1.2, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ lufs: tools/bike-loudness.mjs."
+}

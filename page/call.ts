@@ -1,4 +1,4 @@
-// The call simulator: one bike's engine under two bars, the throttle and the clutch, sounded by the exhaust kernel
+// The call simulator: the chosen bike's engine under two bars, the throttle and the clutch, sounded by the exhaust kernel
 // through the pipe that is fitted.
 import { CallEngine, type CallEngineFacts } from '../src/call-engine.js';
 import { EngineChain, engineGain } from '../src/engine-chain.js';
@@ -14,6 +14,7 @@ const OBSERVATION_SECONDS = 0.004;
 
 /** A bike as the page carries it (`build-call.mjs`). */
 export interface CallBike {
+  readonly id: string;
   readonly name: string;
   readonly facts: CallEngineFacts;
   readonly redlineRpm: number;
@@ -26,6 +27,8 @@ export interface CallBike {
 export interface CallMessage {
   readonly throttle?: number;
   readonly clutch?: number;
+  /** Changing the bike fits the first of its pipes, unless `pipe` names another. */
+  readonly bike?: string;
   readonly pipe?: string;
   readonly divisor?: ExhaustRateDivisor;
   readonly weight?: number;
@@ -36,10 +39,11 @@ export interface CallMessage {
 export { CALL_ENGINE } from '../src/call-engine.js';
 
 export class CallSim {
-  readonly engine: CallEngine;
+  engine!: CallEngine;
   /** The share of real time the sound takes to compute. */
   load = 0;
-  private pipe: CallBike['pipes'][number];
+  private bike!: CallBike;
+  private pipe!: CallBike['pipes'][number];
   private divisor: ExhaustRateDivisor = 2;
   private kernel!: ExhaustRenderer;
   private chain!: EngineChain;
@@ -49,12 +53,23 @@ export class CallSim {
   private readonly raw = new Float64Array(STEP);
 
   constructor(
-    private readonly bike: CallBike,
+    private readonly bikes: readonly CallBike[],
     private readonly rate: number,
   ) {
-    this.engine = new CallEngine(bike.facts);
-    this.pipe = bike.pipes[0]!;
+    this.mount(bikes[0]!);
     this.build();
+  }
+
+  /** Takes a bike in the last one's place, the bars and the tuning as they stand; started, if the last one ran. */
+  private mount(bike: CallBike): void {
+    const last = this.engine as CallEngine | undefined;
+    this.bike = bike;
+    this.pipe = bike.pipes[0]!;
+    this.engine = new CallEngine(bike.facts);
+    if (!last) return;
+    const { throttle, clutch, weight, lossScale } = last;
+    Object.assign(this.engine, { throttle, clutch, weight, lossScale });
+    if (last.state !== 'stopped') this.engine.start();
   }
 
   private build(): void {
@@ -63,6 +78,9 @@ export class CallSim {
   }
 
   receive(message: CallMessage): void {
+    const fitted = this.pipe;
+    const bike = this.bikes.find(({ id }) => id === message.bike) ?? this.bike;
+    if (bike !== this.bike) this.mount(bike);
     const { engine } = this;
     if (message.throttle !== undefined) engine.throttle = message.throttle;
     if (message.clutch !== undefined) engine.clutch = message.clutch;
@@ -71,7 +89,7 @@ export class CallSim {
     if (message.start) engine.start();
     const pipe = this.bike.pipes.find(({ id }) => id === message.pipe) ?? this.pipe;
     const divisor = message.divisor ?? this.divisor;
-    if (pipe !== this.pipe || divisor !== this.divisor) {
+    if (pipe !== fitted || divisor !== this.divisor) {
       this.pipe = pipe;
       this.divisor = divisor;
       this.build();
@@ -85,7 +103,10 @@ export class CallSim {
     const started = clock.now();
     for (let at = 0; at < out.length; at += STEP) {
       const n = Math.min(STEP, out.length - at);
+      const firing = !engine.cut;
       engine.step(n / rate);
+      // The limiter lets fuel through unburned: as the firing comes back, some of it burns in the pipe.
+      if (firing && engine.cut) kernel.afterfire();
       // With the throttle shut above twice idle, an afterfire once a second on average.
       this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
       if (
@@ -97,7 +118,7 @@ export class CallSim {
         kernel.afterfire();
       rpmBlock.fill(engine.rpm);
       openBlock.fill(engine.charge);
-      kernel.render(raw, 0, n, rpmBlock, openBlock, engine.state === 'running');
+      kernel.render(raw, 0, n, rpmBlock, openBlock, engine.state === 'running' && !engine.cut);
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
       for (let i = 0; i < n; i++) out[at + i] = 0.5 * chain.process(raw[i]!);
     }
