@@ -59,10 +59,10 @@
       "name": "RPM管",
       "sound": "GS400_1976_RPM",
       "lufs": [
-        -35.79,
-        -37.08,
-        -40.16,
-        -46.6
+        -35.38,
+        -36.67,
+        -39.8,
+        -46.21
       ]
     },
     {
@@ -70,10 +70,10 @@
       "name": "集合直管",
       "sound": "GS400_1976_STRAIGHT",
       "lufs": [
-        -32.55,
-        -33.92,
-        -37.6,
-        -45.3
+        -32.27,
+        -33.89,
+        -37.34,
+        -44.78
       ]
     },
     {
@@ -81,12 +81,12 @@
       "name": "純正",
       "sound": "GS400_1976_STOCK",
       "lufs": [
-        -43.9,
-        -46.93,
-        -53.23,
-        -64.22
+        -43.25,
+        -46.47,
+        -52.58,
+        -64.05
       ]
     }
   ],
-  "note": "Published: 398 cc, 65 x 60 mm, compression 9.0, 180-degree crank, primary ratio 2.714, 36 PS at 8,500 rpm, 3.2 kgf m at 7,000 (the 1976 model; from 1978 37 PS at 9,000 and 3.3 kgf m at 7,500). Read off a photograph of a tachometer: the red zone, from about 9,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 9.09, rotor 2.72, clutch basket 1.08, big ends 0.65, pins and journals 0.4, small ends 0.32, cams and the balancer 0.36; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.suzuki.co.jp/suzuki_digital_library/ (GS400) https://for-r.jp/vehicle/47804.html https://bikeman.jp/en/products/rpm-4630-01 lufs: tools/bike-loudness.mjs."
+  "note": "Published: 398 cc, 65 x 60 mm, compression 9.0, 180-degree crank, primary ratio 2.714, 36 PS at 8,500 rpm, 3.2 kgf m at 7,000 (the 1976 model; from 1978 37 PS at 9,000 and 3.3 kgf m at 7,500). Read off a photograph of a tachometer: the red zone, from about 9,000. Measured by an owner on a stock camshaft: the exhaust valve open from 44 before to 3.5 after, taken as at 1 mm of lift. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (7.7 mm of lift taken, from the published cam height and a guessed base circle). Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 9.09, rotor 2.72, clutch basket 1.08, big ends 0.65, pins and journals 0.4, small ends 0.32, cams and the balancer 0.36; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.suzuki.co.jp/suzuki_digital_library/ (GS400) https://for-r.jp/vehicle/47804.html https://ameblo.jp/denki2300/entry-12862233412.html https://ameblo.jp/denki2300/entry-12840698366.html https://bikeman.jp/en/products/rpm-4630-01 lufs: tools/bike-loudness.mjs."
 }

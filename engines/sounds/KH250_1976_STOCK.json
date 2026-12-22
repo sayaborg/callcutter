@@ -10,7 +10,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.024,
-      "open": 0.47
+      "open": 0.461
     },
     "primaries": [
       {
@@ -105,6 +105,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. Port and its opening are estimates. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. Port area is an estimate. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

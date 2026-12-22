@@ -10,7 +10,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.027,
-      "open": 0.47
+      "open": 0.48
     },
     "primaries": [
       {
@@ -51,6 +51,6 @@
     ]
   },
   "metadata": {
-    "note": "GT380, three straight open pipes: no one maker's. Even 120-degree firing. Port and its opening are estimates. The middle one is taken a little longer. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "GT380, three straight open pipes: no one maker's. Even 120-degree firing. Port area is an estimate. The middle one is taken a little longer. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

@@ -9,7 +9,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.032,
-      "open": 0.42
+      "open": 0.386
     },
     "primaries": [
       {
@@ -46,6 +46,6 @@
     ]
   },
   "metadata": {
-    "note": "HAWK II, RPM 2-1. Even 360-degree firing (published crank). One 32 mm exhaust valve taken (three valves a cylinder). Published: the silencer, 67 x 300 mm outside. Taken: headers 38.1 mm and tail 50.8 mm outside, a straight core in 8 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "HAWK II, RPM 2-1. Even 360-degree firing (published crank). One 32 mm exhaust valve taken (three valves a cylinder); its timing is published. Published: the silencer, 67 x 300 mm outside. Taken: headers 38.1 mm and tail 50.8 mm outside, a straight core in 8 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

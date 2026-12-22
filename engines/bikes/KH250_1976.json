@@ -11,15 +11,23 @@
     "torqueCurve": [
       {
         "rpm": 1000,
-        "torqueNewtonMeters": 9
+        "torqueNewtonMeters": 8
       },
       {
         "rpm": 3000,
-        "torqueNewtonMeters": 14
+        "torqueNewtonMeters": 11.7
+      },
+      {
+        "rpm": 4000,
+        "torqueNewtonMeters": 17.6
       },
       {
         "rpm": 5000,
-        "torqueNewtonMeters": 21
+        "torqueNewtonMeters": 21.8
+      },
+      {
+        "rpm": 6000,
+        "torqueNewtonMeters": 24.8
       },
       {
         "rpm": 7000,
@@ -30,12 +38,16 @@
         "torqueNewtonMeters": 26.2
       },
       {
-        "rpm": 8500,
-        "torqueNewtonMeters": 19
+        "rpm": 8000,
+        "torqueNewtonMeters": 22.8
+      },
+      {
+        "rpm": 9000,
+        "torqueNewtonMeters": 15.6
       },
       {
         "rpm": 9500,
-        "torqueNewtonMeters": 8
+        "torqueNewtonMeters": 12.2
       },
       {
         "rpm": 10500,
@@ -59,10 +71,10 @@
       "name": "チャンバー",
       "sound": "KH250_1976_CHAMBER",
       "lufs": [
-        -41.59,
-        -45.08,
-        -52.96,
-        -66.69
+        -41.51,
+        -45.02,
+        -52.89,
+        -66.61
       ]
     },
     {
@@ -70,10 +82,10 @@
       "name": "3本直管",
       "sound": "KH250_1976_STRAIGHT",
       "lufs": [
-        -35.51,
-        -37.3,
-        -41.15,
-        -50.7
+        -35.39,
+        -37.22,
+        -41.1,
+        -50.68
       ]
     },
     {
@@ -81,12 +93,12 @@
       "name": "純正",
       "sound": "KH250_1976_STOCK",
       "lufs": [
-        -47.21,
-        -51.02,
-        -58.7,
-        -69.55
+        -47.18,
+        -51,
+        -58.67,
+        -69.51
       ]
     }
   ],
-  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000. Read off photographs of three tachometers: the red zone, from 8,500. Estimated: every other point of the torque curve, the idle and the primary ratio (2.22). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. Estimated: the torque outside the graph and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."
 }

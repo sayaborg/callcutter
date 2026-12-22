@@ -10,7 +10,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.024,
-      "open": 0.47
+      "open": 0.461
     },
     "primaries": [
       {
@@ -69,6 +69,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, three expansion chambers, open stingers: no one maker's. Even 120-degree firing. Port and its opening are estimates. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "KH250, three expansion chambers, open stingers: no one maker's. Even 120-degree firing. Port area is an estimate. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

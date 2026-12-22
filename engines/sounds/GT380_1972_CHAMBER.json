@@ -10,7 +10,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.027,
-      "open": 0.47
+      "open": 0.48
     },
     "primaries": [
       {
@@ -69,6 +69,6 @@
     ]
   },
   "metadata": {
-    "note": "GT380, three expansion chambers, open stingers: no one maker's. Even 120-degree firing. Port and its opening are estimates. Each a header (38 mm), a chamber (0.5 m x 82 mm) and a stinger (0.26 m x 24 mm). Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "GT380, three expansion chambers, open stingers: no one maker's. Even 120-degree firing. Port area is an estimate. Each a header (38 mm), a chamber (0.5 m x 82 mm) and a stinger (0.26 m x 24 mm). Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

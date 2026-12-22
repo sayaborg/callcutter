@@ -59,10 +59,10 @@
       "name": "チャンバー",
       "sound": "GT380_1972_CHAMBER",
       "lufs": [
-        -40.79,
-        -43.86,
-        -50.75,
-        -63.6
+        -40.9,
+        -43.98,
+        -50.83,
+        -63.72
       ]
     },
     {
@@ -70,10 +70,10 @@
       "name": "3本直管",
       "sound": "GT380_1972_STRAIGHT",
       "lufs": [
-        -34.39,
-        -35.98,
-        -39.45,
-        -47.59
+        -34.46,
+        -36.02,
+        -39.51,
+        -47.61
       ]
     },
     {
@@ -81,12 +81,12 @@
       "name": "純正 4本出し",
       "sound": "GT380_1972_STOCK",
       "lufs": [
-        -46.01,
-        -49.43,
-        -56.27,
-        -68.4
+        -46.13,
+        -49.48,
+        -56.33,
+        -68.38
       ]
     }
   ],
-  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500 primary ratio 2.576 (2.833 on the later disc-brake model). Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html lufs: tools/bike-loudness.mjs."
+  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500 primary ratio 2.576 (2.833 on the later disc-brake model). Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. The exhaust port's opening, 173 degrees, is worked out from an owner's measure of a stock cylinder, its top about 32 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html https://www.suzuki2strokes.com/ (topic 13516) lufs: tools/bike-loudness.mjs."
 }

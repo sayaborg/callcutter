@@ -19,6 +19,7 @@ const ORDER = [
   'CBX400F_1981', 'XJR400_1993', 'JADE_1991', 'BALIUS_1991', 'ZX25R_2020', // four cylinders
   'CB400T_1977', 'GS400_1976', 'VT250F_1982', // two
   'GT380_1972', 'KH250_1976', 'RZ250_1980', // two-strokes
+  'CIVIC_TYPE_R_1997', // the car
 ];
 const loaded = await loadBikes();
 const unlisted = loaded.filter(({ id }) => !ORDER.includes(id));

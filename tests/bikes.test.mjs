@@ -31,7 +31,7 @@ for (const bike of bikes) {
     assert.ok(engine.rpm > 0.95 * bike.engine.redlineRpm, `reaches ${engine.rpm}`);
     assert.ok(engine.rpm <= torqueCurve[torqueCurve.length - 1].rpm);
     engine.throttle = 0;
-    run(engine, 6);
+    run(engine, 10); // the car's flywheel takes nine seconds
     assert.equal(engine.state, 'running');
     assert.ok(Math.abs(engine.rpm - idleRpm) < 60, `comes back to ${engine.rpm}`);
   });

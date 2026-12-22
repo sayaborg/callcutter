@@ -9,7 +9,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.028,
-      "open": 0.53
+      "open": 0.51
     },
     "primaries": [
       {
@@ -51,6 +51,6 @@
     ]
   },
   "metadata": {
-    "note": "RZ250, two expansion chambers, open stingers: no one maker's. Even 180-degree firing. Port and its opening are estimates. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "RZ250, two expansion chambers, open stingers: no one maker's. Even 180-degree firing. Port area is an estimate. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

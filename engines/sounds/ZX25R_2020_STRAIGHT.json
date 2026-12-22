@@ -11,7 +11,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.0225,
-      "open": 0.42
+      "open": 0.407
     },
     "primaries": [
       {
@@ -57,6 +57,6 @@
     ]
   },
   "metadata": {
-    "note": "ZX-25R, the 4-2-1 with an open tail and no silencer: no one maker's. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valves published. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "ZX-25R, the 4-2-1 with an open tail and no silencer: no one maker's. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size published. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

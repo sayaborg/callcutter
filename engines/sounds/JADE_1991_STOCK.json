@@ -11,7 +11,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.0244,
-      "open": 0.3625
+      "open": 0.385
     },
     "primaries": [
       {
@@ -81,6 +81,6 @@
     ]
   },
   "metadata": {
-    "note": "JADE, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is Honda's published 206 degrees at 1 mm of lift, with 55 added for the ramps (an estimate). The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "JADE, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is Honda's published 206 degrees at 1 mm and 5.0 mm of lift, worked back to the seat. The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }
