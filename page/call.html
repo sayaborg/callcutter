@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>CALL CUTTER CBX400F</title>
+<meta name="claude:search" content="CALL CUTTER: a playable motorcycle throttle simulator for cutting calls (コール) on a Honda CBX400F. Two upright bars, clutch and throttle, are played by touch or keys while a tachometer follows the engine; three exhaust pipes can be chosen and the sound is computed live. White bars on a red page.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* One palette, the CBX's own red, white and blue, in both themes. A first screen that never scrolls: the dial, then the
+   two bars under the thumbs (beside the dial when the screen lies on its side); the settings stand below it. */
+:root { color-scheme: light; --red: #c3141f; --deep: #96101a; --white: #fffaf5; --ink: #1c1112; --blue: #1b3a94; --num: "Barlow Condensed", "Arial Narrow", sans-serif; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--red); color: var(--white); font: 500 16px/1.5 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; -webkit-tap-highlight-color: transparent; }
+main { height: 100%; min-height: 480px; max-width: 760px; margin: 0 auto; padding: 12px 16px 16px; display: grid; gap: 10px; grid-template: "head head" auto "dial dial" minmax(150px, 38%) "clutch throttle" minmax(0, 1fr) / 1fr 1fr; }
+header { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+h1 { margin: 0; font: italic 700 34px/1 var(--num); }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; }
+.pipes label { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 15px; white-space: nowrap; background: var(--deep); cursor: pointer; }
+.pipes label:first-of-type { border-radius: 22px 0 0 22px; } .pipes label:last-of-type { border-radius: 0 22px 22px 0; }
+.pipes input { position: absolute; opacity: 0; pointer-events: none; }
+.pipes label:has(:checked) { background: var(--white); color: var(--red); }
+.pipes label:focus-within, button:focus-visible, summary:focus-visible, .bar:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+.dial { grid-area: dial; position: relative; display: grid; place-items: center; min-height: 0; }
+.dial svg { width: 100%; height: 100%; display: block; }
+.dial text { font-family: var(--num); font-weight: 600; text-anchor: middle; }
+#start { position: absolute; border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
+#start[hidden] { display: none; }
+.bar { position: relative; overflow: hidden; border-radius: 14px; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
+.bar i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; background: var(--white); }
+.bar b, .bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; mix-blend-mode: difference; }
+.bar b { bottom: 40px; font: 600 clamp(36px, 9vh, 64px)/1 var(--num); }
+.bar span { bottom: 12px; font-weight: 700; }
+#clutch { grid-area: clutch; } #throttle { grid-area: throttle; }
+#clutch i { background: var(--blue); }
+#clutch b, #clutch span { mix-blend-mode: normal; }
+#throttle b, #throttle span { mix-blend-mode: normal; }
+#throttle.up b, #throttle.up span { color: var(--red); }
+@media (orientation: landscape) and (max-height: 620px) {
+  main { max-width: none; min-height: 280px; grid-template: "clutch head throttle" auto "clutch dial throttle" minmax(0, 1fr) / 1fr minmax(300px, 1.3fr) 1fr; }
+  header { justify-content: center; }
+}
+aside { background: var(--white); color: var(--ink); }
+aside div { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; }
+aside label { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+aside output { font: 600 19px/1.3 var(--num); }
+input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--red); }
+aside button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border: 2px solid var(--red); border-radius: 22px; background: none; color: var(--red); cursor: pointer; }
+select { font: inherit; min-height: 44px; padding: 0 8px; color: var(--ink); background: #fff; border: 1px solid #b9a9a6; border-radius: 8px; }
+aside p { margin: 14px 0 0; font-size: 15px; }
+#error:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>CBX400F</h1>
+    <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
+  </header>
+  <section class="dial" aria-label="回転計">
+    <svg id="dial" viewBox="0 4 300 228" role="img" aria-label="回転計"></svg>
+    <button type="button" id="start">エンジンをかける</button>
+  </section>
+  <div class="bar" id="clutch" tabindex="0" role="slider" aria-label="半クラ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>半クラ</span></div>
+  <div class="bar" id="throttle" tabindex="0" role="slider" aria-label="アクセル" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>アクセル</span></div>
+</main>
+<aside><div>
+  <p id="error" role="alert"></p>
+  <details open>
+    <summary>調整</summary>
+    <label for="inertia">慣性（軽いほど速く上がり、速く落ちる）<output id="inertiaOut"></output></label>
+    <input type="range" id="inertia" step="0.0001">
+    <label for="loss">抵抗（大きいほど速く落ちる）<output id="lossOut"></output></label>
+    <input type="range" id="loss" min="50" max="200" step="5" value="100">
+    <label for="divisor">音の細かさ
+      <select id="divisor"><option value="1">48 kHz</option><option value="2" selected>24 kHz</option><option value="4">12 kHz（軽い）</option></select></label>
+    <label>計算の負荷<output id="load">—</output></label>
+    <p><button type="button" id="reset">調整を元に戻す</button></p>
+  </details>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。</p>
+  <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
+</div></aside>
+<script id="kernel">__BUNDLE__</script>
+<script>
+{
+const BIKE = __BIKE__;
+const WORKLET = `
+class CallCutter extends AudioWorkletProcessor {
+  constructor(options) {
+    super();
+    this.sim = new CC.CallSim(options.processorOptions, sampleRate);
+    this.count = 0;
+    this.port.onmessage = (event) => this.sim.receive(event.data);
+  }
+  process(inputs, outputs) {
+    this.sim.process(outputs[0][0]);
+    if ((this.count++ & 3) === 0) this.port.postMessage({ rpm: this.sim.engine.rpm, state: this.sim.engine.state, load: this.sim.load });
+    return true;
+  }
+}
+registerProcessor('callcutter', CallCutter);
+`;
+const $ = (id) => document.getElementById(id);
+const sent = { throttle: 0, clutch: 0, pipe: BIKE.pipes[0].id, divisor: 2, inertia: BIKE.inertia.value, lossScale: 1 };
+let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
+const set = (message) => { Object.assign(sent, message); if (post) post(message); };
+
+// The dial: 0 to 14,000 rpm over 240 degrees, red from the red zone.
+const TOP = 14000, CX = 150, CY = 118, turn = (rpm) => -120 + (240 * Math.min(rpm, TOP)) / TOP;
+const at = (rpm, r) => { const a = (turn(rpm) * Math.PI) / 180; return (CX + r * Math.sin(a)).toFixed(1) + ' ' + (CY - r * Math.cos(a)).toFixed(1); };
+{
+  let svg = '<circle cx="150" cy="118" r="112" fill="#96101a"/><circle cx="150" cy="118" r="106" fill="#1c1112"/>';
+  svg += '<path d="M' + at(BIKE.redlineRpm, 97) + ' A97 97 0 0 1 ' + at(TOP, 97) + '" fill="none" stroke="#e8202d" stroke-width="10"/>';
+  for (let r = 0; r <= TOP; r += 500) svg += '<path d="M' + at(r, 102) + ' L' + at(r, r % 1000 ? 96 : 90) + '" stroke="#fffaf5" stroke-width="' + (r % 1000 ? 1 : 2.5) + '"/>';
+  for (let r = 0; r <= TOP; r += 2000) { const [x, y] = at(r, 77).split(' '); svg += '<text x="' + x + '" y="' + (+y + 6) + '" font-size="19" fill="#fffaf5">' + r / 1000 + '</text>'; }
+  svg += '<text x="150" y="88" font-size="11" fill="#fffaf5">x1000 r/min</text><text id="rpm" x="150" y="172" font-size="32" fill="#fffaf5">0</text>';
+  svg += '<g id="needle" transform="rotate(-120 150 118)"><path d="M147 132 L149 24 L151 24 L153 132 Z" fill="#ff4b3e"/><circle cx="150" cy="118" r="10" fill="#fffaf5"/></g>';
+  $('dial').innerHTML = svg;
+}
+const draw = () => {
+  $('needle').setAttribute('transform', 'rotate(' + turn(shown.rpm).toFixed(1) + ' 150 118)');
+  $('rpm').textContent = Math.round(shown.rpm / 10) * 10;
+  $('load').textContent = Math.round(100 * shown.load) + '%';
+  if (shown.state === 'running') ran = true;
+  $('start').hidden = shown.state !== 'stopped' || starting;
+  $('start').textContent = ran ? 'エンスト！ かけ直す' : 'エンジンをかける';
+  requestAnimationFrame(draw);
+};
+
+async function start() {
+  if (starting) return;
+  starting = true;
+  $('error').textContent = '';
+  try {
+    if (!context) {
+      context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+      // Asked for within the press itself: a phone lets sound start only there.
+      context.resume();
+      try {
+        const url = URL.createObjectURL(new Blob([$('kernel').textContent + WORKLET], { type: 'text/javascript' }));
+        await context.audioWorklet.addModule(url);
+        const node = new AudioWorkletNode(context, 'callcutter', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: BIKE });
+        node.port.onmessage = (event) => { shown = event.data; starting = false; };
+        post = (message) => node.port.postMessage(message);
+        node.connect(context.destination);
+      } catch {
+        // No worklet here: compute on the page's own thread.
+        const sim = new CC.CallSim(BIKE, context.sampleRate);
+        const node = context.createScriptProcessor(512, 0, 1);
+        node.onaudioprocess = (event) => { sim.process(event.outputBuffer.getChannelData(0)); shown = { rpm: sim.engine.rpm, state: sim.engine.state, load: sim.load }; };
+        post = (message) => sim.receive(message);
+        node.connect(context.destination);
+        window.keepNode = node; // Some browsers drop a script node nothing refers to.
+      }
+      post(sent);
+    }
+    context.resume();
+    post({ start: true });
+    setTimeout(() => { starting = false; }, 300);
+  } catch (error) {
+    $('error').textContent = '音を始められませんでした（' + (error && error.message ? error.message : error) + '）。ページを開き直してください。';
+    context = post = null;
+    starting = false;
+  }
+}
+$('start').addEventListener('click', start);
+
+// The bars: a touch anywhere opens to that height, letting go shuts.
+const bars = {};
+for (const name of ['clutch', 'throttle']) {
+  const bar = $(name), fill = bar.querySelector('i'), number = bar.querySelector('b');
+  const move = (value) => {
+    const v = Math.max(0, Math.min(1, value));
+    fill.style.transform = 'scaleY(' + v + ')';
+    number.textContent = Math.round(100 * v);
+    bar.classList.toggle('up', v > 0.2);
+    bar.setAttribute('aria-valuenow', Math.round(100 * v));
+    set({ [name]: v });
+  };
+  bars[name] = move;
+  let finger = null;
+  // The bar's ends are reached a little inside its edges.
+  const follow = (event) => { const r = bar.getBoundingClientRect(); move(((r.bottom - event.clientY) / r.height - 0.03) / 0.92); };
+  bar.addEventListener('pointerdown', (event) => { if (finger !== null) return; event.preventDefault(); finger = event.pointerId; bar.setPointerCapture(finger); follow(event); });
+  bar.addEventListener('pointermove', (event) => { if (event.pointerId === finger) follow(event); });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(end, (event) => { if (event.pointerId === finger) { finger = null; move(0); } });
+  bar.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+
+// Keys: each opens its bar while it is held; of several held, the last pressed.
+const KEYS = { Space: ['throttle', 1], KeyZ: ['clutch', 0.3], KeyX: ['clutch', 0.4], KeyC: ['clutch', 0.5], KeyV: ['clutch', 0.6] };
+for (let i = 1; i <= 9; i++) KEYS['Digit' + i] = ['throttle', i / 10];
+const held = { throttle: [], clutch: [] };
+const typing = (event) => /^(INPUT|SELECT)$/.test(event.target.tagName) && event.target.type !== 'radio';
+addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
+  if (event.code === 'Enter' && shown.state === 'stopped') { event.preventDefault(); start(); return; }
+  const key = KEYS[event.code];
+  if (!key) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  held[key[0]].push(event.code);
+  bars[key[0]](key[1]);
+});
+addEventListener('keyup', (event) => {
+  const key = KEYS[event.code];
+  if (!key || !held[key[0]].includes(event.code)) return;
+  event.preventDefault();
+  const down = (held[key[0]] = held[key[0]].filter((code) => code !== event.code));
+  bars[key[0]](down.length ? KEYS[down[down.length - 1]][1] : 0);
+});
+addEventListener('blur', () => { for (const name in held) { held[name] = []; bars[name](0); } });
+document.addEventListener('visibilitychange', () => { if (context) document.hidden ? context.suspend() : context.resume(); });
+
+$('pipes').innerHTML = BIKE.pipes.map(({ id, name }, i) => '<label><input type="radio" name="pipe" id="pipe-' + id + '" value="' + id + '"' + (i ? '' : ' checked') + '>' + name + '</label>').join('');
+$('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
+$('inertia').min = BIKE.inertia.low; $('inertia').max = BIKE.inertia.high;
+const tune = () => {
+  const inertia = +$('inertia').value, loss = +$('loss').value;
+  $('inertiaOut').textContent = inertia.toFixed(4) + ' kg·m²';
+  $('lossOut').textContent = loss + '%';
+  set({ inertia, lossScale: loss / 100 });
+};
+const reset = () => { $('inertia').value = BIKE.inertia.value; $('loss').value = 100; tune(); };
+$('inertia').addEventListener('input', tune);
+$('loss').addEventListener('input', tune);
+$('reset').addEventListener('click', reset);
+$('divisor').addEventListener('change', () => set({ divisor: +$('divisor').value }));
+reset();
+draw();
+}
+</script>
+</body>
+</html>

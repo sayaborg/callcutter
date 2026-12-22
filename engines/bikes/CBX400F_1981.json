@@ -1,0 +1,94 @@
+{
+  "name": "CBX400F",
+  "year": 1981,
+  "engine": {
+    "displacementCc": 399,
+    "compressionRatio": 9.8,
+    "idleRpm": 1300,
+    "redlineRpm": 11500,
+    "torqueCurve": [
+      {
+        "rpm": 1000,
+        "torqueNewtonMeters": 17
+      },
+      {
+        "rpm": 3000,
+        "torqueNewtonMeters": 23
+      },
+      {
+        "rpm": 5000,
+        "torqueNewtonMeters": 26
+      },
+      {
+        "rpm": 7000,
+        "torqueNewtonMeters": 30
+      },
+      {
+        "rpm": 9000,
+        "torqueNewtonMeters": 33.3
+      },
+      {
+        "rpm": 11000,
+        "torqueNewtonMeters": 30.6
+      },
+      {
+        "rpm": 11500,
+        "torqueNewtonMeters": 29
+      },
+      {
+        "rpm": 12500,
+        "torqueNewtonMeters": 20
+      },
+      {
+        "rpm": 14000,
+        "torqueNewtonMeters": 0
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.0057,
+    "low": 0.0036,
+    "high": 0.0095
+  },
+  "closedLoss": {
+    "standing": 4.8,
+    "perThousandRpm": 0.6
+  },
+  "clutchTorque": 45,
+  "pipes": [
+    {
+      "id": "RPM",
+      "name": "RPM管",
+      "sound": "CBX400F_1981_RPM",
+      "lufs": [
+        -38.03,
+        -39.35,
+        -42.35,
+        -49.25
+      ]
+    },
+    {
+      "id": "PRETTY",
+      "name": "PRETTY管 改",
+      "sound": "CBX400F_1981_PRETTY",
+      "lufs": [
+        -35.14,
+        -37.09,
+        -40.56,
+        -48.39
+      ]
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "CBX400F_1981_STOCK",
+      "lufs": [
+        -45.68,
+        -49.32,
+        -57.11,
+        -67.18
+      ]
+    }
+  ],
+  "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500. Estimated: every other point of the torque curve, the idle, the inertia (kg m^2, clutch pulled; summed from the parts), the loss with the throttle shut (N m: 9.6 at 8,000 rpm, 7.2 at 4,000) and the most the clutch carries (N m at the crank). No rev limiter is assumed. lufs: tools/bike-loudness.mjs."
+}

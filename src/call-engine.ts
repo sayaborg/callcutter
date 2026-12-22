@@ -1,0 +1,134 @@
+/**
+ * A motorcycle's engine as a call is played on it: in gear, the rear brake on, so the clutch's output never turns. The
+ * throttle lets air in, the clutch drags the crank towards standing still, and an engine dragged too slow stalls.
+ */
+
+export interface CallEngineFacts {
+  readonly idleRpm: number;
+  /** Full throttle's torque at the crank, N m, its own losses already taken. */
+  readonly torqueCurve: readonly { readonly rpm: number; readonly torqueNewtonMeters: number }[];
+  /** What turns with the crank while the clutch is pulled, kg m^2. */
+  readonly inertia: number;
+  /** The torque that slows the engine with the throttle shut, N m: `standing` and so much more each 1,000 rpm. */
+  readonly closedLoss: { readonly standing: number; readonly perThousandRpm: number };
+  /** The most the fully engaged clutch drags, N m at the crank. */
+  readonly clutchTorque: number;
+}
+
+/** The model's own values, none measured on an engine: how the bars feel. */
+export const CALL_ENGINE = Object.freeze({
+  /** Below this speed (rpm) the engine stalls. */
+  stallRpm: 450,
+  /** The air full throttle would pass, over what the engine draws at 9,000 rpm. */
+  fullAir: 2.5,
+  /** The clutch's drag grows as this power of its bar. */
+  clutchPower: 1.7,
+  /** How long the plates take to follow the bar, seconds. */
+  clutchSeconds: 0.02,
+  /** The starter turns the crank at `crankRpm` for `crankSeconds` before the engine fires. */
+  crankRpm: 320,
+  crankSeconds: 0.45,
+  /** From its first firing the engine is not called stalled for this long. */
+  catchSeconds: 0.4,
+});
+
+const AIR_RPM = 9000;
+const RADIANS = Math.PI / 30;
+
+export type CallEngineState = 'stopped' | 'cranking' | 'running';
+
+export class CallEngine {
+  /** The bars, 0 to 1. */
+  throttle = 0;
+  clutch = 0;
+  /** Multiplies the losses, for trying the estimate. */
+  lossScale = 1;
+  inertia: number;
+  rpm = 0;
+  state: CallEngineState = 'stopped';
+  /** The share of a full charge the throttle lets in now; idle's own air is not counted. */
+  charge = 0;
+  private load = 0;
+  private plates = 0;
+  private since = 0;
+  private readonly idleAir: number;
+
+  constructor(private readonly facts: CallEngineFacts) {
+    this.inertia = facts.inertia;
+    // Idle's air is what balances the losses at idle.
+    const { idleRpm } = facts;
+    const loss = this.loss(idleRpm);
+    this.idleAir = ((loss / (this.fullTorque(idleRpm) + loss)) * idleRpm) / AIR_RPM;
+  }
+
+  start(): void {
+    if (this.state !== 'stopped') return;
+    this.state = 'cranking';
+    this.since = 0;
+  }
+
+  private fullTorque(rpm: number): number {
+    const curve = this.facts.torqueCurve;
+    if (rpm <= curve[0]!.rpm) return curve[0]!.torqueNewtonMeters;
+    for (let i = 1; i < curve.length; i++) {
+      const low = curve[i - 1]!,
+        high = curve[i]!;
+      if (rpm <= high.rpm)
+        return (
+          low.torqueNewtonMeters +
+          ((rpm - low.rpm) / (high.rpm - low.rpm)) * (high.torqueNewtonMeters - low.torqueNewtonMeters)
+        );
+    }
+    return curve[curve.length - 1]!.torqueNewtonMeters;
+  }
+
+  private loss(rpm: number): number {
+    const { standing, perThousandRpm } = this.facts.closedLoss;
+    return this.lossScale * (standing + (perThousandRpm * rpm) / 1000);
+  }
+
+  /** The share of a full charge drawn at `rpm` through `air`: what it is let in, and never more than full. */
+  private static drawn(air: number, rpm: number): number {
+    const x = (air * AIR_RPM) / Math.max(rpm, 100);
+    return x / (1 + x ** 4) ** 0.25;
+  }
+
+  step(seconds: number): void {
+    const { facts, rpm } = this;
+    this.since += seconds;
+    this.plates += (1 - Math.exp(-seconds / CALL_ENGINE.clutchSeconds)) * (this.clutch - this.plates);
+    // Wet plates drag a little harder the faster they slip.
+    const drag = facts.clutchTorque * this.plates ** CALL_ENGINE.clutchPower * (0.8 + (0.2 * rpm) / AIR_RPM);
+
+    if (this.state === 'cranking') {
+      this.rpm += (1 - Math.exp(-seconds / 0.06)) * (CALL_ENGINE.crankRpm - rpm);
+      this.load = this.charge = 0;
+      if (this.since >= CALL_ENGINE.crankSeconds) {
+        this.state = 'running';
+        this.since = 0;
+      }
+      return;
+    }
+
+    const loss = this.loss(rpm);
+    let torque = -loss - drag;
+    if (this.state === 'running') {
+      // The throttle's plate opens as the square of its turn. Idle's thin charge no longer burns well above idle.
+      const thrown = CALL_ENGINE.fullAir * this.throttle ** 2;
+      const thin = Math.max(0, Math.min(1, 2.5 - rpm / facts.idleRpm));
+      // A change of air reaches the crank over one cycle.
+      const follow = 1 - Math.exp(-seconds / Math.min(0.1, 120 / Math.max(rpm, 1)));
+      this.load += follow * (CallEngine.drawn(this.idleAir * thin + thrown, rpm) - this.load);
+      this.charge += follow * (CallEngine.drawn(thrown, rpm) - this.charge);
+      torque += this.load * (this.fullTorque(rpm) + loss);
+    } else this.load = this.charge = 0;
+
+    this.rpm = Math.max(0, rpm + ((torque / this.inertia) * seconds) / RADIANS);
+    if (
+      this.state === 'running' &&
+      this.rpm < CALL_ENGINE.stallRpm &&
+      (this.since > CALL_ENGINE.catchSeconds || this.rpm === 0)
+    )
+      this.state = 'stopped';
+  }
+}

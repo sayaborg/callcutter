@@ -9,7 +9,8 @@
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
     "test": "npm run check && node --import tsx --test 'tests/*.test.mjs'",
-    "page": "node --import tsx page/build.mjs && node page/check.mjs"
+    "page": "node --import tsx page/build.mjs && node page/check.mjs",
+    "call": "node --import tsx page/build-call.mjs"
   },
   "devDependencies": {
     "@types/node": "24.13.6",

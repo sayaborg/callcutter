@@ -1,0 +1,116 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0277,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.6,
+        "diameter": 0.0294,
+        "to": 0
+      },
+      {
+        "length": 0.62,
+        "diameter": 0.0294,
+        "to": 1
+      },
+      {
+        "length": 0.6,
+        "diameter": 0.0294,
+        "to": 0
+      },
+      {
+        "length": 0.62,
+        "diameter": 0.0294,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.2,
+        "diameter": 0.036,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.036,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.036,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.036,
+        "from": 2,
+        "to": 4
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.08,
+        "from": 3,
+        "to": 5
+      },
+      {
+        "length": 0.22,
+        "diameter": 0.08,
+        "from": 4,
+        "to": 6
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.022,
+        "from": 5,
+        "to": 7
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.022,
+        "from": 6,
+        "to": 8
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.08,
+        "from": 7,
+        "to": 9
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.08,
+        "from": 8,
+        "to": 10
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.022,
+        "from": 9,
+        "to": null
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.022,
+        "from": 10,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "1981 Honda CBX400F (NC07): air-cooled four-stroke inline four. Even 180-degree firing and the order 1-2-4-3 are assumed (the CB900F's); primaries are in that order, 1 and 4 joining, 2 and 3 joining (published for the stock pipes, assumed for the others). Valve: two of 19.6 mm (the CB900F's 23 mm scaled by the bore), open 0.42 of the cycle: both estimates. Every length is an estimate. Stock 4-2-1-2 (published). Pipe diameters are not known: 31.8 mm outside taken. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0277,
+      "open": 0.42
+    },
+    "primaries": [
+      {
+        "length": 0.6,
+        "diameter": 0.0326,
+        "to": 0
+      },
+      {
+        "length": 0.62,
+        "diameter": 0.0326,
+        "to": 1
+      },
+      {
+        "length": 0.6,
+        "diameter": 0.0326,
+        "to": 0
+      },
+      {
+        "length": 0.62,
+        "diameter": 0.0326,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.2,
+        "diameter": 0.0376,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.0376,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.45,
+        "diameter": 0.0484,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.0646,
+        "from": 3,
+        "to": 4,
+        "wool": 0.008
+      },
+      {
+        "length": 0.04,
+        "diameter": 0.0484,
+        "from": 4,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "1981 Honda CBX400F (NC07): air-cooled four-stroke inline four. Even 180-degree firing and the order 1-2-4-3 are assumed (the CB900F's); primaries are in that order, 1 and 4 joining, 2 and 3 joining (published for the stock pipes, assumed for the others). Valve: two of 19.6 mm (the CB900F's 23 mm scaled by the bore), open 0.42 of the cycle: both estimates. Every length is an estimate. RPM 4-2-1. Published: the silencer, 67 x 300 mm outside, fixed. Taken: headers 35 mm and tail 50.8 mm outside (the mouth of an old RPM pipe in an auction listing), 1.2 mm walls; the silencer is a straight perforated core in 8 mm of wool."
+  }
+}
