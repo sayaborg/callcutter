@@ -1,0 +1,50 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.3333,
+    0.6667
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.027,
+      "open": 0.48
+    },
+    "primaries": [
+      {
+        "length": 0.47,
+        "diameter": 0.0326,
+        "to": 0
+      },
+      {
+        "length": 0.42,
+        "diameter": 0.0326,
+        "to": 0
+      },
+      {
+        "length": 0.47,
+        "diameter": 0.0326,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.15,
+        "diameter": 0.05,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.72,
+        "diameter": 0.0576,
+        "from": 1,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "GT380, KING three-into-one collector, for calls. Even 120-degree firing. Port area is an estimate. Published: the headers, 35 mm, and the tail, 60 mm outside (the seller's page). Lengths and the 50 mm neck are scaled from product photographs, within about 20 %; its removable inner silencer is left out. Research: https://claude.ai/artifact/LoXiBWoE167jwHNS2RKWx4. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

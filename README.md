@@ -21,7 +21,7 @@ npm run page    # builds page/index.html, one file, and plays it once in Node
 npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
-`page/call-index.html` is the first prototype of the simulator: eleven motorcycles and a car (the Civic Type R), three pipes each, played on two
+`page/call-index.html` is the first prototype of the simulator: eleven motorcycles and a car (the Civic Type R), three or four pipes each, played on two
 bars, the throttle and the half clutch. Its engine (`src/call-engine.ts`) turns an inertia estimated from its parts,
 made heavier by ear (`CALL_ENGINE.weight`), and stalls when the clutch drags it too slow. The ZX-25R and the
 Civic have their rev limiters; the others are given none.
