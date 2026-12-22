@@ -10,7 +10,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.0247,
+      "diameter": 0.0226,
       "open": 0.385
     },
     "primaries": [
@@ -81,6 +81,6 @@
     ]
   },
   "metadata": {
-    "note": "BALIUS, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve and its opening are estimates (the CB900F's valve scaled by the bore). The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "BALIUS, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valves: two of 16.0 mm, the ZXR250's published seat (same bore, taken as the same head); their opening is the JADE's. The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }
