@@ -30,7 +30,7 @@ function until(engine, rpm) {
 test('the starter brings the engine to its idle, and it stays there', () => {
   const engine = running();
   assert.equal(engine.state, 'running');
-  for (let i = 0; i < 20; i++) assert.ok(Math.abs(run(engine, 0.1).rpm - 1300) < 40, `idles at ${engine.rpm}`);
+  for (let i = 0; i < 20; i++) assert.ok(Math.abs(run(engine, 0.1).rpm - 1200) < 40, `idles at ${engine.rpm}`);
 });
 
 test('with the throttle shut the engine falls from 8,000 to 3,000 rpm in 0.38 s at its estimated weight, and in twice that as played', () => {
@@ -50,7 +50,7 @@ test('full throttle takes the engine from idle to 8,000 rpm in about 0.4 s', () 
 });
 
 test('more throttle holds the free engine faster', () => {
-  let before = 1300;
+  let before = 1200;
   for (const throttle of [0.15, 0.25, 0.35, 0.5, 1]) {
     const engine = running();
     engine.throttle = throttle;

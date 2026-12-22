@@ -11,7 +11,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.0277,
-      "open": 0.405
+      "open": 0.396
     },
     "primaries": [
       {
@@ -111,6 +111,6 @@
     ]
   },
   "metadata": {
-    "note": "1981 Honda CBX400F (NC07): air-cooled four-stroke inline four. Even 180-degree firing and the order 1-2-4-3 are assumed (the CB900F's); primaries are in that order, 1 and 4 joining, 2 and 3 joining (published for the stock pipes, assumed for the others). Valve: two of 19.6 mm (the CB900F's 23 mm scaled by the bore), open 0.405 of the cycle: both estimates, the timing not found; the VT250F's 230 degrees at 1 mm is taken, with 7 mm of lift. Every length is an estimate. Stock 4-2-1-2 (published). Pipe diameters are not known: 31.8 mm outside taken. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen."
+    "note": "1981 Honda CBX400F (NC07): air-cooled four-stroke inline four. Even 180-degree firing and the order 1-2-4-3 are assumed (the CB900F's); primaries are in that order, 1 and 4 joining, 2 and 3 joining (published for the stock pipes, assumed for the others). Valve: two of 19.6 mm (the CB900F's 23 mm scaled by the bore), open 0.396 of the cycle: both estimates, the 400's own timing not found; the CBX550F's published 225 degrees (40 before to 5 after, at 1 mm) is taken, with 7 mm of lift. Every length is an estimate. Stock 4-2-1-2 (published). Pipe diameters are not known: 31.8 mm outside taken. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen."
   }
 }
