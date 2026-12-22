@@ -250,6 +250,7 @@ const PARTS = [
   ['heat', '開けると排気が熱くなり、管の響きが高くなる'],
   ['uneven', '気筒ごとの吸う量の差'],
   ['cams', 'シビックのVTECの切り替わり'],
+  ['slides', 'キャブの反応の遅れ（吹け上がりが遅くなる。2スト、ZX-25R、シビック以外）'],
   ['jet', '気流のざらつき'],
 ];
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');

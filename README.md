@@ -30,7 +30,8 @@ The call prototype's sound was reworked on 2026-12-23 (`src/cylinder-cycle.ts`),
 kernel leaves out: a shut throttle's charge does not light and its cylinder draws the exhaust back in, a two-stroke
 given little fires only now and then, the exhaust valve opens as early as published timings have it, the pipe's gas
 warms and its waves quicken as more is burned, the cylinders draw unalike, streams are rough, the limiter's fuel burns in
-the pipe, and the Civic changes its cam. Its values (`CYCLE`) are estimates. The page switches between the sound before
+the pipe, and the Civic changes its cam. The four-stroke bikes' vacuum carburettors lag behind the throttle
+(`CALL_ENGINE.slideSeconds`). The values (`CYCLE`) are estimates. The page switches between the sound before
 and after, and each part has its own switch; without the model the kernel is the game's, and still meets its saved values.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.

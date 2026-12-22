@@ -56,6 +56,7 @@
     "perThousandRpm": 0.6
   },
   "clutchTorque": 45,
+  "carburettor": "vacuum",
   "pipes": [
     {
       "id": "RPM",
@@ -109,5 +110,5 @@
       ]
     }
   ],
-  "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500. Estimated: every other point of the torque curve, the idle, the inertia (kg m^2, clutch pulled; summed from the parts), the loss with the throttle shut (N m: 9.6 at 8,000 rpm, 7.2 at 4,000) and the most the clutch carries (N m at the crank). No rev limiter is assumed. lufs: tools/bike-loudness.mjs."
+  "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500. Estimated: every other point of the torque curve, the idle, the inertia (kg m^2, clutch pulled; summed from the parts), the loss with the throttle shut (N m: 9.6 at 8,000 rpm, 7.2 at 4,000) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."
 }

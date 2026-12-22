@@ -13,6 +13,11 @@ export interface CallEngineFacts {
   readonly closedLoss: { readonly standing: number; readonly perThousandRpm: number };
   /** The most the fully engaged clutch drags, N m at the crank. */
   readonly clutchTorque: number;
+  /**
+   * `vacuum`: a constant-vacuum carburettor, whose slide the engine's own draught lifts. Else the throttle's air is let
+   * in at once.
+   */
+  readonly carburettor?: 'vacuum' | undefined;
   /** A rev limiter, on the bikes that have one: at `rpm` nothing fires for `cutSeconds`, then it all comes back. */
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
 }
@@ -24,6 +29,13 @@ export const CALL_ENGINE = Object.freeze({
    * falling (2026-12-23). A bike's file keeps its estimate as summed from the parts; the feel is set here, for all.
    */
   weight: 2,
+  /**
+   * A constant-vacuum carburettor's slide stands as high as the engine's draught needs and `slideRoom` over, never lower
+   * than `slideLeast` (air, over what the engine draws at 9,000 rpm), and comes there over `slideSeconds`: estimates.
+   */
+  slideSeconds: 0.1,
+  slideRoom: 1.2,
+  slideLeast: 0.15,
   /** Below this speed (rpm) the engine stalls. */
   stallRpm: 450,
   /** The air full throttle would pass, over what the engine draws at 9,000 rpm. */
@@ -50,6 +62,8 @@ export class CallEngine {
   clutch = 0;
   /** Multiplies the losses, for trying the estimate. */
   lossScale = 1;
+  /** Whether a vacuum carburettor's slide takes its time. */
+  slides = true;
   /** Multiplies the inertia: heavier rises and falls slower. */
   weight: number = CALL_ENGINE.weight;
   rpm = 0;
@@ -61,6 +75,8 @@ export class CallEngine {
   /** The limiter is holding the firing off. */
   cut = false;
   private cutLeft = 0;
+  /** How much air the carburettor's slide lets by. */
+  private slide: number = CALL_ENGINE.slideLeast;
   private load = 0;
   private plates = 0;
   private since = 0;
@@ -113,8 +129,16 @@ export class CallEngine {
     // Wet plates drag a little harder the faster they slip.
     const drag = facts.clutchTorque * this.plates ** CALL_ENGINE.clutchPower * (0.8 + (0.2 * rpm) / AIR_RPM);
 
+    // The throttle's plate opens as the square of its turn; past it, a vacuum carburettor's slide lets by what it can.
+    let thrown = CALL_ENGINE.fullAir * this.throttle ** 2;
+    if (this.slides && facts.carburettor === 'vacuum') {
+      const { slideSeconds, slideRoom, slideLeast } = CALL_ENGINE;
+      const lifted = Math.max(slideLeast, slideRoom * Math.min(thrown, rpm / AIR_RPM));
+      this.slide += (1 - Math.exp(-seconds / slideSeconds)) * (lifted - this.slide);
+      thrown = Math.min(thrown, this.slide);
+    }
     const breathe = 1 - Math.exp(-seconds / Math.min(0.1, 120 / Math.max(rpm, 1)));
-    this.air += breathe * (CallEngine.drawn(this.idleAir + CALL_ENGINE.fullAir * this.throttle ** 2, rpm) - this.air);
+    this.air += breathe * (CallEngine.drawn(this.idleAir + thrown, rpm) - this.air);
 
     if (this.state === 'cranking') {
       this.rpm += (1 - Math.exp(-seconds / 0.06)) * (CALL_ENGINE.crankRpm - rpm);
@@ -129,8 +153,7 @@ export class CallEngine {
     const loss = this.loss(rpm);
     let torque = -loss - drag;
     if (this.state === 'running') {
-      // The throttle's plate opens as the square of its turn. Idle's thin charge no longer burns well above idle.
-      const thrown = CALL_ENGINE.fullAir * this.throttle ** 2;
+      // Idle's thin charge no longer burns well above idle.
       const thin = Math.max(0, Math.min(1, 2.5 - rpm / facts.idleRpm));
       // A change of air reaches the crank over one cycle.
       const follow = 1 - Math.exp(-seconds / Math.min(0.1, 120 / Math.max(rpm, 1)));

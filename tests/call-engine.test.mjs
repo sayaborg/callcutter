@@ -42,11 +42,16 @@ test('with the throttle shut the engine falls from 8,000 to 3,000 rpm in 0.38 s 
   }
 });
 
-test('full throttle takes the engine from idle to 8,000 rpm in about 0.4 s', () => {
-  const engine = running();
-  engine.throttle = 1;
-  const rose = until(engine, 8000);
-  assert.ok(rose > 0.35 && rose < 0.45, `${rose} s`);
+test('full throttle takes the engine from idle to 8,000 rpm in about 0.4 s, and a little longer through its carburettors', () => {
+  const rises = [false, true].map((slides) => {
+    const engine = running();
+    engine.slides = slides;
+    engine.throttle = 1;
+    return until(engine, 8000);
+  });
+  assert.ok(rises[0] > 0.35 && rises[0] < 0.45, `${rises[0]} s`);
+  // Its vacuum carburettors' slides hold it back, and only while they rise.
+  assert.ok(rises[1] > 1.15 * rises[0] && rises[1] < 1.5 * rises[0], `${rises[1]} s`);
 });
 
 test('more throttle holds the free engine faster', () => {

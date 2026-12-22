@@ -34,6 +34,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly limiter: boolean;
   /** The low cam of an engine that has two. */
   readonly cams: boolean;
+  /** A vacuum carburettor's slide lags behind the throttle. */
+  readonly slides: boolean;
 }
 export const REWORKED: Rework = Object.freeze({
   mixture: true,
@@ -43,6 +45,7 @@ export const REWORKED: Rework = Object.freeze({
   jet: true,
   limiter: true,
   cams: true,
+  slides: true,
 });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
 const LIMITER_FUEL = 1;
@@ -95,6 +98,7 @@ export class CallSim {
     if (!last) return;
     const { throttle, clutch, weight, lossScale } = last;
     Object.assign(this.engine, { throttle, clutch, weight, lossScale });
+    this.engine.slides = this.rework.slides;
     if (last.state !== 'stopped') this.engine.start();
   }
 
@@ -123,6 +127,7 @@ export class CallSim {
     const divisor = message.divisor ?? this.divisor;
     if (pipe !== fitted || divisor !== this.divisor || message.rework) {
       this.rework = message.rework ?? this.rework;
+      engine.slides = this.rework.slides;
       this.pipe = pipe;
       this.divisor = divisor;
       this.build();
