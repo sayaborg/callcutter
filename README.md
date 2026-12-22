@@ -26,6 +26,13 @@ bars, the throttle and the half clutch. Its engine (`src/call-engine.ts`) turns 
 made heavier by ear (`CALL_ENGINE.weight`), and stalls when the clutch drags it too slow. The ZX-25R and the
 Civic have their rev limiters; the others are given none.
 
+The call prototype's sound was reworked on 2026-12-23 (`src/cylinder-cycle.ts`), for what a call needs and the game's
+kernel leaves out: a shut throttle's charge does not light and its cylinder draws the exhaust back in, a two-stroke
+given little fires only now and then, the exhaust valve opens as early as published timings have it, the pipe's gas
+warms and its waves quicken as more is burned, the cylinders draw unalike, streams are rough, the limiter's fuel burns in
+the pipe, and the Civic changes its cam. Its values (`CYCLE`) are estimates. The page switches between the sound before
+and after, and each part has its own switch; without the model the kernel is the game's, and still meets its saved values.
+
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.
 
 The saved values (`tests/exhaust-render.values.json`) are the game's own, and the kernel meets them within the game's

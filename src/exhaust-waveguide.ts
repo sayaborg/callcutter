@@ -1,4 +1,5 @@
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
+import { CYCLE, CylinderCycle, type CycleModel } from './cylinder-cycle.js';
 import { ACOUSTICS, GAS, openEndCutoffHz, wallLossPoles, wallLossWeights, woolShelf } from './exhaust-acoustics.js';
 
 /**
@@ -132,11 +133,16 @@ export class ExhaustWaveguide {
   private rpm = 1000;
   private opening = 0;
   private chargeSeed = 123456789;
+  /** What fills and fires the cylinders beyond the game's kernel, or null: the game's kernel exactly. */
+  private readonly cycle: CylinderCycle | null;
+  /** Each line's length in samples at the reference temperature, not rounded. */
+  private readonly lineExact: Float64Array;
 
   constructor(
     private readonly sound: VehicleEngineSound,
     rate: number,
     observationSeconds: number,
+    model: CycleModel | null = null,
   ) {
     const { primaries, pipes } = sound.exhaust;
     const cylinders = primaries.length;
@@ -144,6 +150,7 @@ export class ExhaustWaveguide {
     const lines = tubes.length;
     this.poles = wallLossPoles(rate);
     this.lineN = new Int32Array(lines);
+    this.lineExact = Float64Array.from(tubes, ({ length }) => (length * rate) / ACOUSTICS.waveSpeed);
     this.lineMask = new Int32Array(lines);
     this.lineBase = new Int32Array(lines);
     this.lineK = new Float64Array(lines);
@@ -242,16 +249,31 @@ export class ExhaustWaveguide {
       ({ diameter }) => 1 - Math.exp((-2 * Math.PI * openEndCutoffHz(diameter)) / rate),
     );
     this.smoothing = 1 - Math.exp(-1 / (observationSeconds * rate));
-    this.centre = sound.cycleRevolutions === 2 ? 1.5 * Math.PI : Math.PI;
+    this.cycle = model && new CylinderCycle(model, sound, rate);
+    this.centre = this.cycle?.centre ?? (sound.cycleRevolutions === 2 ? 1.5 * Math.PI : Math.PI);
     this.turn = sound.cycleRevolutions * 2 * Math.PI;
     this.cycleSamples = 60 * sound.cycleRevolutions * rate;
     this.afterfireSpan = EXHAUST_LISTENING.afterfireSeconds * rate;
     this.perSample = (Math.PI * ACOUSTICS.waveSpeed) / (4 * rate);
   }
 
-  /** The next charge leaves its cylinder unburned and burns in the pipe: an afterfire. When is the game's to say. */
-  afterfire(): void {
+  /**
+   * The next charge leaves its cylinder unburned and burns in the pipe: an afterfire. When is the game's to say. With a
+   * cycle that keeps its unburned fuel, that fuel burns instead, at least `fuel` of a full charge.
+   */
+  afterfire(fuel = 0): void {
     this.afterfiring = true;
+    this.cycle?.addFuel(fuel);
+  }
+
+  /** The tubes' gas at `speed` of its reference sound speed: each line as many samples long as a wave now takes. */
+  private retune(speed: number): void {
+    const { lineN, lineExact } = this;
+    for (let l = 0; l < lineN.length; l++) {
+      const exact = lineExact[l]! / speed;
+      // Whole samples (K, 2026-11-21), and a little reluctance, so that a line does not flutter between two.
+      if (Math.abs(exact - lineN[l]!) > 0.7) lineN[l] = Math.max(1, Math.round(exact));
+    }
   }
 
   /** The value arriving now at a line's far end. */
@@ -495,7 +517,8 @@ export class ExhaustWaveguide {
   ): void {
     const { sound, mouth, outlet, follow, swelling, endRead, endWrite, endArriving, endFlow } = this;
     const { valveArriving, valveFlow, gas, density, unburned, sweptVolume, clearance, centre, turn } = this;
-    const { primaries, pipes, valve } = sound.exhaust;
+    const { primaries, pipes } = sound.exhaust;
+    const { cycle } = this;
     const { gamma } = GAS;
     const cylinders = primaries.length;
     const junctions = swelling.length;
@@ -507,6 +530,10 @@ export class ExhaustWaveguide {
       const previous = this.phase;
       const phase = (previous + step) % 1;
       this.phase = phase;
+      if (cycle) {
+        cycle.tick();
+        if (cycle.model.heat && this.n % 16 === 0) this.retune(cycle.soundSpeed());
+      }
       const charge = GAS.closedCharge + (1 - GAS.closedCharge) * this.opening;
 
       // 1. Junctions: spaces with no volume. Gas burning at one (an afterfire) enters it as that gas's swelling.
@@ -527,23 +554,44 @@ export class ExhaustWaveguide {
         const m = flowSize(d >= 0 ? MOUTH_OUT : MOUTH_IN, d >= 0 ? d : -d);
         mouth[j] = outgoing - (d >= 0 ? m : -m);
         heard += pipe.diameter * (outgoing - outlet[j]!);
+        if (cycle?.model.jet) heard += pipe.diameter * cycle.jet(m, CYCLE.mouthRoughness);
       }
 
       // 3. Cylinders: spaces whose volume the piston moves, each with one end, its valve the end's throat.
       for (let i = 0; i < cylinders; i++) {
         const opens = sound.firingPhases[i]!;
         const crossed = phase >= previous ? opens > previous && opens <= phase : opens > previous || opens <= phase;
+        if (crossed) cycle?.choose(i, this.rpm);
+        const valve = cycle?.valve(i) ?? sound.exhaust.valve;
         let since = phase - opens + 1;
         if (since >= 1) since -= 1;
         const angle = centre + (since - valve.open / 2) * turn;
         // The volume matters only as the valve opens and while it is open.
         const volume = crossed || since < valve.open ? clearance + (sweptVolume * (1 - Math.cos(angle))) / 2 : 0;
-        if (crossed) {
+        if (crossed && cycle?.model.mixture) {
+          this.hasOpened[i] = 1;
+          cycle.fill(i, this.opening, this.rpm, volume, burns);
+          gas[i] = volume * cycle.opened ** (1 / gamma);
+          density[i] = (GAS.pipeKelvin / cycle.kelvin) * cycle.opened ** ((gamma - 1) / gamma);
+          if (this.afterfiring) {
+            this.afterfiring = false;
+            // As in the game's: with the fuel cut nothing burns in the pipe, and the asking is spent.
+            const fuel = burns ? cycle.takeFuel() : 0;
+            if (fuel > 0.02)
+              this.beginBurn(
+                primaries[i]!.to,
+                (fuel * sweptVolume * (GAS.burnedKelvin - GAS.intakeKelvin) * (volume / clearance) ** (gamma - 1)) /
+                  (gamma * GAS.intakeKelvin),
+              );
+          }
+        } else if (crossed) {
           this.hasOpened[i] = 1;
           let varied = charge;
           this.chargeSeed = xorshift(this.chargeSeed);
           varied += EXHAUST_LISTENING.chargeVariation * (this.chargeSeed / 2147483648);
+          if (cycle?.model.uneven) varied *= cycle.share(i, this.opening);
           varied = Math.max(1e-3, varied);
+          cycle?.warm(burns ? varied : 0, this.rpm);
           // The charge burns in its cylinder; or, an afterfire, in the pipe; or, its fuel cut, nowhere.
           const inPipe = burns && this.afterfiring;
           this.afterfiring = false;
@@ -570,6 +618,7 @@ export class ExhaustWaveguide {
           // The valve's effective area over its primary's, a lift curve of zero value and slope at both ends.
           const throat = Math.min(1, GAS.discharge * (valve.diameter / primaries[i]!.diameter) ** 2 * 16 * lift * lift);
           if (throat > 0) valveFlow[i] = this.settleCylinder(i, volume, throat, arriving);
+          if (cycle?.model.jet) valveArriving[i]! += cycle.jet(valveFlow[i]!, CYCLE.valveRoughness);
         } else if (unburned[i]! > 0) {
           this.beginBurn(primaries[i]!.to, unburned[i]!);
           unburned[i] = 0;

@@ -56,13 +56,16 @@ export class CallEngine {
   state: CallEngineState = 'stopped';
   /** The share of a full charge the throttle lets in now; idle's own air is not counted. */
   charge = 0;
+  /** The share of a full charge of air the cylinders draw now, idle's own included, whether it burns or not. */
+  air = 0;
   /** The limiter is holding the firing off. */
   cut = false;
   private cutLeft = 0;
   private load = 0;
   private plates = 0;
   private since = 0;
-  private readonly idleAir: number;
+  /** Idle's own air, over what the engine draws at 9,000 rpm. */
+  readonly idleAir: number;
 
   constructor(private readonly facts: CallEngineFacts) {
     // Idle's air is what balances the losses at idle.
@@ -109,6 +112,9 @@ export class CallEngine {
     this.plates += (1 - Math.exp(-seconds / CALL_ENGINE.clutchSeconds)) * (this.clutch - this.plates);
     // Wet plates drag a little harder the faster they slip.
     const drag = facts.clutchTorque * this.plates ** CALL_ENGINE.clutchPower * (0.8 + (0.2 * rpm) / AIR_RPM);
+
+    const breathe = 1 - Math.exp(-seconds / Math.min(0.1, 120 / Math.max(rpm, 1)));
+    this.air += breathe * (CallEngine.drawn(this.idleAir + CALL_ENGINE.fullAir * this.throttle ** 2, rpm) - this.air);
 
     if (this.state === 'cranking') {
       this.rpm += (1 - Math.exp(-seconds / 0.06)) * (CALL_ENGINE.crankRpm - rpm);

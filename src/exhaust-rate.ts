@@ -1,4 +1,5 @@
 import { ExhaustWaveguide } from './exhaust-waveguide.js';
+import type { CycleModel } from './cylinder-cycle.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
 /** The output's rate over the rate an exhaust kernel runs at: each a halving of the one before. */
@@ -39,8 +40,8 @@ export class ExhaustRenderer {
   private readonly ready: Float64Array;
   private at: number;
 
-  constructor(sound: VehicleEngineSound, rate: number, divisor: ExhaustRateDivisor, observationSeconds: number) {
-    this.kernel = new ExhaustWaveguide(sound, rate / divisor, observationSeconds);
+  constructor(sound: VehicleEngineSound, rate: number, divisor: ExhaustRateDivisor, observationSeconds: number, model: CycleModel | null = null) {
+    this.kernel = new ExhaustWaveguide(sound, rate / divisor, observationSeconds, model);
     this.divisor = divisor;
     this.doublers = Array.from({ length: Math.log2(divisor) }, () => new Doubler());
     this.ready = new Float64Array(divisor);
@@ -48,8 +49,8 @@ export class ExhaustRenderer {
   }
 
   /** The kernel's next charge burns in the pipe ({@link ExhaustWaveguide.afterfire}). */
-  afterfire(): void {
-    this.kernel.afterfire();
+  afterfire(fuel = 0): void {
+    this.kernel.afterfire(fuel);
   }
 
   /** Sends one sample through the doublers from `stage` on, laying what comes out at ready[at ..]. */

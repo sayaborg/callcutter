@@ -1,6 +1,7 @@
 // The call simulator: the chosen bike's engine under two bars, the throttle and the clutch, sounded by the exhaust kernel
 // through the pipe that is fitted.
 import { CallEngine, type CallEngineFacts } from '../src/call-engine.js';
+import type { CycleModel } from '../src/cylinder-cycle.js';
 import { EngineChain, engineGain } from '../src/engine-chain.js';
 import { ExhaustRenderer, type ExhaustRateDivisor } from '../src/exhaust-rate.js';
 import type { VehicleEngineSound } from '../src/vehicle-engine-sound.js';
@@ -20,8 +21,31 @@ export interface CallBike {
   readonly redlineRpm: number;
   /** The loudness every pipe's gain is taken from, at each of the kernel's rates: one for the bike, so pipes differ. */
   readonly lufs: readonly number[];
+  /** The same, of the reworked sound. */
+  readonly newLufs: readonly number[];
+  /** The milder exhaust cam below a speed, on an engine that has two. */
+  readonly lowCam?: CycleModel['lowCam'];
   readonly pipes: readonly { readonly id: string; readonly name: string; readonly sound: VehicleEngineSound }[];
 }
+
+/** What was reworked in the sound (2026-12-23), each part on its own switch; all off is the sound before. */
+export interface Rework extends Omit<CycleModel, 'lowCam'> {
+  /** Fuel the limiter let through burns in the pipe as the firing comes back. */
+  readonly limiter: boolean;
+  /** The low cam of an engine that has two. */
+  readonly cams: boolean;
+}
+export const REWORKED: Rework = Object.freeze({
+  mixture: true,
+  timing: true,
+  uneven: true,
+  heat: true,
+  jet: true,
+  limiter: true,
+  cams: true,
+});
+/** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
+const LIMITER_FUEL = 1;
 
 /** What the page sends: any of these. */
 export interface CallMessage {
@@ -34,6 +58,7 @@ export interface CallMessage {
   readonly weight?: number;
   readonly lossScale?: number;
   readonly start?: boolean;
+  readonly rework?: Rework;
 }
 
 export { CALL_ENGINE } from '../src/call-engine.js';
@@ -47,6 +72,7 @@ export class CallSim {
   private divisor: ExhaustRateDivisor = 2;
   private kernel!: ExhaustRenderer;
   private chain!: EngineChain;
+  private rework: Rework = REWORKED;
   private seed = 521288629;
   private readonly rpmBlock = new Float64Array(STEP);
   private readonly openBlock = new Float64Array(STEP);
@@ -73,8 +99,14 @@ export class CallSim {
   }
 
   private build(): void {
-    this.kernel = new ExhaustRenderer(this.pipe.sound, this.rate, this.divisor, OBSERVATION_SECONDS);
-    this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, this.bike.lufs[Math.log2(this.divisor)]!));
+    const { rework, bike } = this;
+    const lowCam = rework.cams ? bike.lowCam : undefined;
+    const { mixture, timing, uneven, heat, jet } = rework;
+    // With every part off, no model: the sound before, to the last digit.
+    const model = mixture || timing || uneven || heat || jet || lowCam ? { ...rework, lowCam } : null;
+    this.kernel = new ExhaustRenderer(this.pipe.sound, this.rate, this.divisor, OBSERVATION_SECONDS, model);
+    const lufs = mixture ? bike.newLufs : bike.lufs;
+    this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, lufs[Math.log2(this.divisor)]!));
   }
 
   receive(message: CallMessage): void {
@@ -89,7 +121,8 @@ export class CallSim {
     if (message.start) engine.start();
     const pipe = this.bike.pipes.find(({ id }) => id === message.pipe) ?? this.pipe;
     const divisor = message.divisor ?? this.divisor;
-    if (pipe !== fitted || divisor !== this.divisor) {
+    if (pipe !== fitted || divisor !== this.divisor || message.rework) {
+      this.rework = message.rework ?? this.rework;
       this.pipe = pipe;
       this.divisor = divisor;
       this.build();
@@ -98,15 +131,17 @@ export class CallSim {
 
   /** Fills `out` (any length) with sound, the engine following its bars. */
   process(out: Float32Array): void {
-    const { engine, kernel, chain, rate, rpmBlock, openBlock, raw } = this;
+    const { engine, kernel, chain, rate, rpmBlock, openBlock, raw, rework } = this;
     const clock: { now(): number } = (globalThis as { performance?: { now(): number } }).performance ?? Date;
     const started = clock.now();
     for (let at = 0; at < out.length; at += STEP) {
       const n = Math.min(STEP, out.length - at);
       const firing = !engine.cut;
       engine.step(n / rate);
-      // The limiter lets fuel through unburned: as the firing comes back, some of it burns in the pipe.
-      if (firing && engine.cut) kernel.afterfire();
+      // The limiter lets fuel through unburned: as the firing comes back, some of it burns in the pipe. Asked for as the
+      // cut began, as it was before, the kernel forgot it: with its fuel cut a charge does not burn there either.
+      if (rework.limiter ? !firing && !engine.cut && engine.state === 'running' : firing && engine.cut)
+        kernel.afterfire(LIMITER_FUEL);
       // With the throttle shut above twice idle, an afterfire once a second on average.
       this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
       if (
@@ -117,7 +152,7 @@ export class CallSim {
       )
         kernel.afterfire();
       rpmBlock.fill(engine.rpm);
-      openBlock.fill(engine.charge);
+      openBlock.fill(rework.mixture ? engine.air : engine.charge);
       kernel.render(raw, 0, n, rpmBlock, openBlock, engine.state === 'running' && !engine.cut);
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
       for (let i = 0; i < n; i++) out[at + i] = 0.5 * chain.process(raw[i]!);

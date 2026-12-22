@@ -3,7 +3,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { compressed } from '../src/engine-chain.js';
 import { EXHAUST_RATE_DIVISORS, ExhaustRenderer } from '../src/exhaust-rate.js';
-import { loadBikes } from '../tests/bikes.mjs';
+import { CallEngine } from '../src/call-engine.js';
+import { callFacts, loadBikes } from '../tests/bikes.mjs';
+import { REWORKED } from '../page/call.js';
 
 const RATE = 48000;
 const drive = (idle, redline) => [
@@ -54,21 +56,27 @@ for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);
   const written = JSON.parse(await readFile(file, 'utf8'));
-  bike.pipes.forEach(({ sound }, i) => {
-    written.pipes[i].lufs = EXHAUST_RATE_DIVISORS.map((divisor) => {
-      const kernel = new ExhaustRenderer(sound, RATE, divisor, 0.025);
+  const { idleAir } = new CallEngine(callFacts(bike));
+  // `lufs` is the game's kernel's; `newLufs` the reworked sound's, whose throttle never shuts out idle's own air.
+  const measure = (sound, model) =>
+    EXHAUST_RATE_DIVISORS.map((divisor) => {
+      const kernel = new ExhaustRenderer(sound, RATE, divisor, 0.025, model);
       const parts = drive(bike.engine.idleRpm, bike.engine.redlineRpm);
       const signal = new Float64Array(parts.reduce((sum, [seconds]) => sum + Math.round(seconds * RATE), 0));
       let offset = 0;
       for (const [seconds, from, to, opening] of parts) {
         const samples = Math.round(seconds * RATE);
         const rpm = Float64Array.from({ length: samples }, (_, n) => from + ((to - from) * n) / samples);
-        kernel.render(signal, offset, samples, rpm, new Float64Array(samples).fill(opening), true);
+        const open = rpm.map((speed) => (model ? Math.min(1, opening + (idleAir * 9000) / speed) : opening));
+        kernel.render(signal, offset, samples, rpm, open, true);
         offset += samples;
       }
       return +integratedLoudness(compressed(signal, RATE)).toFixed(2);
     });
-    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs);
+  bike.pipes.forEach(({ sound }, i) => {
+    written.pipes[i].lufs = measure(sound, null);
+    written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
+    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs);
   });
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

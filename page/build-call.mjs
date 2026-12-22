@@ -34,6 +34,8 @@ const data = ORDER.map((id) => {
     redlineRpm: bike.engine.redlineRpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
+    newLufs: bike.pipes[0].newLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.newLufs[i]))),
+    lowCam: bike.lowCam,
     pipes: bike.pipes.map(({ id, name, sound }) => ({ id, name, sound })),
   };
 });
