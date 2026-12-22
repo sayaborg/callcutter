@@ -14,28 +14,40 @@
         "torqueNewtonMeters": 9
       },
       {
-        "rpm": 4000,
-        "torqueNewtonMeters": 16
+        "rpm": 3000,
+        "torqueNewtonMeters": 16.5
+      },
+      {
+        "rpm": 4500,
+        "torqueNewtonMeters": 17.9
       },
       {
         "rpm": 7000,
-        "torqueNewtonMeters": 20
+        "torqueNewtonMeters": 18.2
+      },
+      {
+        "rpm": 9000,
+        "torqueNewtonMeters": 20.6
       },
       {
         "rpm": 10000,
-        "torqueNewtonMeters": 22
+        "torqueNewtonMeters": 21.8
       },
       {
         "rpm": 11000,
-        "torqueNewtonMeters": 22
+        "torqueNewtonMeters": 22.3
+      },
+      {
+        "rpm": 12000,
+        "torqueNewtonMeters": 19.6
       },
       {
         "rpm": 13500,
-        "torqueNewtonMeters": 17
+        "torqueNewtonMeters": 13
       },
       {
         "rpm": 15000,
-        "torqueNewtonMeters": 7
+        "torqueNewtonMeters": 5
       },
       {
         "rpm": 16000,
@@ -88,5 +100,5 @@
       ]
     }
   ],
-  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the red zone from 13,500 (Wikipedia, for the VT250F as a whole). Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F lufs: tools/bike-loudness.mjs."
+  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the idle, 1,300, the exhaust valve's timing (43 before to 7 after, at 1 mm of lift) and the torque curve from 3,000 to 12,000 rpm (read off Honda's graph). The red zone, from 13,500, is Wikipedia's for the VT250F as a whole; dials seen begin it between 13,000 and 13,500. Estimated: the torque below 3,000 and above 12,000 rpm. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F lufs: tools/bike-loudness.mjs."
 }

@@ -7,7 +7,7 @@
     "cycle": 2,
     "compressionRatio": 12.2,
     "idleRpm": 1500,
-    "redlineRpm": 17000,
+    "redlineRpm": 19000,
     "torqueCurve": [
       {
         "rpm": 1000,
@@ -31,22 +31,26 @@
       },
       {
         "rpm": 17000,
-        "torqueNewtonMeters": 15
+        "torqueNewtonMeters": 17
       },
       {
         "rpm": 19000,
-        "torqueNewtonMeters": 4
+        "torqueNewtonMeters": 11.5
       },
       {
-        "rpm": 20000,
+        "rpm": 21000,
+        "torqueNewtonMeters": 3.5
+      },
+      {
+        "rpm": 22000,
         "torqueNewtonMeters": 0
       }
     ]
   },
   "inertia": {
-    "value": 0.0032,
+    "value": 0.0031,
     "low": 0.002,
-    "high": 0.0053
+    "high": 0.0052
   },
   "closedLoss": {
     "standing": 3,
@@ -59,10 +63,10 @@
       "name": "PRETTY管 極",
       "sound": "BALIUS_1991_PRETTY_KIWAMI",
       "lufs": [
-        -34.66,
-        -36.44,
-        -40.57,
-        -50.41
+        -33.19,
+        -35.05,
+        -39.81,
+        -48.94
       ]
     },
     {
@@ -70,10 +74,10 @@
       "name": "ショート管",
       "sound": "BALIUS_1991_SHORT",
       "lufs": [
-        -33.92,
-        -35.77,
-        -39.21,
-        -47.29
+        -33.33,
+        -35.19,
+        -39.07,
+        -46.56
       ]
     },
     {
@@ -81,12 +85,12 @@
       "name": "純正",
       "sound": "BALIUS_1991_STOCK",
       "lufs": [
-        -48.69,
-        -53.3,
-        -60.78,
-        -69
+        -48.33,
+        -53.02,
+        -60.41,
+        -69.15
       ]
     }
   ],
-  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm (the ZXR250's, whose engine it has). Estimated: the compression (12.2), every other point of the torque curve, the idle, the red zone and the primary ratio (2.9). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.48, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ lufs: tools/bike-loudness.mjs."
 }

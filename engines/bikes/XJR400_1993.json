@@ -27,7 +27,7 @@
       },
       {
         "rpm": 9500,
-        "torqueNewtonMeters": 35
+        "torqueNewtonMeters": 35.3
       },
       {
         "rpm": 11000,
@@ -48,15 +48,15 @@
     ]
   },
   "inertia": {
-    "value": 0.006,
-    "low": 0.0038,
-    "high": 0.01
+    "value": 0.0057,
+    "low": 0.0036,
+    "high": 0.0095
   },
   "closedLoss": {
     "standing": 4.8,
     "perThousandRpm": 0.6
   },
-  "clutchTorque": 47,
+  "clutchTorque": 48,
   "pipes": [
     {
       "id": "PRETTY",
@@ -92,5 +92,5 @@
       ]
     }
   ],
-  "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 35 N m at 9,500. Estimated: every other point of the torque curve, the idle, the red zone and the primary ratio (2.2). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 1.2, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ lufs: tools/bike-loudness.mjs."
+  "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 3.6 kgf m at 9,500, primary ratio 2.606 (the 2007 XJR400R's). Read off photographs of the tachometer: the red zone, from 12,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 0.88, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://www.bikebros.co.jp/ (XJR400R) https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ lufs: tools/bike-loudness.mjs."
 }

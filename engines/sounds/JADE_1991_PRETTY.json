@@ -11,7 +11,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.0244,
-      "open": 0.42
+      "open": 0.3625
     },
     "primaries": [
       {
@@ -63,6 +63,6 @@
     ]
   },
   "metadata": {
-    "note": "JADE, PRETTY (kai) 4-2-1. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve and its opening are estimates (the CB900F's valve scaled by the bore). Published: the tail, 42.7 mm outside. Headers 28.6 mm and mouth 50.8 mm outside taken. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "JADE, PRETTY (kai) 4-2-1. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is Honda's published 206 degrees at 1 mm of lift, with 55 added for the ramps (an estimate). Published: the tail, 42.7 mm outside. Headers 28.6 mm and mouth 50.8 mm outside taken. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

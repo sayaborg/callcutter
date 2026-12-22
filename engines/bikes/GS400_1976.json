@@ -7,31 +7,35 @@
     "cycle": 2,
     "compressionRatio": 9,
     "idleRpm": 1200,
-    "redlineRpm": 9500,
+    "redlineRpm": 9000,
     "torqueCurve": [
       {
         "rpm": 1000,
-        "torqueNewtonMeters": 17
+        "torqueNewtonMeters": 17.5
       },
       {
         "rpm": 3000,
-        "torqueNewtonMeters": 24
+        "torqueNewtonMeters": 25
       },
       {
         "rpm": 5000,
-        "torqueNewtonMeters": 28
+        "torqueNewtonMeters": 29.5
       },
       {
         "rpm": 7000,
-        "torqueNewtonMeters": 30
+        "torqueNewtonMeters": 31.4
       },
       {
-        "rpm": 9000,
-        "torqueNewtonMeters": 28.9
+        "rpm": 8500,
+        "torqueNewtonMeters": 29.7
       },
       {
-        "rpm": 10000,
-        "torqueNewtonMeters": 23
+        "rpm": 9500,
+        "torqueNewtonMeters": 24.5
+      },
+      {
+        "rpm": 10500,
+        "torqueNewtonMeters": 14
       },
       {
         "rpm": 11500,
@@ -48,17 +52,17 @@
     "standing": 4.8,
     "perThousandRpm": 0.85
   },
-  "clutchTorque": 40,
+  "clutchTorque": 42,
   "pipes": [
     {
       "id": "RPM",
       "name": "RPM管",
       "sound": "GS400_1976_RPM",
       "lufs": [
-        -34.79,
-        -36.18,
-        -39.26,
-        -45.84
+        -35.79,
+        -37.08,
+        -40.16,
+        -46.6
       ]
     },
     {
@@ -66,10 +70,10 @@
       "name": "集合直管",
       "sound": "GS400_1976_STRAIGHT",
       "lufs": [
-        -31.73,
-        -33.23,
-        -36.57,
-        -44.64
+        -32.55,
+        -33.92,
+        -37.6,
+        -45.3
       ]
     },
     {
@@ -77,12 +81,12 @@
       "name": "純正",
       "sound": "GS400_1976_STOCK",
       "lufs": [
-        -43.62,
-        -46.75,
-        -52.78,
-        -64.24
+        -43.9,
+        -46.93,
+        -53.23,
+        -64.22
       ]
     }
   ],
-  "note": "Published: 398 cc, 65 x 60 mm, compression 9.0, 180-degree crank, primary ratio 2.714, 37 PS at 9,000 rpm (Japan); 30 N m at 7,000 (an export table, 34 hp). Estimated: every other point of the torque curve, the idle and the red zone. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 9.09, rotor 2.72, clutch basket 1.08, big ends 0.65, pins and journals 0.4, small ends 0.32, cams and the balancer 0.36; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://mail.suzukicycles.org/GS-series/GS400.shtml https://for-r.jp/vehicle/47804.html https://bikeman.jp/en/products/rpm-4630-01 lufs: tools/bike-loudness.mjs."
+  "note": "Published: 398 cc, 65 x 60 mm, compression 9.0, 180-degree crank, primary ratio 2.714, 36 PS at 8,500 rpm, 3.2 kgf m at 7,000 (the 1976 model; from 1978 37 PS at 9,000 and 3.3 kgf m at 7,500). Read off a photograph of a tachometer: the red zone, from about 9,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 9.09, rotor 2.72, clutch basket 1.08, big ends 0.65, pins and journals 0.4, small ends 0.32, cams and the balancer 0.36; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.suzuki.co.jp/suzuki_digital_library/ (GS400) https://for-r.jp/vehicle/47804.html https://bikeman.jp/en/products/rpm-4630-01 lufs: tools/bike-loudness.mjs."
 }

@@ -7,7 +7,7 @@
     "cycle": 1,
     "compressionRatio": 7.5,
     "idleRpm": 1200,
-    "redlineRpm": 8000,
+    "redlineRpm": 8500,
     "torqueCurve": [
       {
         "rpm": 1000,
@@ -31,11 +31,11 @@
       },
       {
         "rpm": 8500,
-        "torqueNewtonMeters": 17
+        "torqueNewtonMeters": 19
       },
       {
         "rpm": 9500,
-        "torqueNewtonMeters": 6
+        "torqueNewtonMeters": 8
       },
       {
         "rpm": 10500,
@@ -59,10 +59,10 @@
       "name": "チャンバー",
       "sound": "KH250_1976_CHAMBER",
       "lufs": [
-        -41.08,
-        -44.64,
-        -52.89,
-        -66.01
+        -41.59,
+        -45.08,
+        -52.96,
+        -66.69
       ]
     },
     {
@@ -70,10 +70,10 @@
       "name": "3本直管",
       "sound": "KH250_1976_STRAIGHT",
       "lufs": [
-        -35.96,
-        -37.73,
-        -41.77,
-        -50.75
+        -35.51,
+        -37.3,
+        -41.15,
+        -50.7
       ]
     },
     {
@@ -81,12 +81,12 @@
       "name": "純正",
       "sound": "KH250_1976_STOCK",
       "lufs": [
-        -46.49,
-        -50.52,
-        -58.74,
-        -69.41
+        -47.21,
+        -51.02,
+        -58.7,
+        -69.55
       ]
     }
   ],
-  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000. Estimated: every other point of the torque curve, the idle, the red zone and the primary ratio (2.22). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000. Read off photographs of three tachometers: the red zone, from 8,500. Estimated: every other point of the torque curve, the idle and the primary ratio (2.22). No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."
 }

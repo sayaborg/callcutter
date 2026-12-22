@@ -11,19 +11,19 @@
     "torqueCurve": [
       {
         "rpm": 1000,
-        "torqueNewtonMeters": 9
+        "torqueNewtonMeters": 8
       },
       {
         "rpm": 4000,
-        "torqueNewtonMeters": 14
+        "torqueNewtonMeters": 12.3
       },
       {
-        "rpm": 8000,
-        "torqueNewtonMeters": 17.5
+        "rpm": 7500,
+        "torqueNewtonMeters": 16.4
       },
       {
-        "rpm": 11000,
-        "torqueNewtonMeters": 20
+        "rpm": 10300,
+        "torqueNewtonMeters": 18.1
       },
       {
         "rpm": 13000,
@@ -35,7 +35,7 @@
       },
       {
         "rpm": 17000,
-        "torqueNewtonMeters": 17.5
+        "torqueNewtonMeters": 17.9
       },
       {
         "rpm": 18000,
@@ -96,5 +96,5 @@
       ]
     }
   ],
-  "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000 and the limiter at 18,000. Estimated: every other point of the torque curve, the idle, and how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000 and the limiter at 18,000. The torque from 4,000 to 17,000 rpm is read off Kawasaki's graph, whose axes have no numbers: scaled by the published peaks. Estimated: the torque outside that, the idle, and how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html lufs: tools/bike-loudness.mjs."
 }
