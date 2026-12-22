@@ -21,7 +21,6 @@ const data = {
   name: bike.name,
   facts: callFacts(bike),
   redlineRpm: bike.engine.redlineRpm,
-  inertia: bike.inertia,
   lufs,
   pipes: bike.pipes.map(({ id, name, sound }) => ({ id, name, sound })),
 };

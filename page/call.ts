@@ -28,10 +28,12 @@ export interface CallMessage {
   readonly clutch?: number;
   readonly pipe?: string;
   readonly divisor?: ExhaustRateDivisor;
-  readonly inertia?: number;
+  readonly weight?: number;
   readonly lossScale?: number;
   readonly start?: boolean;
 }
+
+export { CALL_ENGINE } from '../src/call-engine.js';
 
 export class CallSim {
   readonly engine: CallEngine;
@@ -64,7 +66,7 @@ export class CallSim {
     const { engine } = this;
     if (message.throttle !== undefined) engine.throttle = message.throttle;
     if (message.clutch !== undefined) engine.clutch = message.clutch;
-    if (message.inertia !== undefined) engine.inertia = message.inertia;
+    if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
     if (message.start) engine.start();
     const pipe = this.bike.pipes.find(({ id }) => id === message.pipe) ?? this.pipe;

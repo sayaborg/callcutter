@@ -33,13 +33,20 @@ test('the starter brings the engine to its idle, and it stays there', () => {
   for (let i = 0; i < 20; i++) assert.ok(Math.abs(run(engine, 0.1).rpm - 1300) < 40, `idles at ${engine.rpm}`);
 });
 
-test('with the throttle shut the engine falls from 8,000 to 3,000 rpm as estimated: 0.38 s, 0.24 to 0.62', () => {
-  for (const [inertia, seconds] of [[0.0057, 0.38], [0.0036, 0.24], [0.0095, 0.62]]) {
+test('with the throttle shut the engine falls from 8,000 to 3,000 rpm in 0.38 s at its estimated weight, and in twice that as played', () => {
+  for (const [weight, seconds] of [[1, 0.38], [undefined, 0.76]]) {
     const engine = running(8000);
-    engine.inertia = inertia;
+    if (weight) engine.weight = weight;
     const fell = until(engine, 3000);
-    assert.ok(Math.abs(fell - seconds) < 0.03, `${inertia}: ${fell} s`);
+    assert.ok(Math.abs(fell - seconds) < 0.03, `${weight}: ${fell} s`);
   }
+});
+
+test('full throttle takes the engine from idle to 8,000 rpm in about 0.4 s', () => {
+  const engine = running();
+  engine.throttle = 1;
+  const rose = until(engine, 8000);
+  assert.ok(rose > 0.35 && rose < 0.45, `${rose} s`);
 });
 
 test('more throttle holds the free engine faster', () => {
@@ -72,7 +79,7 @@ test('the throttle shut on half clutch: a short slip only dips, holding on stall
   slip.clutch = 0.5;
   run(slip, 0.1);
   slip.clutch = 0;
-  assert.ok(slip.rpm < 7000);
+  assert.ok(slip.rpm < 7500);
   run(slip, 2);
   assert.equal(slip.state, 'running');
   const held = running(8000);

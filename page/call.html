@@ -71,8 +71,8 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   <p id="error" role="alert"></p>
   <details open>
     <summary>調整</summary>
-    <label for="inertia">慣性（軽いほど速く上がり、速く落ちる）<output id="inertiaOut"></output></label>
-    <input type="range" id="inertia" step="0.0001">
+    <label for="weight">回転の重さ（重いほど、上がりも下りも遅い）<output id="weightOut"></output></label>
+    <input type="range" id="weight" min="1" max="4" step="0.1">
     <label for="loss">抵抗（大きいほど速く落ちる）<output id="lossOut"></output></label>
     <input type="range" id="loss" min="50" max="200" step="5" value="100">
     <label for="divisor">音の細かさ
@@ -104,7 +104,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, pipe: BIKE.pipes[0].id, divisor: 2, inertia: BIKE.inertia.value, lossScale: 1 };
+const sent = { throttle: 0, clutch: 0, pipe: BIKE.pipes[0].id, divisor: 2, weight: CC.CALL_ENGINE.weight, lossScale: 1 };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
@@ -217,15 +217,14 @@ document.addEventListener('visibilitychange', () => { if (context) document.hidd
 
 $('pipes').innerHTML = BIKE.pipes.map(({ id, name }, i) => '<label><input type="radio" name="pipe" id="pipe-' + id + '" value="' + id + '"' + (i ? '' : ' checked') + '>' + name + '</label>').join('');
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
-$('inertia').min = BIKE.inertia.low; $('inertia').max = BIKE.inertia.high;
 const tune = () => {
-  const inertia = +$('inertia').value, loss = +$('loss').value;
-  $('inertiaOut').textContent = inertia.toFixed(4) + ' kg·m²';
+  const weight = +$('weight').value, loss = +$('loss').value;
+  $('weightOut').textContent = weight.toFixed(1) + '倍';
   $('lossOut').textContent = loss + '%';
-  set({ inertia, lossScale: loss / 100 });
+  set({ weight, lossScale: loss / 100 });
 };
-const reset = () => { $('inertia').value = BIKE.inertia.value; $('loss').value = 100; tune(); };
-$('inertia').addEventListener('input', tune);
+const reset = () => { $('weight').value = CC.CALL_ENGINE.weight; $('loss').value = 100; tune(); };
+$('weight').addEventListener('input', tune);
 $('loss').addEventListener('input', tune);
 $('reset').addEventListener('click', reset);
 $('divisor').addEventListener('change', () => set({ divisor: +$('divisor').value }));

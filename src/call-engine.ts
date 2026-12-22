@@ -7,7 +7,7 @@ export interface CallEngineFacts {
   readonly idleRpm: number;
   /** Full throttle's torque at the crank, N m, its own losses already taken. */
   readonly torqueCurve: readonly { readonly rpm: number; readonly torqueNewtonMeters: number }[];
-  /** What turns with the crank while the clutch is pulled, kg m^2. */
+  /** What turns with the crank while the clutch is pulled, kg m^2, as estimated from its parts. */
   readonly inertia: number;
   /** The torque that slows the engine with the throttle shut, N m: `standing` and so much more each 1,000 rpm. */
   readonly closedLoss: { readonly standing: number; readonly perThousandRpm: number };
@@ -17,6 +17,11 @@ export interface CallEngineFacts {
 
 /** The model's own values, none measured on an engine: how the bars feel. */
 export const CALL_ENGINE = Object.freeze({
+  /**
+   * Every bike's estimated inertia is multiplied by this: K found the estimate alone (1) too quick, both rising and
+   * falling (2026-12-23). A bike's file keeps its estimate as summed from the parts; the feel is set here, for all.
+   */
+  weight: 2,
   /** Below this speed (rpm) the engine stalls. */
   stallRpm: 450,
   /** The air full throttle would pass, over what the engine draws at 9,000 rpm. */
@@ -43,7 +48,8 @@ export class CallEngine {
   clutch = 0;
   /** Multiplies the losses, for trying the estimate. */
   lossScale = 1;
-  inertia: number;
+  /** Multiplies the inertia: heavier rises and falls slower. */
+  weight: number = CALL_ENGINE.weight;
   rpm = 0;
   state: CallEngineState = 'stopped';
   /** The share of a full charge the throttle lets in now; idle's own air is not counted. */
@@ -54,7 +60,6 @@ export class CallEngine {
   private readonly idleAir: number;
 
   constructor(private readonly facts: CallEngineFacts) {
-    this.inertia = facts.inertia;
     // Idle's air is what balances the losses at idle.
     const { idleRpm } = facts;
     const loss = this.loss(idleRpm);
@@ -123,7 +128,7 @@ export class CallEngine {
       torque += this.load * (this.fullTorque(rpm) + loss);
     } else this.load = this.charge = 0;
 
-    this.rpm = Math.max(0, rpm + ((torque / this.inertia) * seconds) / RADIANS);
+    this.rpm = Math.max(0, rpm + ((torque / (facts.inertia * this.weight)) * seconds) / RADIANS);
     if (
       this.state === 'running' &&
       this.rpm < CALL_ENGINE.stallRpm &&

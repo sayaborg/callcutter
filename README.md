@@ -22,7 +22,7 @@ npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
 `page/call-index.html` is the first prototype of the simulator: a CBX400F with three pipes, played on two bars, the
-throttle and the half clutch. Its engine (`src/call-engine.ts`) falls with an estimated inertia and stalls when the
+throttle and the half clutch. Its engine (`src/call-engine.ts`) turns an inertia estimated from its parts, made heavier by ear (`CALL_ENGINE.weight`), and stalls when the
 clutch drags it too slow.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.
