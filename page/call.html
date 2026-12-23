@@ -244,6 +244,8 @@ drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
 // The sound before the rework and after it, and each of the rework's parts.
 const PARTS = [
+  ['port', '2ストの排気口は、ピストンが一気に開ける（音が鋭くなる）'],
+  ['headers', 'GT380・KH250のKING管は、3本の管を同じ長さに（音が澄む）'],
   ['mixture', '戻すと火が消え、シリンダーが排気を吸い戻す（吸い込み）。2ストは飛び飛びに燃える'],
   ['limiter', 'レブリミッターの後に、管の中で燃え残りがはじける'],
   ['timing', '排気の弁を、実車と同じ早さで開ける'],
@@ -254,10 +256,9 @@ const PARTS = [
   ['jet', '気流のざらつき'],
 ];
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');
-const old = Object.fromEntries(PARTS.map(([id]) => [id, false]));
 const rework = () => {
   const after = document.querySelector('#sound input:checked').value === 'new';
-  set({ rework: after ? Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])) : old });
+  set({ rework: after ? Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])) : CC.BEFORE });
 };
 $('sound').addEventListener('change', (event) => { rework(); event.target.blur(); });
 $('parts').addEventListener('change', () => { document.querySelector('#sound input[value=new]').checked = true; rework(); });

@@ -616,7 +616,9 @@ export class ExhaustWaveguide {
           const position = since / valve.open;
           const lift = position * (1 - position);
           // The valve's effective area over its primary's, a lift curve of zero value and slope at both ends.
-          const throat = Math.min(1, GAS.discharge * (valve.diameter / primaries[i]!.diameter) ** 2 * 16 * lift * lift);
+          // (With a cycle's model, as that has the opening: a two-stroke's port is no lifted valve.)
+          const area = GAS.discharge * (valve.diameter / primaries[i]!.diameter) ** 2;
+          const throat = Math.min(1, cycle ? area * cycle.aperture(position, valve.open) : area * 16 * lift * lift);
           if (throat > 0) valveFlow[i] = this.settleCylinder(i, volume, throat, arriving);
           if (cycle?.model.jet) valveArriving[i]! += cycle.jet(valveFlow[i]!, CYCLE.valveRoughness);
         } else if (unburned[i]! > 0) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CallSim, REWORKED } from '../page/call.js';
+import { ExhaustRenderer } from '../src/exhaust-rate.js';
 import { CylinderCycle } from '../src/cylinder-cycle.js';
 import { callFacts, loadBikes } from './bikes.mjs';
 
@@ -74,4 +75,38 @@ test('the limiter bangs in the pipe; every bike sounds, before and after, on eve
   const [without, withIt] = [false, true].map((limiter) => sound(zx, 'STRAIGHT', { ...REWORKED, limiter }, 3).subarray(96000));
   const peak = (out) => out.reduce((most, x) => Math.max(most, Math.abs(x)), 0);
   assert.ok(peak(withIt) > 1.05 * peak(without), `peaks ${peak(without)} and ${peak(withIt)}`);
+});
+
+test('a two-stroke\'s port opens faster than a valve lifts, and a four-stroke\'s valve is left alone', () => {
+  const two = bike('GT380_1972').pipes[0].sound, four = bike('GS400_1976').pipes[0].sound;
+  const [port, lift, valve] = [[two, true], [two, false], [four, true]].map(([sound, port]) => {
+    const cycle = new CylinderCycle({ ...REWORKED, port }, sound, 48000);
+    return (position) => cycle.aperture(position, sound.exhaust.valve.open);
+  });
+  assert.ok(port(0.05) > 3 * lift(0.05));
+  assert.ok(Math.abs(port(0.5) - 1) < 1e-9 && port(0) < 1e-9 && port(1) < 1e-9);
+  assert.equal(valve(0.05), lift(0.05));
+});
+
+test('the triples\' collectors sound their firing\'s own note, three to a turn, over the turn\'s', () => {
+  for (const id of ['GT380_1972', 'KH250_1976']) {
+    const { sound } = bike(id).pipes.find((pipe) => pipe.id === 'KING');
+    const kernel = new ExhaustRenderer(sound, 48000, 2, 0.004, { ...REWORKED, uneven: false });
+    const out = new Float64Array(72000);
+    // 6,000 rpm: a hundred turns a second, 480 samples each.
+    kernel.render(out, 0, out.length, new Float64Array(out.length).fill(6000), new Float64Array(out.length).fill(1), true);
+    let own = 0, all = 0;
+    for (let order = 1; order <= 60; order++) {
+      let re = 0, im = 0;
+      for (let n = 24000; n < 72000; n++) {
+        const angle = (2 * Math.PI * order * n) / 480;
+        re += out[n] * Math.cos(angle);
+        im += out[n] * Math.sin(angle);
+      }
+      const power = re * re + im * im;
+      all += power;
+      if (order % 3 === 0) own += power;
+    }
+    assert.ok(own / all > 0.8, `${id}: ${own / all}`);
+  }
 });

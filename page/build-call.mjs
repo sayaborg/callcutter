@@ -36,7 +36,7 @@ const data = ORDER.map((id) => {
     lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
     newLufs: bike.pipes[0].newLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.newLufs[i]))),
     lowCam: bike.lowCam,
-    pipes: bike.pipes.map(({ id, name, sound }) => ({ id, name, sound })),
+    pipes: bike.pipes.map(({ id, name, sound, headersBefore }) => ({ id, name, sound, headersBefore })),
   };
 });
 writeFileSync(

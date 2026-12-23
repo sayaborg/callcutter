@@ -31,8 +31,10 @@ kernel leaves out: a shut throttle's charge does not light and its cylinder draw
 given little fires only now and then, the exhaust valve opens as early as published timings have it, the pipe's gas
 warms and its waves quicken as more is burned, the cylinders draw unalike, streams are rough, the limiter's fuel burns in
 the pipe, and the Civic changes its cam. The four-stroke bikes' vacuum carburettors lag behind the throttle
-(`CALL_ENGINE.slideSeconds`). The values (`CYCLE`) are estimates. The page switches between the sound before
-and after, and each part has its own switch; without the model the kernel is the game's, and still meets its saved values.
+(`CALL_ENGINE.slideSeconds`). The values (`CYCLE`) are estimates. K preferred this sound
+(2026-12-23), and it is the standard. Since then a two-stroke's exhaust opens as its piston uncovers the port, and the
+triples' KING collectors have equal headers. The page switches between K's choice of that day and what came after, and
+each part has its own switch; without the model the kernel is the game's, and still meets its saved values.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.
 

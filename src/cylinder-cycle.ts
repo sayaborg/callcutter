@@ -16,6 +16,8 @@ export interface CycleModel {
   readonly heat: boolean;
   /** The streams through the valves and out of the mouths are turbulent, and hiss. */
   readonly jet: boolean;
+  /** A two-stroke's exhaust port is uncovered by its piston, at once and fast, not lifted off its seat like a valve. */
+  readonly port: boolean;
   /** A second, milder exhaust cam below `rpm` (Honda's VTEC). */
   readonly lowCam?: { readonly rpm: number; readonly diameter: number; readonly open: number } | undefined;
 }
@@ -114,6 +116,17 @@ export class CylinderCycle {
   /** Cylinder `i`'s exhaust valve on the cam it rides. */
   valve(i: number): { readonly diameter: number; readonly open: number } {
     return this.low[i] ? this.model.lowCam! : this.sound.exhaust.valve;
+  }
+
+  /**
+   * How far open the exhaust is at `position` (0 to 1) of an opening `open` of the cycle long, of its most: a lift curve
+   * of no slope at either end, or a two-stroke's port, as much of its height as the piston has passed.
+   */
+  aperture(position: number, open: number): number {
+    if (!this.model.port || !this.twoStroke) return 16 * position * position * (1 - position) * (1 - position);
+    const half = Math.PI * open;
+    const least = Math.cos(half);
+    return Math.max(0, (Math.cos(half * (1 - 2 * position)) - least) / (1 - least));
   }
 
   /** Cylinder `i`'s charge over the cylinders' mean, `air` of a full one drawn. */

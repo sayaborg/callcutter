@@ -25,7 +25,13 @@ export interface CallBike {
   readonly newLufs: readonly number[];
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: CycleModel['lowCam'];
-  readonly pipes: readonly { readonly id: string; readonly name: string; readonly sound: VehicleEngineSound }[];
+  readonly pipes: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly sound: VehicleEngineSound;
+    /** The headers' lengths before they were corrected, on a pipe where they were. */
+    readonly headersBefore?: readonly number[] | undefined;
+  }[];
 }
 
 /** What was reworked in the sound (2026-12-23), each part on its own switch; all off is the sound before. */
@@ -36,6 +42,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly cams: boolean;
   /** A vacuum carburettor's slide lags behind the throttle. */
   readonly slides: boolean;
+  /** Equal headers on the triples' collectors. */
+  readonly headers: boolean;
 }
 export const REWORKED: Rework = Object.freeze({
   mixture: true,
@@ -46,7 +54,11 @@ export const REWORKED: Rework = Object.freeze({
   limiter: true,
   cams: true,
   slides: true,
+  port: true,
+  headers: true,
 });
+/** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
+export const BEFORE: Rework = Object.freeze({ ...REWORKED, port: false, headers: false });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
 const LIMITER_FUEL = 1;
 
@@ -105,10 +117,13 @@ export class CallSim {
   private build(): void {
     const { rework, bike } = this;
     const lowCam = rework.cams ? bike.lowCam : undefined;
-    const { mixture, timing, uneven, heat, jet } = rework;
+    const { mixture, timing, uneven, heat, jet, port } = rework;
     // With every part off, no model: the sound before, to the last digit.
-    const model = mixture || timing || uneven || heat || jet || lowCam ? { ...rework, lowCam } : null;
-    this.kernel = new ExhaustRenderer(this.pipe.sound, this.rate, this.divisor, OBSERVATION_SECONDS, model);
+    const model = mixture || timing || uneven || heat || jet || port || lowCam ? { ...rework, lowCam } : null;
+    const { sound, headersBefore } = this.pipe;
+    const primaries = sound.exhaust.primaries.map((one, i) => ({ ...one, length: headersBefore?.[i] ?? one.length }));
+    const fitted = rework.headers ? sound : { ...sound, exhaust: { ...sound.exhaust, primaries } };
+    this.kernel = new ExhaustRenderer(fitted, this.rate, this.divisor, OBSERVATION_SECONDS, model);
     const lufs = mixture ? bike.newLufs : bike.lufs;
     this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, lufs[Math.log2(this.divisor)]!));
   }
