@@ -1,6 +1,6 @@
 // Holds each engine at one speed after another with the throttle open, as a dynamometer does, and prints its torque and
 // power beside the published peaks (engines/bikes/). It writes nothing.
-//  node --import tsx tools/dyno.mjs [--gas | --train] [--pipe=ID] [bike ...]
+//  node --import tsx tools/dyno.mjs [--gas | --train | --temperatures] [--pipe=ID] [bike ...]
 import { GasEngine } from '../src/gas-engine.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
@@ -9,6 +9,7 @@ const RATE = 24000;
 const PS = 735.5;
 const gas = process.argv.includes('--gas');
 const train = process.argv.includes('--train');
+const temperatures = process.argv.includes('--temperatures');
 const wanted = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7) ?? 'STOCK';
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 
@@ -26,6 +27,7 @@ const torque = (sound, facts, rpm) => {
 };
 /** As `gasFacts` and the pipe's sound for the calculation asked for: the tubes' walls unless told otherwise. */
 const mounted = async (bike, pipe) => {
+  if (temperatures) return [pipe.temperatures.sound, await gasFacts(bike, pipe.temperatures, pipe.train !== undefined, true, true)];
   if (!gas && !train && pipe.walls) return [pipe.walls.sound, await gasFacts(bike, pipe.walls, pipe.train !== undefined, true)];
   if (!gas && pipe.train) return [pipe.train.sound, await gasFacts(bike, pipe.train, true)];
   return [pipe.sound, await gasFacts(bike, pipe)];

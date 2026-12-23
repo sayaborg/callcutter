@@ -13,70 +13,214 @@
     },
     "primaries": [
       {
-        "length": 0.32,
-        "diameter": 0.036,
+        "length": 0.353,
+        "diameter": 0.0391,
         "to": 0
       },
       {
-        "length": 0.32,
-        "diameter": 0.036,
+        "length": 0.353,
+        "diameter": 0.0391,
         "to": 1
       }
     ],
     "pipes": [
       {
-        "length": 0.5,
-        "diameter": 0.08,
+        "length": 0.0377,
+        "diameter": 0.0459,
         "from": 0,
         "to": 2
       },
       {
-        "length": 0.12,
-        "diameter": 0.021,
+        "length": 0.0377,
+        "diameter": 0.0506,
         "from": 2,
         "to": 3
       },
       {
-        "length": 0.22,
-        "diameter": 0.06,
+        "length": 0.0377,
+        "diameter": 0.0553,
         "from": 3,
-        "to": 4,
-        "wool": 0.012
+        "to": 4
       },
       {
-        "length": 0.03,
-        "diameter": 0.021,
+        "length": 0.05,
+        "diameter": 0.0607,
         "from": 4,
-        "to": null
-      },
-      {
-        "length": 0.5,
-        "diameter": 0.08,
-        "from": 1,
         "to": 5
       },
       {
-        "length": 0.12,
-        "diameter": 0.021,
+        "length": 0.05,
+        "diameter": 0.067,
         "from": 5,
         "to": 6
       },
       {
-        "length": 0.22,
-        "diameter": 0.06,
+        "length": 0.05,
+        "diameter": 0.0732,
         "from": 6,
-        "to": 7,
-        "wool": 0.012
+        "to": 7
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.0795,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.168,
+        "diameter": 0.0826,
+        "from": 8,
+        "to": 9
       },
       {
         "length": 0.03,
-        "diameter": 0.021,
-        "from": 7,
+        "diameter": 0.033,
+        "from": 9,
+        "to": 10
+      },
+      {
+        "length": 0.061,
+        "diameter": 0.0826,
+        "from": 10,
+        "to": 11
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.033,
+        "from": 11,
+        "to": 12
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.0826,
+        "from": 12,
+        "to": 13
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.033,
+        "from": 13,
+        "to": 14
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.0826,
+        "from": 14,
+        "to": 15
+      },
+      {
+        "length": 0.146,
+        "diameter": 0.064,
+        "from": 15,
+        "to": 16,
+        "wool": 0.022
+      },
+      {
+        "length": 0.047,
+        "diameter": 0.02,
+        "from": 16,
+        "to": null
+      },
+      {
+        "length": 0.0377,
+        "diameter": 0.0459,
+        "from": 1,
+        "to": 17
+      },
+      {
+        "length": 0.0377,
+        "diameter": 0.0506,
+        "from": 17,
+        "to": 18
+      },
+      {
+        "length": 0.0377,
+        "diameter": 0.0553,
+        "from": 18,
+        "to": 19
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.0607,
+        "from": 19,
+        "to": 20
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.067,
+        "from": 20,
+        "to": 21
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.0732,
+        "from": 21,
+        "to": 22
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.0795,
+        "from": 22,
+        "to": 23
+      },
+      {
+        "length": 0.168,
+        "diameter": 0.0826,
+        "from": 23,
+        "to": 24
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.033,
+        "from": 24,
+        "to": 25
+      },
+      {
+        "length": 0.061,
+        "diameter": 0.0826,
+        "from": 25,
+        "to": 26
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.033,
+        "from": 26,
+        "to": 27
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.0826,
+        "from": 27,
+        "to": 28
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.033,
+        "from": 28,
+        "to": 29
+      },
+      {
+        "length": 0.06,
+        "diameter": 0.0826,
+        "from": 29,
+        "to": 30
+      },
+      {
+        "length": 0.146,
+        "diameter": 0.064,
+        "from": 30,
+        "to": 31,
+        "wool": 0.022
+      },
+      {
+        "length": 0.047,
+        "diameter": 0.02,
+        "from": 31,
         "to": null
       }
     ]
   },
   "metadata": {
-    "note": "RZ250, stock: a chamber ending in a silencer to each cylinder. Even 180-degree firing. Port area is an estimate. The silencer is written as a straight core in 12 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "RZ250, stock: a pipe with its silencer in one to each cylinder. Even 180-degree firing. Port area is an estimate. After the German approval drawing of the pipe stamped 4L0 and a Japanese cutaway of it; the 250's inside may differ a little. Published: the header's 40 mm and the body's 85 mm outside, and where the plates stand. Read off the drawings: the lengths, within about 3 %, and the inner tubes' bores, within about 15 %. The two cones are written as steps; there is no closing cone, only plates. Simplified: the divided pierced tube between the plates is written as a 33 mm hole 30 mm long at each plate, and the steel net on the body's wall is left out. The tail tube is 20 mm inside, in wool whose thickness is a guess. Outside diameters less 1.2 mm walls. Sources: https://rd350lc.net/RD250-350LC%20pipe%20C%20Drawing.jpg https://rd350lc.net/Pipe4L0cutaway.jpg"
   }
 }

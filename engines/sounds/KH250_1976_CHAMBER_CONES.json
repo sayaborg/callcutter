@@ -9,7 +9,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.024,
+      "diameter": 0.0272,
       "open": 0.461
     },
     "primaries": [
@@ -339,6 +339,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, three expansion chambers, open stingers: no one maker's. The same chamber with its cones, each written as short tubes one step wider or narrower than the last, about 45 mm long. From the port to the middle of the closing cone, 0.96 m: an estimate, from the usual rule (the exhaust port's opening and the speed of the greatest power), whose source was not opened. The shares of header, opening cone, belly and closing cone (0.32, 0.40, 0.14, 0.28 of that) and the belly's 82 mm are estimates."
+    "note": "KH250, three expansion chambers, open stingers: no one maker's. The same chamber with its cones, each written as short tubes one step wider or narrower than the last, about 45 mm long. From the port to the middle of the closing cone, 0.96 m: an estimate, from the usual rule (the exhaust port's opening and the speed of the greatest power), whose source was not opened. The shares of header, opening cone, belly and closing cone (0.32, 0.40, 0.14, 0.28 of that) and the belly's 82 mm are estimates. The port's area, 580 mm2, is worked out from Kawasaki's 30 x 22 mm, its corners' rounding guessed."
   }
 }
