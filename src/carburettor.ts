@@ -36,7 +36,7 @@ export class Jet {
 }
 
 /**
- * The fuel lying on an inlet's walls. Of what passes, `STAYS` settles on them, and it dries in `DRIES` seconds: Aquino's
+ * The fuel lying on an inlet's walls. Of what is sprayed, `STAYS` settles on them, and it dries in `DRIES` seconds: Aquino's
  * two numbers (SAE 810494), measured on a warm car engine at walls of 72 to 85 degrees as 0.30 and 0.39 s. So a throttle
  * thrown open first gets a thin mixture, and one shut a rich one.
  */
@@ -44,13 +44,13 @@ const STAYS = 0.3;
 const DRIES = 0.39;
 export class Film {
   private fuel = 0;
-  /** `went` of fuel has passed into `to`; the film dries into the `runner` for `seconds`. */
-  step(went: number, to: Space, runner: Space, seconds: number): void {
-    const stays = Math.min(STAYS * went, 0.5 * to.fuel);
-    to.fuel -= stays;
-    to.M -= stays;
-    const dries = ((this.fuel + stays) * seconds) / DRIES;
-    this.fuel += stays - dries;
+  /** `sprayed` of fuel falls into the gas of `at`, and in `seconds` some of the film dries into that of `runner`. */
+  step(sprayed: number, at: Space, runner: Space, seconds: number): void {
+    const dries = (this.fuel * seconds) / DRIES;
+    this.fuel += STAYS * sprayed - dries;
+    const flies = (1 - STAYS) * sprayed;
+    at.fuel += flies;
+    at.M += flies;
     runner.fuel += dries;
     runner.M += dries;
   }

@@ -143,8 +143,7 @@ interface Cylinder {
   readonly gas: Space;
   readonly runner: Space;
   readonly inlet: Inlet | null;
-  readonly film: Film | null;
-  readonly carb: { readonly main: Jet; readonly pilot: Jet; readonly fog: Fog } | null;
+  readonly carb: { readonly main: Jet; readonly film: Film; readonly fog: Fog; due: number } | null;
   readonly crevice: Crevice | null;
   readonly flame: Flame;
   /** Crank radians this cylinder is ahead of the engine. */
@@ -303,7 +302,7 @@ export class GasEngine {
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
       const kelvin = (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
-      const stream = new (tried('waves') && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
+      const stream = new ((tried('waves') || tried('carb')) && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
       this.streams.push(stream);
       if (tried('heat')) this.walls.push(new Wall(stream, tube, kelvin));
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
@@ -332,8 +331,7 @@ export class GasEngine {
       const angle = this.wrap(offset);
       const [V] = this.volume(angle);
       const { crankcase, manifold } = facts;
-      const carb =
-        tried('carb') && facts.throttle.kind !== 'injected' ? { main: new Jet(this.dt), pilot: new Jet(this.dt), fog: new Fog() } : null;
+      const carb = tried('carb') ? { main: new Jet(this.dt), film: new Film(), fog: new Fog(), due: 0 } : null;
       const inlet = !tried('waves')
         ? null
         : manifold
@@ -343,7 +341,6 @@ export class GasEngine {
         gas: new RealSpace(V),
         inlet,
         runner: inlet?.end ?? new Space((Math.PI / 4) * (facts.manifold?.diameter ?? facts.throttle.bore) ** 2 * TYPICAL.runner, primed),
-        film: tried('carb') ? new Film() : null,
         carb,
         crevice: tried('crevice') ? new Crevice(TYPICAL.crevice * this.clearance, TYPICAL.cylinderWall / AIR.kelvin) : null,
         flame: new Flame(() => (this.seed = xorshift(this.seed)) / 2147483648),
@@ -489,15 +486,15 @@ export class GasEngine {
     // The jet stands in the throat, whose stream draws the fuel up to it and through it, both by Bernoulli.
     const suction = (gamma / 2) * (cylinder.column / share) ** 2;
     if (cylinder.carb) {
-      this.spray(cylinder, cylinder.column, runner, runner);
+      this.spray(cylinder, cylinder.column, runner);
     }
     if (q < 0) {
-      cylinder.carb?.fog.out(-q / T, runner.air / runner.M, runner.fuel / runner.M);
       if (plenum) plenum.gain(-q, T, runner.air / runner.M, runner.fuel / runner.M);
+      else cylinder.carb?.fog.out(-q / T, runner.air / runner.M, runner.fuel / runner.M);
       runner.lose(-q, T);
       return;
     }
-    if (cylinder.carb) {
+    if (cylinder.carb && !plenum) {
       const { air, fuel } = cylinder.carb.fog.back(q);
       runner.gain(q, 1, air, fuel);
       if (kind === 'vacuum') this.lift(cylinder, cylinder.column);
@@ -513,30 +510,36 @@ export class GasEngine {
   }
 
   /**
-   * The jets' fuel falls `into` the inlet, whichever way the throat's `flow` goes. The main jet stands under the slide,
-   * whose needle shuts it when the slide rests and bares as much of it as the slide does of the bore. What the slide leaves
-   * open at rest is the pilot's, which opens behind the throttle, to the `runner`, and is screwed to give the air there its
-   * mixture: its fuel comes as froth, which chokes as the air beside it does.
+   * The fuel falls `into` the inlet, whichever way the throat's `flow` goes, over the outside's sound speed. The main jet
+   * stands under the slide, whose needle shuts it when the slide rests and bares as much of it as the slide does of the
+   * bore. What the slide leaves open at rest is the pilot's, screwed to give the air that goes in there its mixture. An
+   * injector gives all the air that stays in, metered, the same.
    */
-  private spray(cylinder: Cylinder, flow: number, into: Space, runner: Space): void {
-    const { main, pilot } = cylinder.carb!;
-    const { idle, throttle } = this.facts;
+  private spray(cylinder: Cylinder, flow: number, into: Space): void {
+    const { idle, throttle, manifold } = this.facts;
     const { kind, bore, jet = 0 } = throttle;
-    const vacuum = kind === 'vacuum';
-    const rests = vacuum ? segment(LEAST_SLIDE) : idle;
-    const open = vacuum ? segment(cylinder.slide) : Math.min(1, idle + segment(this.throttle));
-    const leaks = Math.min(rests, vacuum ? this.plate() : idle) * TYPICAL.bore * (Math.PI / 4) * bore * bore * AIR.sound * Math.sqrt(2 / gamma);
-    const under = (gamma / 2) * (flow / (TYPICAL.bore * open)) ** 2;
-    const behind = Math.max(0, Math.min((gamma / 2) * CHOKED ** 2, 1 - runner.P));
-    const fuel = jetPasses(jet) * (open - rests) * main.step(under) + ((leaks * TYPICAL.mixture) / STOICHIOMETRIC) * pilot.step(behind);
-    into.fuel += fuel * this.dt;
-    into.M += fuel * this.dt;
+    const { carb, runner } = cylinder;
+    const { main, film } = carb!;
+    const rich = ((Math.PI / 4) * (manifold?.diameter ?? bore) ** 2 * AIR.sound * TYPICAL.mixture) / STOICHIOMETRIC;
+    let fuel: number;
+    if (kind === 'injected') {
+      const due = carb!.due + rich * flow;
+      fuel = Math.max(0, due);
+      carb!.due = due - fuel;
+    } else {
+      const vacuum = kind === 'vacuum';
+      const rests = vacuum ? segment(LEAST_SLIDE) : idle;
+      const open = vacuum ? segment(cylinder.slide) : Math.min(1, idle + segment(this.throttle));
+      const suction = (gamma / 2) * (flow / (TYPICAL.bore * open)) ** 2;
+      fuel = jetPasses(jet) * (open - rests) * main.step(suction) + rich * Math.max(0, flow) * (rests / open);
+    }
+    film.step(fuel * this.dt, into, runner, this.dt);
   }
 
   /** The share of its mixture that the throat's `suction` draws from the jet; with `carb`, the jet sprays by itself. */
   private lifted({ carb }: Cylinder, suction: number): number {
-    if (this.facts.throttle.kind === 'injected') return 1;
     if (carb) return 0;
+    if (this.facts.throttle.kind === 'injected') return 1;
     return Math.sqrt(Math.max(0, 1 - TYPICAL.fuelLift / Math.max(suction, 1e-9)));
   }
 
@@ -547,7 +550,8 @@ export class GasEngine {
     const rich = TYPICAL.mixture / STOICHIOMETRIC;
     inlet.step(share, (suction) => rich * this.lifted(cylinder, suction));
     if (cylinder.carb) {
-      this.spray(cylinder, inlet.flows[inlet.throttle]!, inlet.cells[inlet.throttle]!, inlet.end);
+      const at = Math.max(0, inlet.throttle);
+      this.spray(cylinder, inlet.flows[at]!, inlet.cells[at]!);
     }
     if (kind === 'vacuum') this.lift(cylinder, inlet.flows[inlet.throttle]!);
   }
@@ -710,7 +714,6 @@ export class GasEngine {
     this.breathe(cylinder);
     const inlet = (this.low && facts.lowCam?.inlet) || facts.inlet;
     const inletArea = (Math.PI / 4) * inlet.diameter ** 2;
-    const wet = runner.fuel;
     const lifted = this.aperture(angle, (inlet.centre * Math.PI) / 180, (inlet.open * Math.PI) / 180, down);
     const opens = valves ? valves[0].follow(lifted, this.dt) : lifted;
     if (crankcase && facts.crankcase) {
@@ -726,7 +729,6 @@ export class GasEngine {
       }
       this.pass(crankcase, gas, inletArea * opens, true);
     } else this.pass(runner, gas, inletArea * opens);
-    cylinder.film?.step(Math.max(0, wet - runner.fuel), crankcase ?? gas, runner, this.dt);
     this.exhale(cylinder, exhaust);
     cylinder.crevice?.step(gas);
     this.cool(cylinder, exhaust === 0 && opens === 0);

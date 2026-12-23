@@ -49,7 +49,7 @@ chambers. `tools/idle.mjs` turns the idle screws.
 The page can also play what K has yet to judge, each alone or all at once (`src/versions.ts`):
 - `carb`: the fuel comes as a carburettor gives it (`src/carburettor.ts`), where the standard gives every gulp of air one
   mixture. The main jet passes what the draught at its slide sucks through its hole, the fuel's own weight counted; the
-  pilot feeds the shut throttle; what the engine blows back hangs before the mouth and is drawn in again; and 30 % of the
+  pilot gives the shut throttle's air its mixture; what the engine blows back hangs before the mouth and is drawn in again; and 30 % of the
   fuel settles on the inlet's walls and dries in 0.39 s (Aquino's numbers, measured on a warm car engine). So a throttle
   thrown open meets a thin mixture first, and one shut a rich one. `tools/jets.mjs` cuts each main jet for the mixture
   carburettors are jetted for. It comes to 0.90 to 1.09 of the four fours' published jets, 1.2 of the two triples': nothing is
