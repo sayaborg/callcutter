@@ -21,6 +21,11 @@ export function flameSpeed(phi: number, T: number, P: number, burned: number): n
 export const richness = ({ air, fuel }: Space): number => (air > 0 ? (fuel * STOICHIOMETRIC) / air : 0);
 export const burnedShare = ({ M, air, fuel }: Space): number => 1 - (air + fuel) / M;
 
+/**
+ * Turbulent velocities are normal in each direction, so the speed of the eddy a flame meets has Maxwell's spread: this
+ * share of its mean.
+ */
+const SPREAD = Math.sqrt((3 * Math.PI) / 8 - 1);
 /** A spark's first flame, m. */
 const KERNEL = 0.001;
 
@@ -28,6 +33,9 @@ const KERNEL = 0.001;
  * A turbulent flame crossing a cylinder (Blizard and Keck 1974, with the small scale of Tabaczynski, Ferguson and
  * Radhakrishnan 1977). The front takes in fresh gas at the turbulence's speed and the flame's own; what it took in
  * burns through at the flame's own speed, from the thin sheets, a Taylor microscale apart, where it burns first.
+ *
+ * No two cycles burn alike, for a small flame lies within one eddy, faster or slower than most, and only as it grows does
+ * it meet many and burn as their mean. Given `chance`, numbers evenly between -1 and 1, the flame meets them so.
  */
 export class Flame {
   burning = false;
@@ -43,6 +51,11 @@ export class Flame {
   private V0 = 1;
   private swirl = 0;
   private sheet = 0;
+  private eddy = 1;
+  /** How far the eddies at the front are from the mean, in spreads of a single one. */
+  private luck = 0;
+
+  constructor(private readonly chance: (() => number) | null = null) {}
 
   /** `swirl` is the turbulence's speed, m/s, and `eddy` its integral length, m. */
   spark(gas: Space, swirl: number, eddy: number): void {
@@ -57,6 +70,10 @@ export class Flame {
     this.taken = ((2 / 3) * Math.PI * KERNEL ** 3 * P) / T;
     this.burnt = 0;
     this.swirl = swirl;
+    this.eddy = eddy;
+    const { chance } = this;
+    // Three such numbers together have a variance of one, and near enough the normal shape.
+    if (chance) this.luck = chance() + chance() + chance();
     // Air's viscosity over its density; in isotropic turbulence of Reynolds number Re, sheets lie L sqrt(15 / Re) apart.
     const thickness = (1.81e-5 * T ** 0.7 * T) / (AIR.density * P);
     this.sheet = eddy * Math.sqrt((15 * thickness) / (swirl * eddy));
@@ -86,7 +103,14 @@ export class Flame {
     const ball = 2 * Math.PI * ((3 * within) / (2 * Math.PI)) ** (2 / 3);
     const drum = 2 * Math.sqrt(Math.PI * within * height);
     const front = Math.min(ball, drum);
-    const speed = own + this.swirl;
+    let swirl = this.swirl;
+    if (this.chance) {
+      // An eddy lasts as long as it takes to turn over; a front of many spreads by the root of their number.
+      const kept = Math.exp((-seconds * swirl) / this.eddy);
+      this.luck = kept * this.luck + Math.sqrt(3 * (1 - kept * kept)) * this.chance();
+      swirl *= Math.max(0, 1 + (SPREAD * this.luck) / Math.sqrt(1 + front / this.eddy ** 2));
+    }
+    const speed = own + swirl;
     this.taken = Math.min(this.charge, this.taken + density * front * speed * seconds);
     const step = Math.min(
       this.charge - this.burnt,

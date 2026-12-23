@@ -286,3 +286,30 @@ test('on its springs a four-stroke keeps its torque to the red line and ends a l
     assert.ok(sprung.ends > 1.1 * red && sprung.ends < 1.4 * red, `${id} ends at ${sprung.ends}`);
   }
 });
+
+test('where gas of two temperatures meets, a wave returns as their impedances have it, and energy is kept', async () => {
+  const bike = bikes.find(({ id }) => id === 'GS400_1976');
+  const pipe = bike.pipes[0];
+  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, true, true), RATE);
+  const junction = engine.junctions.find(({ ends }) => ends.length === 2);
+  const [from, to] = junction.ends;
+  // The same tube on both sides, the first with gas four times as hot: sound goes twice as fast there.
+  Object.assign(from, { area: 1, wide: 1, head: 0, arriving: 1e-6, push: 2e-6 });
+  Object.assign(to, { area: 1, wide: 0.5, head: 0, arriving: 0, push: 0 });
+  engine.settle(junction, 0);
+  // Into cold gas: impedance rho c, twice as great; the wave comes back by (2 - 1) / (2 + 1), and 1 - (1 / 3)^2 goes on.
+  const back = from.arriving - from.flow;
+  assert.ok(Math.abs(back / 1e-6 - 1 / 3) < 1e-5, `${back}`);
+  assert.ok(Math.abs(from.flow * from.wide + to.flow * to.wide) < 1e-18);
+});
+
+test('the gas cools from the ports to the mouth, and what heat the walls do not take leaves with it', async () => {
+  const bike = bikes.find(({ id }) => id === 'CIVIC_TYPE_R_1997');
+  const pipe = bike.pipes[0];
+  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, true, true), RATE);
+  Object.assign(engine, { state: 'running', held: 5000, throttle: 1 });
+  run(engine, 2);
+  const mouth = engine.pipes.find(({ to }) => to === null).stream;
+  const { stream } = engine.first;
+  assert.ok(stream.T > 1.15 * mouth.T && mouth.T > 573 / AIR.kelvin, `${stream.T} ${mouth.T}`);
+});

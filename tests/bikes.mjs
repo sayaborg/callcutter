@@ -24,7 +24,9 @@ export async function loadBikes() {
           const sound = await compile(pipe.sound);
           // `walls`: the pipe as the calculation with the tubes' walls takes it, a two-stroke's with its cones.
           const walls = pipe.walls && { ...pipe.walls, sound: train ? train.sound : sound };
-          return { ...pipe, sound, train, walls };
+          // `temperatures`: the same, each tube with its own.
+          const temperatures = pipe.temperatures && { ...pipe.temperatures, sound: train ? train.sound : sound };
+          return { ...pipe, sound, train, walls, temperatures };
         }),
       );
       return { ...bike, id: file.replace('.json', ''), pipes };
@@ -43,8 +45,11 @@ export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter, 
   carburettor,
 });
 
-/** A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. */
-export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, walls = false) => ({
+/**
+ * A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. The last
+ * three are the calculation's later steps, each on top of those before.
+ */
+export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, walls = false, temperatures = false) => ({
   ...JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id],
   note: undefined,
   inertia: inertia.value,
@@ -52,6 +57,8 @@ export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, low
   idle: pipe.idle,
   train,
   walls,
+  temperatures,
+  eddies: temperatures,
   springsRpm: engine.redlineRpm,
   clutchTorque,
   limiter,

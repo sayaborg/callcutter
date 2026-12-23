@@ -90,6 +90,15 @@
           -32.48,
           -34.68
         ]
+      },
+      "temperatures": {
+        "idle": 0.00126,
+        "gasLufs": [
+          -31.35,
+          -31.78,
+          -32.45,
+          -35.88
+        ]
       }
     },
     {
@@ -122,6 +131,15 @@
           -32.16,
           -33.47,
           -35.07
+        ]
+      },
+      "temperatures": {
+        "idle": 0.00128,
+        "gasLufs": [
+          -30.98,
+          -31.43,
+          -32.96,
+          -35.14
         ]
       }
     },
@@ -156,6 +174,15 @@
           -45.6,
           -46.52
         ]
+      },
+      "temperatures": {
+        "idle": 0.00121,
+        "gasLufs": [
+          -44.26,
+          -43.49,
+          -43.57,
+          -45.4
+        ]
       }
     },
     {
@@ -189,7 +216,16 @@
         -45.19,
         -45.55,
         -47.12
-      ]
+      ],
+      "temperatures": {
+        "idle": 0.00119,
+        "gasLufs": [
+          -46.29,
+          -46.02,
+          -44.98,
+          -41.06
+        ]
+      }
     }
   ],
   "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the JADE's opening is taken. Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."

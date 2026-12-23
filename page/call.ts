@@ -31,6 +31,8 @@ export interface CallBike {
   readonly trainLufs?: readonly number[] | undefined;
   /** The same, with the tubes' walls. */
   readonly wallsLufs?: readonly number[] | undefined;
+  /** And with each tube's own temperature. */
+  readonly temperaturesLufs?: readonly number[] | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: CycleModel['lowCam'];
   readonly pipes: readonly {
@@ -43,6 +45,7 @@ export interface CallBike {
     readonly train?: { readonly sound: VehicleEngineSound; readonly idle: number } | undefined;
     /** Its idle in the calculation with the tubes' walls. */
     readonly walls?: { readonly idle: number } | undefined;
+    readonly temperatures?: { readonly idle: number } | undefined;
     /** The headers' lengths before they were corrected, on a pipe where they were. */
     readonly headersBefore?: readonly number[] | undefined;
   }[];
@@ -64,6 +67,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly train: boolean;
   /** With `train`, the tubes' walls: friction, wool round a core, and the added length of a step. */
   readonly walls: boolean;
+  /** With `walls`, each tube's gas at its own temperature, and cycles that differ as the eddies a flame meets do. */
+  readonly temperatures: boolean;
   /** With `gas`, the valves as masses on springs, which leave their cams where they are turned too fast. */
   readonly springs: boolean;
 }
@@ -81,12 +86,14 @@ export const REWORKED: Rework = Object.freeze({
   gas: false,
   train: false,
   walls: false,
+  temperatures: false,
   springs: false,
 });
 /** The engine as one calculation of its gas. */
 export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true, springs: true });
 export const TRAIN_ENGINE: Rework = Object.freeze({ ...GAS_ENGINE, train: true });
 export const WALLS_ENGINE: Rework = Object.freeze({ ...TRAIN_ENGINE, walls: true });
+export const TEMPERATURES_ENGINE: Rework = Object.freeze({ ...WALLS_ENGINE, temperatures: true });
 /** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
 export const BEFORE: Rework = Object.freeze({ ...REWORKED, port: false, headers: false });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
@@ -147,9 +154,12 @@ export class CallSim {
     const train = this.rework.train ? this.pipe.train : undefined;
     const { sound } = train ?? this.pipe;
     const walls = this.rework.walls ? this.pipe.walls : undefined;
-    const { idle } = walls ?? train ?? this.pipe;
+    const own = this.rework.temperatures ? this.pipe.temperatures : undefined;
+    const { idle } = own ?? walls ?? train ?? this.pipe;
+    const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined };
+    const springsRpm = this.rework.springs ? bike.gas.springsRpm : undefined;
     this.engine = this.rework.gas
-      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined, springsRpm: this.rework.springs ? bike.gas.springsRpm : undefined }, this.rate / this.divisor)
+      ? new GasEngine(sound, { ...bike.gas, idle, ...steps, springsRpm }, this.rate / this.divisor)
       : new CallEngine(bike.facts);
     if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;
@@ -165,7 +175,11 @@ export class CallSim {
     if (rework.gas) {
       // A pipe is bolted on, a rate or a calculation changed: the engine starts anew.
       this.crank();
-      const lufs = (rework.walls && bike.wallsLufs) || (rework.train && bike.trainLufs) || bike.gasLufs;
+      const lufs =
+        (rework.temperatures && bike.temperaturesLufs) ||
+        (rework.walls && bike.wallsLufs) ||
+        (rework.train && bike.trainLufs) ||
+        bike.gasLufs;
       this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, lufs[Math.log2(this.divisor)]!));
       return;
     }

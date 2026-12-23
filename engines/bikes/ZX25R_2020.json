@@ -93,6 +93,15 @@
           -37.05,
           -39.06
         ]
+      },
+      "temperatures": {
+        "idle": 0.00125,
+        "gasLufs": [
+          -36.01,
+          -36.09,
+          -35.36,
+          -36.21
+        ]
       }
     },
     {
@@ -125,6 +134,15 @@
           -32.52,
           -33.67,
           -35.92
+        ]
+      },
+      "temperatures": {
+        "idle": 0.00126,
+        "gasLufs": [
+          -32.07,
+          -32.54,
+          -33.86,
+          -35.55
         ]
       }
     },
@@ -159,6 +177,15 @@
           -51.08,
           -50.67
         ]
+      },
+      "temperatures": {
+        "idle": 0.00139,
+        "gasLufs": [
+          -49.25,
+          -50.43,
+          -49.25,
+          -48.49
+        ]
       }
     },
     {
@@ -192,7 +219,16 @@
         -45.27,
         -45.94,
         -46.87
-      ]
+      ],
+      "temperatures": {
+        "idle": 0.00134,
+        "gasLufs": [
+          -44.76,
+          -45.06,
+          -45.08,
+          -45.46
+        ]
+      }
     }
   ],
   "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000, the limiter at 18,000 and the idle, 1,500. The torque from 4,000 to 17,000 rpm is read off Kawasaki's graph, whose axes have no numbers: scaled by the published peaks. The valve timing was not found: that of its 400 cc sister, the ZX-4RR (55 before to 25 after, at 0.3 mm of lift), is taken. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque outside that and how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.scribd.com/document/714540028/ https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html https://www.roadracingworld.com/news/2023-kawasaki-ninja-zx-4rr-intro-from-the-august-2023-issue-with-video/ lufs: tools/bike-loudness.mjs."
