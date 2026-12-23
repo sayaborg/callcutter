@@ -6,7 +6,9 @@ import { GasEngine } from '../src/gas-engine.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
-const asked = process.argv.slice(2);
+// `--train` turns them for the two-strokes' later calculation.
+const train = process.argv.includes('--train');
+const asked = process.argv.slice(2).filter((word) => word !== '--train');
 /** The speed it idles at with the screw at `idle`, rpm; 0 if it stalls. */
 const idles = (sound, facts, idle, rate = RATE) => {
   const engine = new GasEngine(sound, { ...facts, idle }, rate);
@@ -23,8 +25,11 @@ for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);
   const written = JSON.parse(await readFile(file, 'utf8'));
-  for (const [i, pipe] of bike.pipes.entries()) {
-    const facts = await gasFacts(bike, pipe);
+  for (const [i, fitted] of bike.pipes.entries()) {
+    const pipe = train ? fitted.train : fitted;
+    if (!pipe) continue;
+    const kept = train ? written.pipes[i].train : written.pipes[i];
+    const facts = await gasFacts(bike, pipe, train);
     let low = 0.001;
     let high = 0.02;
     for (let round = 0; round < 8; round++) {
@@ -32,9 +37,9 @@ for (const bike of await loadBikes()) {
       if (idles(pipe.sound, facts, middle) > facts.idleRpm) high = middle;
       else low = middle;
     }
-    written.pipes[i].idle = +high.toPrecision(3);
+    kept.idle = +high.toPrecision(3);
     const speeds = [48000, 24000, 12000].map((rate) => Math.round(idles(pipe.sound, facts, high, rate)));
-    console.log(bike.id, pipe.id, written.pipes[i].idle, speeds.join(' '), 'of', facts.idleRpm);
+    console.log(bike.id, fitted.id, kept.idle, speeds.join(' '), 'of', facts.idleRpm);
   }
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

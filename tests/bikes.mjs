@@ -12,11 +12,16 @@ export async function loadBikes() {
       const bike = JSON.parse(await readFile(new URL(`bikes/${file}`, ENGINES), 'utf8'));
       const pipes = await Promise.all(
         bike.pipes.map(async (pipe) => {
-          const { cycleRevolutions, firingPhases, exhaust } = JSON.parse(
-            await readFile(new URL(`sounds/${pipe.sound}.json`, ENGINES), 'utf8'),
-          );
-          const compiled = { ...compileEngineSound({ cycleRevolutions, firingPhases, exhaust }), id: pipe.sound };
-          return { ...pipe, sound: compileVehicleEngineSound(compiled, bike.engine) };
+          const compile = async (id) => {
+            const { cycleRevolutions, firingPhases, exhaust } = JSON.parse(
+              await readFile(new URL(`sounds/${id}.json`, ENGINES), 'utf8'),
+            );
+            const compiled = { ...compileEngineSound({ cycleRevolutions, firingPhases, exhaust }), id };
+            return compileVehicleEngineSound(compiled, bike.engine);
+          };
+          // `train`: the same pipe for the two-strokes' later calculation, its chamber's cones written out.
+          const train = pipe.train && { ...pipe.train, sound: await compile(pipe.train.sound) };
+          return { ...pipe, sound: await compile(pipe.sound), train };
         }),
       );
       return { ...bike, id: file.replace('.json', ''), pipes };
@@ -36,12 +41,13 @@ export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter, 
 });
 
 /** A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. */
-export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe) => ({
+export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false) => ({
   ...JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id],
   note: undefined,
   inertia: inertia.value,
   idleRpm: engine.idleRpm,
   idle: pipe.idle,
+  train,
   clutchTorque,
   limiter,
   lowCam,

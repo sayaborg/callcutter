@@ -88,7 +88,17 @@
         -37.65,
         -39.25
       ],
-      "idle": 0.00871
+      "idle": 0.00871,
+      "train": {
+        "sound": "KH250_1976_CHAMBER_CONES",
+        "idle": 0.00346,
+        "gasLufs": [
+          -33.89,
+          -34.97,
+          -36.29,
+          -38.17
+        ]
+      }
     },
     {
       "id": "STRAIGHT",
@@ -112,7 +122,17 @@
         -34.24,
         -36.27
       ],
-      "idle": 0.00539
+      "idle": 0.00539,
+      "train": {
+        "sound": "KH250_1976_STRAIGHT",
+        "idle": 0.00338,
+        "gasLufs": [
+          -32.67,
+          -33.18,
+          -34.4,
+          -36.6
+        ]
+      }
     },
     {
       "id": "STOCK",
@@ -136,7 +156,17 @@
         -44.74,
         -43.7
       ],
-      "idle": 0.00714
+      "idle": 0.00714,
+      "train": {
+        "sound": "KH250_1976_STOCK",
+        "idle": 0.00311,
+        "gasLufs": [
+          -41.16,
+          -42.73,
+          -44.73,
+          -43.82
+        ]
+      }
     },
     {
       "id": "KING",
@@ -165,7 +195,17 @@
         -35.19,
         -37.48
       ],
-      "idle": 0.00643
+      "idle": 0.00643,
+      "train": {
+        "sound": "KH250_1976_KING",
+        "idle": 0.00358,
+        "gasLufs": [
+          -33.26,
+          -33.92,
+          -35.68,
+          -37.58
+        ]
+      }
     }
   ],
   "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees, and the idle, 1,200 to 1,300, its middle taken (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. Estimated: the torque outside the graph. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs."

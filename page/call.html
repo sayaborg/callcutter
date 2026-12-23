@@ -63,7 +63,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>理論から作り直した音</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>作り直した音</label><label><input type="radio" name="sound" value="train">2スト改良版</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -90,7 +90,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <summary>今までの音の中身を1つずつ切る</summary>
     <div id="parts" style="padding:0"></div>
   </details>
-  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。2つの音の切り替えは B。切り替えるとエンジンはかけ直しになります。</p>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。音の切り替えは B（順に送る）。切り替えるとエンジンはかけ直しになります。2スト改良版で音が変わるのは、GT380・KH250・RZ250だけです。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
 <script id="kernel">__BUNDLE__</script>
@@ -257,14 +257,15 @@ const PARTS = [
 ];
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');
 const rework = () => {
-  const gas = document.querySelector('#sound input:checked').value === 'gas';
-  set({ rework: gas ? CC.GAS_ENGINE : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false } });
+  const { value } = document.querySelector('#sound input:checked');
+  set({ rework: value === 'gas' ? CC.GAS_ENGINE : value === 'train' ? CC.TRAIN_ENGINE : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false, train: false } });
 };
 $('sound').addEventListener('change', (event) => { rework(); event.target.blur(); });
 $('parts').addEventListener('change', () => { document.querySelector('#sound input[value=new]').checked = true; rework(); });
 addEventListener('keydown', (event) => {
   if (event.code !== 'KeyB' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  document.querySelector('#sound input:not(:checked)').checked = true;
+  const sounds = [...document.querySelectorAll('#sound input')];
+  sounds[(sounds.findIndex((one) => one.checked) + 1) % sounds.length].checked = true;
   rework();
 });
 const tune = () => {

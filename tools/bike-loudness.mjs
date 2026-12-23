@@ -108,7 +108,9 @@ for (const bike of await loadBikes()) {
       written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
     }
     written.pipes[i].gasLufs = played(sound, gas[i]);
-    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs, written.pipes[i].gasLufs);
+    const { train } = bike.pipes[i];
+    if (train) written.pipes[i].train.gasLufs = played(train.sound, { ...gas[i], idle: train.idle, train: true });
+    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs, written.pipes[i].gasLufs, written.pipes[i].train?.gasLufs);
   });
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

@@ -1,6 +1,7 @@
 import { EXHAUST_LISTENING, xorshift } from './exhaust-waveguide.js';
 import { burnedShare, Flame, flameSpeed, HEAT, richness, STOICHIOMETRIC } from './flame.js';
 import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space, through } from './gas-law.js';
+import { GasTrain } from './gas-train.js';
 import { GasLine } from './gas-line.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
@@ -32,6 +33,8 @@ export interface GasEngineFacts {
   /** Degrees before the top: at idle, and from `rpm` on. */
   readonly spark: { readonly idle: number; readonly full: number; readonly rpm: number };
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
+  /** The gas in the first tube keeps its order (`GasTrain`), and a cylinder's gas is wholly mixed at every moment. */
+  readonly train?: boolean | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: { readonly rpm: number; readonly diameter: number; readonly open: number } | undefined;
 }
@@ -101,6 +104,7 @@ interface Cylinder {
   readonly area: number;
   readonly junction: number;
   readonly crankcase: Space | null;
+  readonly train: GasTrain | null;
   slide: number;
   /** The inlet's column of air, a Mach number. */
   column: number;
@@ -237,6 +241,7 @@ export class GasEngine {
         area: (Math.PI / 4) * primary.diameter ** 2,
         junction: primary.to,
         crankcase: crankcase ? new Space(this.swept / (crankcase.compression - 1) + this.swept - (V - this.clearance), primed) : null,
+        train: facts.train ? new GasTrain((Math.PI / 4) * primary.diameter ** 2 * primary.length) : null,
         slide: LEAST_SLIDE,
         column: 0,
         angle,
@@ -405,7 +410,8 @@ export class GasEngine {
     const each = this.c * area * this.dt;
     const throat = CHOKED * share * area * this.dt * AIR.sound;
     const out = gas.P >= tubePressure(2 * w);
-    const T = out ? gas.T : this.T;
+    const { train } = cylinder;
+    const T = out ? gas.T : (train?.topT(this.T) ?? this.T);
     const C = throat * Math.sqrt(T);
     const b = criticalRatio(out ? headIntoTube(share) : headOutOfTube(share));
     const give = gamma / gas.V;
@@ -431,16 +437,20 @@ export class GasEngine {
       q = Math.min(q, 0.5 * gas.M * T);
       const { air: fresh, fuel: rich } = gas;
       // Fresh gas drives the burned before it till it fills this much of the cylinder; from then on they mix.
-      const ahead = this.twoStroke && gas.air + gas.fuel < TYPICAL.displaces * gas.M;
+      const ahead = this.twoStroke && !train && gas.air + gas.fuel < TYPICAL.displaces * gas.M;
       const air = ahead ? 0 : fresh / gas.M;
       const fuel = ahead ? 0 : rich / gas.M;
       gas.lose(q, T);
       if (ahead) [gas.air, gas.fuel] = [fresh, rich];
-      pocket.M += q / T;
-      pocket.air += (q / T) * air;
-      pocket.fuel += (q / T) * fuel;
+      if (train) train.push(q, T, air, fuel, pocket);
+      else {
+        pocket.M += q / T;
+        pocket.air += (q / T) * air;
+        pocket.fuel += (q / T) * fuel;
+      }
       if (T * AIR.kelvin > TYPICAL.lights && this.flashAge === Infinity) this.light(cylinder.junction);
-    } else {
+    } else if (train) train.draw(-q, gas, pocket, this.T);
+    else {
       gas.gain(-q, T, pocket.air / pocket.M, pocket.fuel / pocket.M);
       pocket.shed(-q / T);
     }
@@ -543,6 +553,16 @@ export class GasEngine {
   /** A junction holds nothing: it finds the total pressure H at which what comes in goes out. */
   private settle(junction: Junction, entering: number): void {
     const { ends } = junction;
+    if (entering === 0 && ends.length === 2) {
+      // Two ends: what the one gives the other takes, and H drops out of their two laws.
+      const forth = ends[0]!.arriving >= ends[1]!.arriving ? 0 : 1;
+      const from = ends[forth]!;
+      const to = ends[1 - forth]!;
+      const ratio = from.area / to.area;
+      from.flow = endFlow(2 * (from.arriving - to.arriving), 1 + ratio, from.head + ratio * ratio);
+      to.flow = -ratio * from.flow;
+      return;
+    }
     let { H } = junction;
     let low = -Infinity;
     let high = Infinity;
