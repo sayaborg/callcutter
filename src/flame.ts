@@ -44,7 +44,8 @@ export class Flame {
   private charge = 0;
   private air = 0;
   private fuel = 0;
-  private rich = 0;
+  /** The charge's fuel over what its air would burn. */
+  rich = 0;
   private dilute = 0;
   private T0 = 1;
   private P0 = 1;

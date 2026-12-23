@@ -46,16 +46,27 @@ fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes th
 0.9 to 1.12 of the published, the Civic's greatest power to 0.8, the two-strokes' to 0.4 to 0.5, and 0.6 to 0.7 with
 chambers. `tools/idle.mjs` turns the idle screws.
 
-The page can also play the next version (`next`), which K has yet to judge:
-- its inlets are pipes as the exhaust's are (`src/inlet.ts`: pieces that hold gas, and the gas's momentum between them), so
-  they have waves; their mouths are not heard, since K turned their sound down;
-- every engine's first exhaust tube keeps its gas in order (`src/tube-gas.ts`), so a cylinder that misfired draws its own
-  unburned charge back, and four-strokes idle far more evenly;
-- every tube's steel is as hot as its gas and the air around make it (`src/wall.ts`), where the standard has 573 K for them
-  all. After minutes of calls a four-stroke's headers stand near 850 K, a two-stroke's near 630 to 710. The steel's
+The page can also play what K has yet to judge, each alone or all at once (`src/versions.ts`):
+- `carb`: the fuel comes as a carburettor gives it (`src/carburettor.ts`), where the standard gives every gulp of air one
+  mixture. The main jet passes what the draught at its slide sucks through its hole, the fuel's own weight counted; the
+  pilot feeds the shut throttle; what the engine blows back hangs before the mouth and is drawn in again; and 30 % of the
+  fuel settles on the inlet's walls and dries in 0.39 s (Aquino's numbers, measured on a warm car engine). So a throttle
+  thrown open meets a thin mixture first, and one shut a rich one. `tools/jets.mjs` cuts each main jet for the mixture
+  carburettors are jetted for. It comes to 0.90 to 1.09 of the four fours' published jets, 1.2 of the two triples': nothing is
+  fitted to them. Left out: the jets' air bleeds, the needles' tapers and the accelerator pumps. The injected engines get the
+  film alone;
+- `heat`: every tube's steel is as hot as its gas and the air around make it (`src/wall.ts`), where the standard has 573 K for
+  them all. After minutes of calls a four-stroke's headers stand near 850 K, a two-stroke's near 630 to 710. The steel's
   thickness, the still air's 10 W/(m^2 K) and the wool's conductivity are typical values, and a tube inside a silencer is
-  counted as if it stood in the open. `tools/walls.mjs` finds the temperatures that the page starts from; run it before
-  `tools/idle.mjs --next`.
+  counted as if it stood in the open. `tools/walls.mjs` finds the temperatures that the page starts from;
+- `waves`: the inlets are pipes as the exhaust's are (`src/inlet.ts`: pieces that hold gas, and the gas's momentum between
+  them), not heard, since K turned their sound down; and every engine's first exhaust tube keeps its gas in order
+  (`src/tube-gas.ts`), so a cylinder that misfired draws its own unburned charge back;
+- `crevice`: 3.5 % of the cylinder's least volume lies in the piston's crevices (`src/crevice.ts`; measured on a car engine),
+  where the flame cannot follow.
+
+After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/walls.mjs`, then `tools/idle.mjs` and
+`tools/bike-loudness.mjs`, each plain and with `--version=` each of the versions.
 
 Tried and left out: weight for the gas in an exhaust valve's throat, which changed the twins' octave bands by a decibel or
 less.

@@ -4,6 +4,7 @@ import { flameSpeed, HEAT } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { GasTrain } from '../src/gas-train.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
+import { Film, Fog, Jet } from '../src/carburettor.js';
 import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
 import { Inlet } from '../src/inlet.js';
@@ -484,4 +485,74 @@ test("a tube's steel takes the heat its gas loses, and settles where it gives as
   const { kelvin } = wall;
   const lost = Math.PI * size.diameter * size.length * (10 * (kelvin - AIR.kelvin) + 0.9 * 5.67e-8 * (kelvin ** 4 - AIR.kelvin ** 4));
   assert.ok(Math.abs(lost / watts - 1) < 0.01, `${kelvin} K gives ${lost} W`);
+});
+
+test('a jet draws by the root of its suction less the lift, and more from a pulsing draught than from its mean', () => {
+  const settled = (suction) => {
+    const jet = new Jet(1 / RATE);
+    let sum = 0;
+    for (let n = 0; n < 2 * RATE; n++) {
+      const flow = jet.step(suction(n / RATE));
+      if (n >= RATE) sum += flow / RATE;
+    }
+    return sum;
+  };
+  const steady = settled(() => 0.05);
+  const lift = 0.05 - steady ** 2;
+  assert.ok(lift > 0 && lift < 0.002, `${lift}`);
+  assert.equal(settled(() => lift / 2), 0);
+  // Air of the same mean flow, in gulps a quarter of the time.
+  const gulps = settled((t) => ((t * 50) % 1 < 0.25 ? 0.05 * 16 : 0));
+  assert.ok(gulps > 1.2 * steady, `${gulps} for ${steady}`);
+});
+
+test("the inlet's film and the fog at its mouth lose no fuel, and the film is late with it", () => {
+  const runner = new Space(1e-4);
+  const cylinder = new Space(1e-4);
+  const film = new Film();
+  const total = () => runner.fuel + cylinder.fuel;
+  cylinder.fuel += 1e-6;
+  cylinder.M += 1e-6;
+  film.step(1e-6, cylinder, runner, 1 / RATE);
+  assert.ok(Math.abs(cylinder.fuel - 0.7e-6) < 1e-12);
+  for (let n = 0; n < 0.39 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
+  assert.ok(Math.abs(runner.fuel / 0.3e-6 - (1 - Math.exp(-1))) < 0.01);
+  for (let n = 0; n < 8 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
+  assert.ok(Math.abs(total() / 1e-6 - 1) < 1e-6);
+
+  const fog = new Fog();
+  fog.out(3, 0.8, 0.1);
+  let fuel = 0;
+  let air = 0;
+  for (let n = 0; n < 5; n++) {
+    const back = fog.back(1);
+    fuel += back.fuel;
+    air += back.air;
+  }
+  assert.ok(Math.abs(fuel - 0.3) < 1e-12 && Math.abs(air - 4.4) < 1e-12);
+});
+
+test('on its jets an engine burns thin as the throttle is thrown open, and rich once it is shut', async () => {
+  const engine = mount('XJR400_1993', 'STOCK', RATE, gasFacts(find('XJR400_1993').bike, find('XJR400_1993', 'STOCK').pipe, 'carb'));
+  engine.start();
+  run(engine, 3);
+  // The mixture the first cylinder's charges are lit with, one after another.
+  const lit = (seconds) => {
+    const found = [];
+    const { flame } = engine.first;
+    for (let n = 0; n < seconds * RATE; n++) {
+      const was = flame.burning;
+      engine.step();
+      if (flame.burning && !was) found.push(flame.rich);
+    }
+    return found;
+  };
+  const mean = (all) => all.reduce((sum, one) => sum + one, 0) / all.length;
+  const idling = mean(lit(1));
+  engine.throttle = 1;
+  const opened = Math.min(...lit(0.15));
+  engine.throttle = 0;
+  const shut = Math.max(...lit(0.3));
+  assert.ok(opened < 0.85 * idling, `${opened} after ${idling}`);
+  assert.ok(shut > 1.2 * idling, `${shut} after ${idling}`);
 });

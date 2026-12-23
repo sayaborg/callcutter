@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { compileEngineSound } from '../src/engine-sound.js';
+import { VERSIONS } from '../src/versions.js';
 import { compileVehicleEngineSound } from '../src/vehicle-engine-sound.js';
 
 const ENGINES = new URL('../engines/', import.meta.url);
@@ -33,10 +34,10 @@ export async function loadBikes() {
   );
 }
 
-/** The facts with the idle screw where `pipe` needs it; `next`, for the version K has yet to judge. */
-export const gasFacts = ({ facts }, pipe, next = false) => ({
+/** The facts with the idle screw where `pipe` needs it; `version`, one of `VERSIONS`, for what K has yet to judge. */
+export const gasFacts = ({ facts }, pipe, version = '') => ({
   ...facts,
-  next,
-  idle: next ? pipe.next.idle : pipe.idle,
-  walls: next ? pipe.next.walls : undefined,
+  trials: VERSIONS[version],
+  idle: (version ? pipe.versions?.[version] : pipe)?.idle,
+  walls: pipe.walls,
 });

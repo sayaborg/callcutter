@@ -1,5 +1,5 @@
 // Plays each bike's pipes through calls until their steel takes as much heat as it gives, and writes how hot each tube
-// is then, K, into engines/bikes/ (`next.walls`): what minutes of calls leave. Before tools/idle.mjs --next.
+// is then, K, into engines/bikes/ (`walls`): what minutes of calls leave. Before tools/idle.mjs --version=heat and =all.
 //  node --import tsx tools/walls.mjs [--pipe=ID] [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { GasEngine } from '../src/gas-engine.js';
@@ -23,7 +23,7 @@ for (const bike of await loadBikes()) {
   const written = JSON.parse(await readFile(file, 'utf8'));
   for (const [i, pipe] of bike.pipes.entries()) {
     if (only && pipe.id !== only) continue;
-    const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe, true), RATE);
+    const engine = new GasEngine(pipe.sound, { ...gasFacts(bike, pipe, 'all'), idle: pipe.idle }, RATE);
     engine.start();
     for (let n = 0; n < 2 * RATE; n++) engine.step();
     // Each call counts for more than itself, or a minute of calls would take a minute: twelvefold, a wool's core more.
@@ -41,8 +41,8 @@ for (const bike of await loadBikes()) {
         moved = Math.max(moved, Math.abs(change));
       });
     }
-    written.pipes[i].next.walls = engine.walls.map(({ kelvin }) => Math.round(kelvin));
-    console.log(bike.id, pipe.id, Math.round(engine.rpm), written.pipes[i].next.walls.join(' '));
+    written.pipes[i].walls = engine.walls.map(({ kelvin }) => Math.round(kelvin));
+    console.log(bike.id, pipe.id, Math.round(engine.rpm), written.pipes[i].walls.join(' '));
   }
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

@@ -4,6 +4,7 @@ import { EngineChain, engineGain } from '../src/engine-chain.js';
 import { RateRaiser, type ExhaustRateDivisor } from '../src/exhaust-rate.js';
 import { DRIVE, GasEngine, type GasEngineFacts } from '../src/gas-engine.js';
 import type { VehicleEngineSound } from '../src/vehicle-engine-sound.js';
+import { VERSIONS } from '../src/versions.js';
 
 export { DRIVE };
 
@@ -16,18 +17,18 @@ export interface CallBike {
   readonly name: string;
   /** Its engine; `idle`, the idle screw, is each pipe's own. */
   readonly facts: Omit<GasEngineFacts, 'idle'>;
-  /** The loudness every pipe's gain is taken from, at each of the engine's rates: one for the bike, so pipes differ. */
-  readonly lufs: readonly number[];
-  /** The same, of the next version. */
-  readonly nextLufs: readonly number[];
+  /**
+   * By version, `''` the standard: the loudness every pipe's gain is taken from, at each of the engine's rates. One for the
+   * bike, so pipes differ.
+   */
+  readonly lufs: Readonly<Record<string, readonly number[]>>;
   readonly pipes: readonly {
     readonly id: string;
     readonly name: string;
     readonly sound: VehicleEngineSound;
-    /** Where the idle screw stands with this pipe on; and in the next version. */
-    readonly idle: number;
-    readonly nextIdle: number;
-    /** How hot its tubes are in the next version, K. */
+    /** By version, where the idle screw stands with this pipe on. */
+    readonly idle: Readonly<Record<string, number>>;
+    /** How hot its tubes are where the version reckons it, K. */
     readonly walls: readonly number[];
   }[];
 }
@@ -42,8 +43,8 @@ export interface CallMessage {
   readonly divisor?: ExhaustRateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
-  /** The version K has yet to judge, in place of the standard. */
-  readonly next?: boolean;
+  /** One of `VERSIONS`, which K has yet to judge, or `''`, the standard. */
+  readonly version?: string;
   readonly start?: boolean;
 }
 
@@ -54,7 +55,7 @@ export class CallSim {
   private bike: CallBike;
   private pipe: CallBike['pipes'][number];
   private divisor: ExhaustRateDivisor = 2;
-  private next = false;
+  private version = '';
   private chain!: EngineChain;
   private raiser!: RateRaiser;
   private raised = 0;
@@ -70,12 +71,13 @@ export class CallSim {
 
   /** Bolts the pipe on: the engine starts anew, if the last one ran, the bars and the tuning as they stand. */
   private build(): void {
-    const { bike, pipe, divisor, rate, next } = this;
+    const { bike, pipe, divisor, rate, version } = this;
     const last = this.engine as GasEngine | undefined;
-    this.engine = new GasEngine(pipe.sound, { ...bike.facts, next, idle: next ? pipe.nextIdle : pipe.idle, walls: next ? pipe.walls : undefined }, rate / divisor);
+    const facts = { ...bike.facts, trials: VERSIONS[version], idle: pipe.idle[version]!, walls: pipe.walls };
+    this.engine = new GasEngine(pipe.sound, facts, rate / divisor);
     this.raiser = new RateRaiser(divisor);
     this.raised = divisor;
-    this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, (next ? bike.nextLufs : bike.lufs)[Math.log2(divisor)]!));
+    this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, bike.lufs[version]![Math.log2(divisor)]!));
     if (!last) return;
     const { throttle, clutch, weight, lossScale } = last;
     Object.assign(this.engine, { throttle, clutch, weight, lossScale });
@@ -86,9 +88,9 @@ export class CallSim {
     const bike = this.bikes.find(({ id }) => id === message.bike) ?? this.bike;
     const pipe = bike.pipes.find(({ id }) => id === message.pipe) ?? (bike === this.bike ? this.pipe : bike.pipes[0]!);
     const divisor = message.divisor ?? this.divisor;
-    const next = message.next ?? this.next;
-    if (pipe !== this.pipe || divisor !== this.divisor || next !== this.next) {
-      Object.assign(this, { bike, pipe, divisor, next });
+    const version = message.version ?? this.version;
+    if (pipe !== this.pipe || divisor !== this.divisor || version !== this.version) {
+      Object.assign(this, { bike, pipe, divisor, version });
       this.build();
     }
     const { engine } = this;

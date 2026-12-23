@@ -61,7 +61,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="next">管の熱も計算した音</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="carb">キャブも計算</label><label><input type="radio" name="sound" value="heat">管の熱も計算</label><label><input type="radio" name="sound" value="waves">吸気の波も計算</label><label><input type="radio" name="sound" value="crevice">すき間のガスも計算</label><label><input type="radio" name="sound" value="all">全部入り</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -84,7 +84,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <label>計算の負荷<output id="load">—</output></label>
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
-  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。音の切り替えは B。音や管を替えると、エンジンはかけ直しになります。</p>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。B で、標準の音と、最後に選んだ別の音を行き来します。音や管を替えると、エンジンはかけ直しになります。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
 <script id="kernel">__BUNDLE__</script>
@@ -109,7 +109,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, next: false };
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, version: '' };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
@@ -235,11 +235,17 @@ $('bike').addEventListener('change', (event) => {
 });
 drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
-const choose = () => set({ next: document.querySelector('#sound input:checked').value === 'next' });
+// The version B goes to and from.
+let other = 'carb';
+const choose = () => {
+  const version = document.querySelector('#sound input:checked').value;
+  other = version || other;
+  set({ version });
+};
 $('sound').addEventListener('change', (event) => { choose(); event.target.blur(); });
 addEventListener('keydown', (event) => {
   if (event.code !== 'KeyB' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
-  document.querySelector('#sound input:not(:checked)').checked = true;
+  document.querySelector('#sound input[value="' + (sent.version ? '' : other) + '"]').checked = true;
   choose();
 });
 const tune = () => {

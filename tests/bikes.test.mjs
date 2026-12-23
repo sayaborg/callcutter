@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GasEngine } from '../src/gas-engine.js';
+import { VERSIONS } from '../src/versions.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
 
 const RATE = 24000;
@@ -9,11 +10,11 @@ for (const bike of await loadBikes()) {
     const { low, value, high } = bike.inertia;
     assert.ok(low < value && value < high);
   });
-  for (const next of [false, true])
+  for (const version of ['', ...Object.keys(VERSIONS)])
     for (const pipe of bike.pipes)
-      test(`${bike.id} with ${pipe.id}${next ? ', the next version,' : ''} has been measured, idles, takes a call's blips and comes back`, () => {
-        assert.equal((next ? pipe.next : pipe).lufs.length, 4);
-        const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe, next), RATE);
+      test(`${bike.id} with ${pipe.id}${version && `, ${version},`} has been measured, idles, takes a call's blips and comes back`, () => {
+        assert.equal((version ? pipe.versions[version] : pipe).lufs.length, 4);
+        const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe, version), RATE);
         let loudest = 0;
         const run = (seconds, throttle) => {
           engine.throttle = throttle;

@@ -1,3 +1,4 @@
+import type { Fog } from './carburettor.js';
 import { AIR, CHOKED, endFlow, Space } from './gas-law.js';
 
 const { gamma } = AIR;
@@ -32,6 +33,7 @@ export class Inlet {
     into: Space | null,
     rate: number,
     fuel = 0,
+    private readonly fog: Fog | null = null,
   ) {
     const step = AIR.sound / rate;
     const count = Math.max(2, Math.floor((before + behind) / (PIECE * step)));
@@ -100,6 +102,7 @@ export class Inlet {
         const T = left?.T ?? 1;
         let air = left ? left.air / left.M : 1;
         let fuel = left ? left.fuel / left.M : 0;
+        if (!left && this.fog) ({ air, fuel } = this.fog.back(mass));
         if (i === this.throttle) {
           const mixed = Math.max(fuel, air * jet((gamma / 2) * (left ? T / left.P : 1) * (flow / share) ** 2));
           const all = 1 + mixed - fuel;
@@ -112,7 +115,8 @@ export class Inlet {
         const air = right.air / M;
         const fuel = right.fuel / M;
         right.lose(mass * T, T);
-        left?.gain(mass * T, T, air, fuel);
+        if (left) left.gain(mass * T, T, air, fuel);
+        else this.fog?.out(mass, air, fuel);
       }
     }
   }
