@@ -312,10 +312,10 @@ export const DIALS: Readonly<Record<string, Dial>> = {
     ink: '#f4f2ee', red: '#f0704c', redFrom: 8.4, redMarks: 8.4, redNumbers: 9, face: '#1d1d1e', rim: 'weave',
     under: (d) => {
       const hatch: string[] = [];
-      for (let k = 0; k < 11; k++) hatch.push(`M${CX + 30} ${CY + 14 + 7.4 * k}L${CX + 72} ${CY - 8 + 7.4 * k}`);
+      for (let k = -2; k < 11; k++) hatch.push(`M${CX + 30} ${CY + 14 + 7.4 * k}L${CX + 72} ${CY - 8 + 7.4 * k}`);
       const corner = (a: Degrees, r: number): string => d.at(a, r).map(n).join(' ');
       return d.band(8.4, 10, 1.03, 0.955, d.dial.red)
-        + `<clipPath id="hatch"><path d="M${corner(88, 0.4)}L${corner(88, 0.62)}Q${corner(106, 0.64)} ${corner(121, 0.62)}L${corner(116, 0.42)}Z"/></clipPath><path clip-path="url(#hatch)" d="${hatch.join('')}" stroke="${d.dial.red}" stroke-width="3.6"/>`;
+        + `<clipPath id="hatch"><path d="M${corner(88, 0.4)}L${corner(88, 0.62)}Q${corner(106, 0.64)} ${corner(124, 0.64)}L${corner(116, 0.42)}Z"/></clipPath><path clip-path="url(#hatch)" d="${hatch.join('')}" stroke="${d.dial.red}" stroke-width="3.6"/>`;
     },
     over: (d) => [8.5, 9, 9.5].map((k) => d.mark(k, 1.04, 0.95, 1, d.dial.face)).join('') + d.screws(0.38) + d.text(-0.02, -0.44, 0.065, 'X1000r/min', { font: 'square', wide: 0.9, bold: 0.12 }) + d.circle(0, 0, 0.18, '#242425'),
     needle: '#f5e11d',
