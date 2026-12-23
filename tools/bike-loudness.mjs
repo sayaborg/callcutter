@@ -5,7 +5,7 @@ import { compressed } from '../src/engine-chain.js';
 import { EXHAUST_RATE_DIVISORS, ExhaustRenderer, RateRaiser } from '../src/exhaust-rate.js';
 import { CallEngine } from '../src/call-engine.js';
 import { GasEngine } from '../src/gas-engine.js';
-import { callFacts, gasFacts, loadBikes } from '../tests/bikes.mjs';
+import { callFacts, gasFacts, loadBikes, STEPS } from '../tests/bikes.mjs';
 import { REWORKED } from '../page/call.js';
 
 const RATE = 48000;
@@ -63,9 +63,8 @@ function integratedLoudness(signal) {
 
 // `--gas` measures the gas's engine alone, whose sound the others' parts do not touch.
 const gasAlone = process.argv.includes('--gas');
-// `--walls` measures only its calculation with the tubes' walls, `--temperatures` the one with each tube's own.
-const LATER = ['walls', 'temperatures'];
-const alone = LATER.find((step) => process.argv.includes(`--${step}`));
+// `--walls` and the like measure one of its later steps alone.
+const alone = STEPS.find((step) => process.argv.includes(`--${step}`));
 // `--pipe=ID` keeps to one pipe.
 const only = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7);
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
@@ -107,16 +106,17 @@ for (const bike of await loadBikes()) {
       return +integratedLoudness(compressed(Float64Array.from(signal), RATE)).toFixed(2);
     });
   const gas = await Promise.all(bike.pipes.map((pipe) => gasFacts(bike, pipe)));
-  bike.pipes.forEach(({ id, sound }, i) => {
-    if (only && id !== only) return;
+  for (const [i, { id, sound }] of bike.pipes.entries()) {
+    if (only && id !== only) continue;
     const { train } = bike.pipes[i];
-    for (const step of alone ? [alone] : LATER) {
+    for (const step of alone ? [alone] : STEPS) {
       const pipe = bike.pipes[i][step];
-      const own = step === 'temperatures';
-      const facts = { ...gas[i], idle: pipe.idle, train: train !== undefined, walls: true, temperatures: own, eddies: own };
-      written.pipes[i][step].gasLufs = played(pipe.sound, facts);
+      written.pipes[i][step].gasLufs = played(pipe.sound, await gasFacts(bike, pipe, train !== undefined, step));
     }
-    if (alone) return console.log(bike.id, written.pipes[i].id, written.pipes[i][alone].gasLufs);
+    if (alone) {
+      console.log(bike.id, written.pipes[i].id, written.pipes[i][alone].gasLufs);
+      continue;
+    }
     if (!gasAlone) {
       written.pipes[i].lufs = measure(sound, null);
       written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
@@ -124,6 +124,6 @@ for (const bike of await loadBikes()) {
     written.pipes[i].gasLufs = played(sound, gas[i]);
     if (train) written.pipes[i].train.gasLufs = played(train.sound, { ...gas[i], idle: train.idle, train: true });
     console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs, written.pipes[i].gasLufs, written.pipes[i].train?.gasLufs);
-  });
+  }
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

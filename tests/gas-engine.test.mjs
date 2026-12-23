@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { flameSpeed } from '../src/flame.js';
+import { flameSpeed, HEAT } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { GasTrain } from '../src/gas-train.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
 import { GasEngine } from '../src/gas-engine.js';
+import { RealSpace } from '../src/real-space.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
@@ -217,7 +218,7 @@ test("with the tubes' walls the waves stay bounded where shocks meet at a juncti
   const bike = bikes.find(({ id }) => id === 'VT250F_1982');
   const pipe = bike.pipes.find(({ id }) => id === 'STRAIGHT');
   for (const rate of [48000, 24000, 12000]) {
-    const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.walls, false, true), rate);
+    const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.walls, false, 'walls'), rate);
     engine.start();
     let most = 0;
     for (let n = 0; n < 3.5 * rate; n++) {
@@ -232,7 +233,7 @@ test('held open on its limiter, an engine keeps turning while its pipe lights ag
   const bike = bikes.find(({ id }) => id === 'CIVIC_TYPE_R_1997');
   for (const pipe of bike.pipes)
     for (const walls of [false, true]) {
-      const engine = new GasEngine(pipe.sound, await gasFacts(bike, walls ? pipe.walls : pipe, false, walls), RATE);
+      const engine = new GasEngine(pipe.sound, await gasFacts(bike, walls ? pipe.walls : pipe, false, walls ? 'walls' : null), RATE);
       engine.start();
       run(engine, 1);
       engine.throttle = 1;
@@ -290,7 +291,7 @@ test('on its springs a four-stroke keeps its torque to the red line and ends a l
 test('where gas of two temperatures meets, a wave returns as their impedances have it, and energy is kept', async () => {
   const bike = bikes.find(({ id }) => id === 'GS400_1976');
   const pipe = bike.pipes[0];
-  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, true, true), RATE);
+  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, 'temperatures'), RATE);
   const junction = engine.junctions.find(({ ends }) => ends.length === 2);
   const [from, to] = junction.ends;
   // The same tube on both sides, the first with gas four times as hot: sound goes twice as fast there.
@@ -306,10 +307,28 @@ test('where gas of two temperatures meets, a wave returns as their impedances ha
 test('the gas cools from the ports to the mouth, and what heat the walls do not take leaves with it', async () => {
   const bike = bikes.find(({ id }) => id === 'CIVIC_TYPE_R_1997');
   const pipe = bike.pipes[0];
-  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, true, true), RATE);
+  const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.temperatures, false, 'temperatures'), RATE);
   Object.assign(engine, { state: 'running', held: 5000, throttle: 1 });
   run(engine, 2);
   const mouth = engine.pipes.find(({ to }) => to === null).stream;
   const { stream } = engine.first;
   assert.ok(stream.T > 1.15 * mouth.T && mouth.T > 573 / AIR.kelvin, `${stream.T} ${mouth.T}`);
+});
+
+test("a cylinder's real gas keeps its energy when gas comes and goes, and burns to an equilibrium's temperature", () => {
+  // Gas of its own temperature and kind, pushed in and let out again, changes nothing.
+  const space = new RealSpace(1e-4, 0.07);
+  space.squeeze(1e-5);
+  const { P, T, M } = space;
+  for (let n = 0; n < 1000; n++) space.gain(1e-9 * space.T, space.T, space.air / space.M, space.fuel / space.M);
+  for (let n = 0; n < 1000; n++) space.lose(1e-9 * space.T, space.T);
+  assert.ok(Math.abs(space.P / P - 1) < 1e-4 && Math.abs(space.M / M - 1) < 1e-9);
+  // Squeezed to a tenth, fresh mixture warms as its falling gamma has it, less than cold air would.
+  assert.ok(T > 10 ** 0.25 && T < 10 ** 0.35);
+  // A whole charge burned at a constant volume from there: about 2,800 K, where a constant 1.3 gives over 3,400.
+  const steps = 1000;
+  const { air, fuel } = space;
+  for (let n = 0; n < steps; n++) space.burn((HEAT * air) / steps, air / steps, fuel / steps);
+  const kelvin = space.T * AIR.kelvin;
+  assert.ok(kelvin > 2500 && kelvin < 3000, `${kelvin} K`);
 });

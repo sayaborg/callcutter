@@ -119,9 +119,7 @@ export class Flame {
     this.burnt += step;
     const share = step / this.charge;
     const air = share * Math.min(this.air, this.fuel * STOICHIOMETRIC);
-    gas.air = Math.max(0, gas.air - air);
-    gas.fuel = Math.max(0, gas.fuel - share * Math.min(this.fuel, this.air / STOICHIOMETRIC));
-    gas.P += ((AIR.gamma - 1) * HEAT * air) / V;
+    gas.burn(HEAT * air, air, share * Math.min(this.fuel, this.air / STOICHIOMETRIC));
     if (this.burnt >= 0.999 * this.charge) this.burning = false;
   }
 }

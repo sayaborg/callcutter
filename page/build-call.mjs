@@ -40,8 +40,9 @@ const data = await Promise.all(ORDER.map(async (id) => {
     trainLufs: bike.pipes[0].train?.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.train.gasLufs[i]))),
     wallsLufs: bike.pipes[0].walls.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.walls.gasLufs[i]))),
     temperaturesLufs: bike.pipes[0].temperatures.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.temperatures.gasLufs[i]))),
+    heatsLufs: bike.pipes[0].heats.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.heats.gasLufs[i]))),
     lowCam: bike.lowCam,
-    pipes: bike.pipes.map(({ id, name, sound, idle, headersBefore, train, walls, temperatures }) => ({ id, name, sound, idle, headersBefore, train, walls: { idle: walls.idle }, temperatures: { idle: temperatures.idle } })),
+    pipes: bike.pipes.map(({ id, name, sound, idle, headersBefore, train, walls, temperatures, heats }) => ({ id, name, sound, idle, headersBefore, train, walls: { idle: walls.idle }, temperatures: { idle: temperatures.idle }, heats: { idle: heats.idle } })),
   };
 }));
 writeFileSync(

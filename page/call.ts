@@ -33,6 +33,8 @@ export interface CallBike {
   readonly wallsLufs?: readonly number[] | undefined;
   /** And with each tube's own temperature. */
   readonly temperaturesLufs?: readonly number[] | undefined;
+  /** And with the cylinders' gas taking more heat the hotter it is. */
+  readonly heatsLufs?: readonly number[] | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: CycleModel['lowCam'];
   readonly pipes: readonly {
@@ -46,6 +48,7 @@ export interface CallBike {
     /** Its idle in the calculation with the tubes' walls. */
     readonly walls?: { readonly idle: number } | undefined;
     readonly temperatures?: { readonly idle: number } | undefined;
+    readonly heats?: { readonly idle: number } | undefined;
     /** The headers' lengths before they were corrected, on a pipe where they were. */
     readonly headersBefore?: readonly number[] | undefined;
   }[];
@@ -69,6 +72,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly walls: boolean;
   /** With `walls`, each tube's gas at its own temperature, and cycles that differ as the eddies a flame meets do. */
   readonly temperatures: boolean;
+  /** With `temperatures`, the cylinders' gas takes more heat the hotter it is. */
+  readonly heats: boolean;
   /** With `gas`, the valves as masses on springs, which leave their cams where they are turned too fast. */
   readonly springs: boolean;
 }
@@ -87,6 +92,7 @@ export const REWORKED: Rework = Object.freeze({
   train: false,
   walls: false,
   temperatures: false,
+  heats: false,
   springs: false,
 });
 /** The engine as one calculation of its gas. */
@@ -94,6 +100,7 @@ export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true, spring
 export const TRAIN_ENGINE: Rework = Object.freeze({ ...GAS_ENGINE, train: true });
 export const WALLS_ENGINE: Rework = Object.freeze({ ...TRAIN_ENGINE, walls: true });
 export const TEMPERATURES_ENGINE: Rework = Object.freeze({ ...WALLS_ENGINE, temperatures: true });
+export const HEATS_ENGINE: Rework = Object.freeze({ ...TEMPERATURES_ENGINE, heats: true });
 /** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
 export const BEFORE: Rework = Object.freeze({ ...REWORKED, port: false, headers: false });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
@@ -155,8 +162,9 @@ export class CallSim {
     const { sound } = train ?? this.pipe;
     const walls = this.rework.walls ? this.pipe.walls : undefined;
     const own = this.rework.temperatures ? this.pipe.temperatures : undefined;
-    const { idle } = own ?? walls ?? train ?? this.pipe;
-    const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined };
+    const heats = this.rework.heats ? this.pipe.heats : undefined;
+    const { idle } = heats ?? own ?? walls ?? train ?? this.pipe;
+    const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined, heats: heats !== undefined };
     const springsRpm = this.rework.springs ? bike.gas.springsRpm : undefined;
     this.engine = this.rework.gas
       ? new GasEngine(sound, { ...bike.gas, idle, ...steps, springsRpm }, this.rate / this.divisor)
@@ -176,6 +184,7 @@ export class CallSim {
       // A pipe is bolted on, a rate or a calculation changed: the engine starts anew.
       this.crank();
       const lufs =
+        (rework.heats && bike.heatsLufs) ||
         (rework.temperatures && bike.temperaturesLufs) ||
         (rework.walls && bike.wallsLufs) ||
         (rework.train && bike.trainLufs) ||

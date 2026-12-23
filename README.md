@@ -38,7 +38,9 @@ greatest torque comes to 0.75 to 0.9 of the published, their greatest power stil
 well, the tubes' walls count: the stream rubs on them, a wool-lined pipe is a core as wide as its pierced tube with the
 wool a yielding layer round it (`src/wool-tube.ts`), and a sudden step has its added length. With `temperatures`
 on top, each tube's gas is as hot as what comes into it and its own walls make it, and cycles differ as the eddies a
-young flame meets do, in place of 3 % by ear. The page has all four, and
+young flame meets do, in place of 3 % by ear. With `heats` as well, the
+cylinders' gas takes more heat the hotter it is (`src/real-space.ts`), where one gamma of 1.3 gave a tenth too much work:
+the four-stroke bikes' greatest torque comes to 0.9 to 1.12 of the published. The page has all five, and
 a switch, on since K's word of 2026-12-24, for the valves' springs (`src/cam-valve.ts`): past the red line a valve leaves its cam and bounces on its seat,
 which ends a four-stroke's revs at about 1.3 times it, where they ran to twice it. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws and `tools/dyno.mjs`
 prints the torque and power at full throttle beside the published peaks. The page

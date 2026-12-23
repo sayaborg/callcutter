@@ -64,7 +64,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>作り直した音</label><label><input type="radio" name="sound" value="train">2スト改良版</label><label><input type="radio" name="sound" value="walls">管を見直した音</label><label><input type="radio" name="sound" value="temperatures">管ごとの温度</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>作り直した音</label><label><input type="radio" name="sound" value="train">2スト改良版</label><label><input type="radio" name="sound" value="walls">管を見直した音</label><label><input type="radio" name="sound" value="temperatures">管ごとの温度</label><label><input type="radio" name="sound" value="heats">燃焼も見直した音</label></fieldset>
     <fieldset class="pipes" id="valves" aria-label="バルブの動き"><label><input type="checkbox" id="springs" checked>バルブの踊り</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
@@ -260,8 +260,8 @@ const PARTS = [
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');
 const rework = () => {
   const { value } = document.querySelector('#sound input:checked');
-  const gas = { gas: CC.GAS_ENGINE, train: CC.TRAIN_ENGINE, walls: CC.WALLS_ENGINE, temperatures: CC.TEMPERATURES_ENGINE }[value];
-  set({ rework: gas ? { ...gas, springs: $('springs').checked } : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false, train: false, walls: false, temperatures: false, springs: false } });
+  const gas = { gas: CC.GAS_ENGINE, train: CC.TRAIN_ENGINE, walls: CC.WALLS_ENGINE, temperatures: CC.TEMPERATURES_ENGINE, heats: CC.HEATS_ENGINE }[value];
+  set({ rework: gas ? { ...gas, springs: $('springs').checked } : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false, train: false, walls: false, temperatures: false, heats: false, springs: false } });
 };
 $('sound').addEventListener('change', (event) => { rework(); event.target.blur(); });
 $('valves').addEventListener('change', (event) => { rework(); event.target.blur(); });
