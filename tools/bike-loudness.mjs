@@ -65,6 +65,8 @@ function integratedLoudness(signal) {
 const gasAlone = process.argv.includes('--gas');
 // `--walls` measures only its calculation with the tubes' walls.
 const wallsAlone = process.argv.includes('--walls');
+// `--pipe=ID` keeps to one pipe.
+const only = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7);
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
@@ -104,7 +106,8 @@ for (const bike of await loadBikes()) {
       return +integratedLoudness(compressed(Float64Array.from(signal), RATE)).toFixed(2);
     });
   const gas = await Promise.all(bike.pipes.map((pipe) => gasFacts(bike, pipe)));
-  bike.pipes.forEach(({ sound }, i) => {
+  bike.pipes.forEach(({ id, sound }, i) => {
+    if (only && id !== only) return;
     const { train, walls } = bike.pipes[i];
     if (walls) written.pipes[i].walls.gasLufs = played(walls.sound, { ...gas[i], idle: walls.idle, train: train !== undefined, walls: true });
     if (wallsAlone) return console.log(bike.id, written.pipes[i].id, written.pipes[i].walls.gasLufs);

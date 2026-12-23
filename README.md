@@ -37,7 +37,7 @@ order (`src/gas-train.ts`), so a chamber pushes back the fresh gas it was given,
 greatest torque comes to 0.75 to 0.9 of the published, their greatest power still to 0.65 to 0.7. With `walls` on as
 well, the tubes' walls count: the stream rubs on them, a wool-lined pipe is a core as wide as its pierced tube with the
 wool a yielding layer round it (`src/wool-tube.ts`), and a sudden step has its added length. The page has all three, and
-a switch for the valves' springs (`src/cam-valve.ts`): past the red line a valve leaves its cam and bounces on its seat,
+a switch, on since K's word of 2026-12-24, for the valves' springs (`src/cam-valve.ts`): past the red line a valve leaves its cam and bounces on its seat,
 which ends a four-stroke's revs at about 1.3 times it, where they ran to twice it. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws. The page
 switches between them and the sound before, described next.
 

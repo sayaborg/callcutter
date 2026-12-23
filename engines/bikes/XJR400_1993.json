@@ -76,19 +76,19 @@
         -45.69
       ],
       "gasLufs": [
-        -29.85,
-        -30.49,
-        -31.45,
-        -34.08
+        -31.31,
+        -31.66,
+        -32.85,
+        -34.28
       ],
       "idle": 0.00144,
       "walls": {
         "idle": 0.00144,
         "gasLufs": [
-          -30.61,
-          -31.33,
-          -32.28,
-          -34.8
+          -32.05,
+          -32.49,
+          -33.52,
+          -35.11
         ]
       }
     },
@@ -109,19 +109,19 @@
         -50.78
       ],
       "gasLufs": [
-        -37.22,
-        -37.53,
-        -37.69,
-        -39.63
+        -39.68,
+        -39.96,
+        -40.15,
+        -41.28
       ],
       "idle": 0.00149,
       "walls": {
         "idle": 0.00147,
         "gasLufs": [
-          -37.83,
-          -37.79,
-          -38.1,
-          -40.35
+          -38.88,
+          -38.75,
+          -39.37,
+          -40.2
         ]
       }
     },
@@ -142,21 +142,54 @@
         -57.35
       ],
       "gasLufs": [
-        -41.45,
-        -42.88,
-        -44.25,
-        -44.98
+        -42.81,
+        -44.6,
+        -45.16,
+        -46.6
       ],
       "idle": 0.00152,
       "walls": {
         "idle": 0.00152,
         "gasLufs": [
-          -42.29,
-          -43.8,
-          -44.61,
-          -45.86
+          -43.86,
+          -45.37,
+          -47.07,
+          -47.41
         ]
       }
+    },
+    {
+      "id": "STOCK_WOOL",
+      "name": "純正 ウール入り",
+      "sound": "XJR400_1993_STOCK_WOOL",
+      "idle": 0.00152,
+      "walls": {
+        "idle": 0.00151,
+        "gasLufs": [
+          -44.02,
+          -44.11,
+          -44.01,
+          -44.36
+        ]
+      },
+      "lufs": [
+        -45.22,
+        -46.66,
+        -49.83,
+        -56.74
+      ],
+      "newLufs": [
+        -44.21,
+        -45.59,
+        -48.62,
+        -54.93
+      ],
+      "gasLufs": [
+        -43.7,
+        -43.79,
+        -43.94,
+        -44.58
+      ]
     }
   ],
   "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 3.6 kgf m at 9,500, primary ratio 2.606 (the 2007 XJR400R's). From the service manual as a web search quotes it, the file itself not opened: the exhaust valve open from 55 before to 25 after, 260 degrees, 6.8 mm of lift; taken as seat to seat. Read off photographs of the tachometer: the red zone, from 12,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 0.88, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://www.bikebros.co.jp/ (XJR400R) https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ Carburettors: Mikuni BSR30 (https://en.wikipedia.org/wiki/Yamaha_XJR400), a constant-vacuum type. lufs: tools/bike-loudness.mjs."

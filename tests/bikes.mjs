@@ -52,6 +52,7 @@ export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, low
   idle: pipe.idle,
   train,
   walls,
+  springsRpm: engine.redlineRpm,
   clutchTorque,
   limiter,
   lowCam,

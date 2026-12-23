@@ -1,0 +1,94 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.03,
+      "open": 0.395
+    },
+    "primaries": [
+      {
+        "length": 0.75,
+        "diameter": 0.0335,
+        "to": 0
+      },
+      {
+        "length": 0.75,
+        "diameter": 0.0335,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.35,
+        "diameter": 0.036,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.32,
+        "diameter": 0.085,
+        "from": 2,
+        "to": 3,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.036,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.21,
+        "diameter": 0.085,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.036,
+        "from": 5,
+        "to": null
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.036,
+        "from": 1,
+        "to": 6
+      },
+      {
+        "length": 0.32,
+        "diameter": 0.085,
+        "from": 6,
+        "to": 7,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.036,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.21,
+        "diameter": 0.085,
+        "from": 8,
+        "to": 9
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.036,
+        "from": 9,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "GS400, stock: a silencer to each cylinder, taken as wholly apart. Uneven firing, 180 and 540 degrees. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
+  }
+}

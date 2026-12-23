@@ -75,19 +75,19 @@
         -47.79
       ],
       "gasLufs": [
-        -32.86,
-        -33.22,
-        -34.33,
-        -36
+        -34.5,
+        -35.04,
+        -35.92,
+        -37.05
       ],
       "idle": 0.00193,
       "walls": {
         "idle": 0.0019,
         "gasLufs": [
-          -34,
-          -34.32,
-          -35.8,
-          -38.38
+          -35.48,
+          -36.05,
+          -36.93,
+          -39.11
         ]
       }
     },
@@ -108,19 +108,19 @@
         -46.51
       ],
       "gasLufs": [
-        -30.09,
-        -31.05,
-        -32.13,
-        -34.65
+        -31.35,
+        -32.05,
+        -33.18,
+        -35.44
       ],
       "idle": 0.0019,
       "walls": {
         "idle": 0.0019,
         "gasLufs": [
-          -31,
-          -31.75,
-          -32.79,
-          -35.21
+          -31.76,
+          -32.56,
+          -33.49,
+          -36.17
         ]
       }
     },
@@ -141,21 +141,54 @@
         -57.26
       ],
       "gasLufs": [
-        -38.75,
-        -40.16,
-        -41.86,
-        -43.48
+        -40.26,
+        -42.81,
+        -43.48,
+        -44.81
       ],
       "idle": 0.00202,
       "walls": {
         "idle": 0.00202,
         "gasLufs": [
-          -39.71,
-          -41.45,
-          -42.18,
-          -44.38
+          -41.52,
+          -43.37,
+          -44.61,
+          -45.63
         ]
       }
+    },
+    {
+      "id": "STOCK_WOOL",
+      "name": "純正 ウール入り",
+      "sound": "CBX400F_1981_STOCK_WOOL",
+      "idle": 0.00199,
+      "walls": {
+        "idle": 0.00197,
+        "gasLufs": [
+          -40.18,
+          -40.16,
+          -40.03,
+          -40.97
+        ]
+      },
+      "lufs": [
+        -43.35,
+        -44.85,
+        -48.2,
+        -56.27
+      ],
+      "newLufs": [
+        -42.15,
+        -43.59,
+        -46.98,
+        -54.05
+      ],
+      "gasLufs": [
+        -40.1,
+        -40.11,
+        -40.04,
+        -40.78
+      ]
     }
   ],
   "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: every other point of the torque curve, the inertia (kg m^2, clutch pulled; summed from the parts), the loss with the throttle shut (N m: 9.6 at 8,000 rpm, 7.2 at 4,000) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."

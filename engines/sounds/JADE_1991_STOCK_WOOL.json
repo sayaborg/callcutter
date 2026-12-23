@@ -1,0 +1,87 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0244,
+      "open": 0.385
+    },
+    "primaries": [
+      {
+        "length": 0.5,
+        "diameter": 0.0242,
+        "to": 0
+      },
+      {
+        "length": 0.52,
+        "diameter": 0.0242,
+        "to": 1
+      },
+      {
+        "length": 0.5,
+        "diameter": 0.0242,
+        "to": 0
+      },
+      {
+        "length": 0.52,
+        "diameter": 0.0242,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.2,
+        "diameter": 0.031,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.031,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.035,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.28,
+        "diameter": 0.09,
+        "from": 3,
+        "to": 4,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.035,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.17,
+        "diameter": 0.09,
+        "from": 5,
+        "to": 6
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.035,
+        "from": 6,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "JADE, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is Honda's published 206 degrees at 1 mm and 5.0 mm of lift, worked back to the seat. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
+  }
+}

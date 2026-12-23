@@ -1,0 +1,81 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0225,
+      "open": 0.407
+    },
+    "primaries": [
+      {
+        "length": 0.45,
+        "diameter": 0.0262,
+        "to": 0
+      },
+      {
+        "length": 0.47,
+        "diameter": 0.0262,
+        "to": 1
+      },
+      {
+        "length": 0.45,
+        "diameter": 0.0262,
+        "to": 0
+      },
+      {
+        "length": 0.47,
+        "diameter": 0.0262,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.15,
+        "diameter": 0.033,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.15,
+        "diameter": 0.033,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.28,
+        "diameter": 0.16,
+        "from": 2,
+        "to": 3,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.04666904755831214,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.17,
+        "diameter": 0.14,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.12,
+        "diameter": 0.04666904755831214,
+        "from": 5,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "ZX-25R, stock: a 4.5 l double chamber under the engine and a small silencer (published), written as two rooms joined by a narrow pipe. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size published. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
+  }
+}

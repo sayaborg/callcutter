@@ -84,7 +84,7 @@ export const REWORKED: Rework = Object.freeze({
   springs: false,
 });
 /** The engine as one calculation of its gas. */
-export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true });
+export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true, springs: true });
 export const TRAIN_ENGINE: Rework = Object.freeze({ ...GAS_ENGINE, train: true });
 export const WALLS_ENGINE: Rework = Object.freeze({ ...TRAIN_ENGINE, walls: true });
 /** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
@@ -149,7 +149,7 @@ export class CallSim {
     const walls = this.rework.walls ? this.pipe.walls : undefined;
     const { idle } = walls ?? train ?? this.pipe;
     this.engine = this.rework.gas
-      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined, springsRpm: this.rework.springs ? bike.redlineRpm : undefined }, this.rate / this.divisor)
+      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined, springsRpm: this.rework.springs ? bike.gas.springsRpm : undefined }, this.rate / this.divisor)
       : new CallEngine(bike.facts);
     if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;

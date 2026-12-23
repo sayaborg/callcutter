@@ -1,0 +1,100 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.375
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0302,
+      "open": 0.41
+    },
+    "primaries": [
+      {
+        "length": 0.55,
+        "diameter": 0.028,
+        "to": 0
+      },
+      {
+        "length": 0.75,
+        "diameter": 0.028,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.15,
+        "diameter": 0.07,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.032,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.3,
+        "diameter": 0.032,
+        "from": 1,
+        "to": 3
+      },
+      {
+        "length": 0.26,
+        "diameter": 0.075,
+        "from": 2,
+        "to": 4,
+        "wool": 0.02
+      },
+      {
+        "length": 0.26,
+        "diameter": 0.075,
+        "from": 3,
+        "to": 5,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.032,
+        "from": 4,
+        "to": 6
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.032,
+        "from": 5,
+        "to": 7
+      },
+      {
+        "length": 0.16,
+        "diameter": 0.075,
+        "from": 6,
+        "to": 8
+      },
+      {
+        "length": 0.16,
+        "diameter": 0.075,
+        "from": 7,
+        "to": 9
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.032,
+        "from": 8,
+        "to": null
+      },
+      {
+        "length": 0.1,
+        "diameter": 0.032,
+        "from": 9,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "VT250F, stock: a joining chamber and two silencers, taken: the layout was not confirmed. Firing 270 and 450 degrees, worked out from the published 90-degree V. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
+  }
+}
