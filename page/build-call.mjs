@@ -16,11 +16,20 @@ const { outputFiles } = buildSync({
 });
 // The bikes in the order the page lists them: the calls' own first, by how they fire.
 const ORDER = [
-  'CBX400F_1981', 'XJR400_1993', 'JADE_1991', 'BALIUS_1991', 'ZX25R_2020', // four cylinders
-  'CB400T_1977', 'GS400_1976', 'VT250F_1982', // two
-  'GT380_1972', 'KH250_1976', 'RZ250_1980', // two-strokes
+  'CBX400F_1981',
+  'XJR400_1993',
+  'JADE_1991',
+  'BALIUS_1991',
+  'ZX25R_2020', // four cylinders
+  'CB400T_1977',
+  'GS400_1976',
+  'VT250F_1982', // two
+  'GT380_1972',
+  'KH250_1976',
+  'RZ250_1980', // two-strokes
   'CIVIC_TYPE_R_1997', // the car
 ];
+const loudest = (pipes) => pipes[0].lufs.map((_, i) => Math.max(...pipes.map(({ lufs }) => lufs[i])));
 const loaded = await loadBikes();
 const unlisted = loaded.filter(({ id }) => !ORDER.includes(id));
 if (unlisted.length) throw new Error(`Not in the page's order: ${unlisted.map(({ id }) => id).join(', ')}`);
@@ -34,8 +43,9 @@ const data = ORDER.map((id) => {
     // The dial's end: where the published torque does.
     topRpm: bike.engine.torqueCurve.at(-1).rpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
-    lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
-    pipes: bike.pipes.map(({ id, name, sound, idle }) => ({ id, name, sound, idle })),
+    lufs: loudest(bike.pipes),
+    nextLufs: loudest(bike.pipes.map(({ next }) => next)),
+    pipes: bike.pipes.map(({ id, name, sound, idle, next }) => ({ id, name, sound, idle, nextIdle: next.idle })),
   };
 });
 writeFileSync(

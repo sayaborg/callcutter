@@ -33,5 +33,9 @@ export async function loadBikes() {
   );
 }
 
-/** The facts with the idle screw where `pipe` needs it. */
-export const gasFacts = ({ facts }, { idle }) => ({ ...facts, idle });
+/** The facts with the idle screw where `pipe` needs it; `next`, for the version K has yet to judge. */
+export const gasFacts = ({ facts }, pipe, next = false) => ({
+  ...facts,
+  next,
+  idle: next ? pipe.next.idle : pipe.idle,
+});

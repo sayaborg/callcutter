@@ -1,6 +1,6 @@
 // Holds each engine at one speed after another with the throttle open, as a dynamometer does, and prints its torque and
 // power beside the published peaks (engines/bikes/). It writes nothing.
-//  node --import tsx tools/dyno.mjs [--pipe=ID] [bike ...]
+//  node --import tsx tools/dyno.mjs [--next] [--pipe=ID] [bike ...]
 import { GasEngine } from '../src/gas-engine.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
@@ -35,7 +35,10 @@ for (const bike of await loadBikes()) {
   const points = [];
   for (let step = 4; step <= 22; step++) {
     const rpm = Math.round((redlineRpm * step) / 20);
-    points.push({ rpm, torqueNewtonMeters: torque(pipe.sound, gasFacts(bike, pipe), rpm) });
+    points.push({
+      rpm,
+      torqueNewtonMeters: torque(pipe.sound, gasFacts(bike, pipe, process.argv.includes('--next')), rpm),
+    });
   }
   const best = {
     torque: points.reduce((a, b) => (b.torqueNewtonMeters > a.torqueNewtonMeters ? b : a)),

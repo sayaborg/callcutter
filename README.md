@@ -44,7 +44,17 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 Values that could be measured and were not are in `TYPICAL`; three were chosen by K's ear and are in `DRIVE`. No torque is
 fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke bikes' greatest torque comes to
 0.9 to 1.12 of the published, the Civic's greatest power to 0.8, the two-strokes' to 0.4 to 0.5, and 0.6 to 0.7 with
-chambers. `tools/idle.mjs` turns the idle screws. K chose this sound on 2026-12-24 out of six; the five before it are in
+chambers. `tools/idle.mjs` turns the idle screws.
+
+The page can also play the next version (`next`), which K has yet to judge. Its inlets are pipes as the exhaust's are
+(`src/inlet.ts`: pieces that hold gas, and the gas's momentum between them), so they have waves, and their mouths are
+heard, as with the air cleaner off: at full throttle they come near the exhaust between 100 and 500 Hz. And every engine's
+first exhaust tube keeps its gas in order (`src/tube-gas.ts`), so a cylinder that misfired draws its own unburned charge
+back: four-strokes idle far more evenly. Its four-stroke bikes give 1.0 to 1.26 of their published
+greatest power, with no air cleaner in the way; the Civic 0.83, the two-strokes with stock pipes 0.47 to 0.6. Tried and left out: weight for the gas in an exhaust valve's throat, which changed
+the twins' octave bands by a decibel or less.
+
+K chose the standard sound on 2026-12-24 out of six; the five before it are in
 the history at `45550fd`.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.

@@ -9,25 +9,26 @@ for (const bike of await loadBikes()) {
     const { low, value, high } = bike.inertia;
     assert.ok(low < value && value < high);
   });
-  for (const pipe of bike.pipes)
-    test(`${bike.id} with ${pipe.id} has been measured, idles, takes a call's blips and comes back`, () => {
-      assert.equal(pipe.lufs.length, 4);
-      const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe), RATE);
-      let loudest = 0;
-      const run = (seconds, throttle) => {
-        engine.throttle = throttle;
-        for (let n = 0; n < seconds * RATE; n++) loudest = Math.max(loudest, Math.abs(engine.step()));
-        assert.equal(engine.state, 'running', `stalls at ${throttle}`);
-      };
-      engine.start();
-      run(3, 0);
-      for (let blip = 0; blip < 4; blip++) {
-        run(0.12, 0.7);
-        run(0.25, 0);
-      }
-      run(1.5, 1);
-      assert.ok(engine.rpm > 0.5 * bike.engine.redlineRpm, `reaches ${engine.rpm}`);
-      run(5, 0);
-      assert.ok(loudest > 1e-4 && loudest < 1, `${loudest}`);
-    });
+  for (const next of [false, true])
+    for (const pipe of bike.pipes)
+      test(`${bike.id} with ${pipe.id}${next ? ', the next version,' : ''} has been measured, idles, takes a call's blips and comes back`, () => {
+        assert.equal((next ? pipe.next : pipe).lufs.length, 4);
+        const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe, next), RATE);
+        let loudest = 0;
+        const run = (seconds, throttle) => {
+          engine.throttle = throttle;
+          for (let n = 0; n < seconds * RATE; n++) loudest = Math.max(loudest, Math.abs(engine.step()));
+          assert.equal(engine.state, 'running', `stalls at ${throttle}`);
+        };
+        engine.start();
+        run(3, 0);
+        for (let blip = 0; blip < 4; blip++) {
+          run(0.12, 0.7);
+          run(0.25, 0);
+        }
+        run(1.5, 1);
+        assert.ok(engine.rpm > 0.5 * bike.engine.redlineRpm, `reaches ${engine.rpm}`);
+        run(5, 0);
+        assert.ok(loudest > 1e-4 && loudest < 1, `${loudest}`);
+      });
 }

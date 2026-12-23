@@ -18,12 +18,15 @@ export interface CallBike {
   readonly facts: Omit<GasEngineFacts, 'idle'>;
   /** The loudness every pipe's gain is taken from, at each of the engine's rates: one for the bike, so pipes differ. */
   readonly lufs: readonly number[];
+  /** The same, of the next version. */
+  readonly nextLufs: readonly number[];
   readonly pipes: readonly {
     readonly id: string;
     readonly name: string;
     readonly sound: VehicleEngineSound;
-    /** Where the idle screw stands with this pipe on. */
+    /** Where the idle screw stands with this pipe on; and in the next version. */
     readonly idle: number;
+    readonly nextIdle: number;
   }[];
 }
 
@@ -37,6 +40,9 @@ export interface CallMessage {
   readonly divisor?: ExhaustRateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
+  /** The version K has yet to judge, in place of the standard; and whether its inlets are heard. */
+  readonly next?: boolean;
+  readonly inletHeard?: boolean;
   readonly start?: boolean;
 }
 
@@ -47,6 +53,7 @@ export class CallSim {
   private bike: CallBike;
   private pipe: CallBike['pipes'][number];
   private divisor: ExhaustRateDivisor = 2;
+  private next = false;
   private chain!: EngineChain;
   private raiser!: RateRaiser;
   private raised = 0;
@@ -62,15 +69,15 @@ export class CallSim {
 
   /** Bolts the pipe on: the engine starts anew, if the last one ran, the bars and the tuning as they stand. */
   private build(): void {
-    const { bike, pipe, divisor, rate } = this;
+    const { bike, pipe, divisor, rate, next } = this;
     const last = this.engine as GasEngine | undefined;
-    this.engine = new GasEngine(pipe.sound, { ...bike.facts, idle: pipe.idle }, rate / divisor);
+    this.engine = new GasEngine(pipe.sound, { ...bike.facts, next, idle: next ? pipe.nextIdle : pipe.idle }, rate / divisor);
     this.raiser = new RateRaiser(divisor);
     this.raised = divisor;
-    this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, bike.lufs[Math.log2(divisor)]!));
+    this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, (next ? bike.nextLufs : bike.lufs)[Math.log2(divisor)]!));
     if (!last) return;
-    const { throttle, clutch, weight, lossScale } = last;
-    Object.assign(this.engine, { throttle, clutch, weight, lossScale });
+    const { throttle, clutch, weight, lossScale, inletHeard } = last;
+    Object.assign(this.engine, { throttle, clutch, weight, lossScale, inletHeard });
     if (last.state !== 'stopped') this.engine.start();
   }
 
@@ -78,8 +85,9 @@ export class CallSim {
     const bike = this.bikes.find(({ id }) => id === message.bike) ?? this.bike;
     const pipe = bike.pipes.find(({ id }) => id === message.pipe) ?? (bike === this.bike ? this.pipe : bike.pipes[0]!);
     const divisor = message.divisor ?? this.divisor;
-    if (pipe !== this.pipe || divisor !== this.divisor) {
-      Object.assign(this, { bike, pipe, divisor });
+    const next = message.next ?? this.next;
+    if (pipe !== this.pipe || divisor !== this.divisor || next !== this.next) {
+      Object.assign(this, { bike, pipe, divisor, next });
       this.build();
     }
     const { engine } = this;
@@ -87,6 +95,7 @@ export class CallSim {
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
+    if (message.inletHeard !== undefined) engine.inletHeard = message.inletHeard;
     if (message.start) engine.start();
   }
 

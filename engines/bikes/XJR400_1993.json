@@ -64,7 +64,16 @@
         -32.28,
         -33.15,
         -35.29
-      ]
+      ],
+      "next": {
+        "idle": 0.00132,
+        "lufs": [
+          -31.12,
+          -31.64,
+          -32.26,
+          -33.54
+        ]
+      }
     },
     {
       "id": "RPM",
@@ -76,7 +85,16 @@
         -39.48,
         -38.21,
         -36.71
-      ]
+      ],
+      "next": {
+        "idle": 0.00136,
+        "lufs": [
+          -34.75,
+          -35.08,
+          -34.59,
+          -34.68
+        ]
+      }
     },
     {
       "id": "STOCK",
@@ -88,7 +106,16 @@
         -45.19,
         -43.17,
         -44.39
-      ]
+      ],
+      "next": {
+        "idle": 0.00132,
+        "lufs": [
+          -35.23,
+          -35.58,
+          -34.74,
+          -35.62
+        ]
+      }
     },
     {
       "id": "STOCK_WOOL",
@@ -100,7 +127,16 @@
         -44.32,
         -44,
         -40.77
-      ]
+      ],
+      "next": {
+        "idle": 0.00134,
+        "lufs": [
+          -35.28,
+          -35.69,
+          -35.81,
+          -34.99
+        ]
+      }
     }
   ],
   "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 3.6 kgf m at 9,500, primary ratio 2.606 (the 2007 XJR400R's). From the service manual as a web search quotes it, the file itself not opened: the exhaust valve open from 55 before to 25 after, 260 degrees, 6.8 mm of lift; taken as seat to seat. Read off photographs of the tachometer: the red zone, from 12,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 0.88, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://www.bikebros.co.jp/ (XJR400R) https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ Carburettors: Mikuni BSR30 (https://en.wikipedia.org/wiki/Yamaha_XJR400), a constant-vacuum type. lufs: tools/bike-loudness.mjs."

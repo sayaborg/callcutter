@@ -241,7 +241,8 @@
     },
     "manifold": {
       "volume": 0.0016,
-      "diameter": 0.043
+      "diameter": 0.043,
+      "length": 0.25
     },
     "lowCam": {
       "rpm": 6000,
@@ -253,6 +254,6 @@
         "centre": 470
       }
     },
-    "note": "Published: the inlet valves, 33 mm, their timing, the spark at idle, and the throttle, one of 60 mm for all. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. The low cams are the B16A's, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width), the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width."
+    "note": "Published: the inlet valves, 33 mm, their timing, the spark at idle, and the throttle, one of 60 mm for all. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. The low cams are the B16A's, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width), the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width; their length, the head's ports with it, is read off a drawing, within 20 %."
   }
 }

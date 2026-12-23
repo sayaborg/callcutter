@@ -6,6 +6,8 @@ import { GasTrain } from '../src/gas-train.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
 import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
+import { Inlet } from '../src/inlet.js';
+import { TubeGas } from '../src/tube-gas.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
@@ -365,4 +367,69 @@ test('a port passes what a square hole in a thin plate was measured to pass', ()
     [9, 0.85],
   ])
     assert.ok(Math.abs(portShare(ratio) - share) < 0.005, `${ratio}: ${portShare(ratio)}`);
+});
+
+const pipe = { bore: 0.03, before: 0.08, behind: 0.12, friction: 0 };
+
+test("an inlet pipe rings at a quarter wave, its mouth's end counted, and loses only what the mouth lets go", () => {
+  const rate = 48000;
+  // Shut at the engine's end, open at the mouth, no throttle: struck once.
+  const inlet = new Inlet(null, { ...pipe, before: 0, behind: 0.2 }, null, rate);
+  inlet.end.squeeze(inlet.end.V * 0.999);
+  inlet.end.squeeze(inlet.end.V / 0.999);
+  inlet.end.P *= 1.001;
+  const heard = [];
+  for (let n = 0; n < rate / 4; n++) {
+    inlet.step(1, () => 0);
+    heard.push(inlet.end.P - 1);
+  }
+  const level = (hz) => {
+    let re = 0;
+    let im = 0;
+    heard.forEach((x, n) => {
+      re += x * Math.cos((2 * Math.PI * hz * n) / rate);
+      im += x * Math.sin((2 * Math.PI * hz * n) / rate);
+    });
+    return Math.hypot(re, im);
+  };
+  let best = 0;
+  for (let hz = 300; hz < 500; hz++) if (level(hz) > level(best)) best = hz;
+  // The mouth's end adds between 0.3 and 0.5 of the bore.
+  const quarter = (added) => AIR.sound / (4 * (0.2 + added * pipe.bore));
+  assert.ok(best > 0.98 * quarter(0.5) && best < 1.02 * quarter(0.3), `${best} Hz`);
+});
+
+test('between two shut ends an inlet pipe keeps its mass and its energy, hot gas in it or not', () => {
+  const plenum = new Space(1e-4);
+  const inlet = new Inlet(plenum, { ...pipe, before: 0 }, null, 24000);
+  const all = [plenum, ...inlet.cells];
+  inlet.end.P = 3;
+  inlet.end.M *= 0.5;
+  const sum = (of) => all.reduce((total, space) => total + of(space), 0);
+  const mass = sum(({ M }) => M);
+  const energy = sum(({ P, V }) => P * V);
+  for (let n = 0; n < 24000; n++) inlet.step(1, () => 0);
+  assert.ok(Math.abs(sum(({ M }) => M) / mass - 1) < 1e-9);
+  assert.ok(Math.abs(sum(({ P, V }) => P * V) / energy - 1) < 1e-9);
+  assert.ok(all.every(({ P }) => Math.abs(P - plenum.P) < 0.01));
+});
+
+test('a first tube gives back what it was given last, cools by its walls, and is always full', () => {
+  const tube = new TubeGas(1, 1, 2);
+  const rest = new Space(3);
+  const cylinder = new Space(1);
+  for (let n = 0; n < 300; n++) tube.push(0.01, 3, 0, 0, rest);
+  for (let n = 0; n < 20; n++) tube.push(0.01, 1.5, 0.9, 0.1, rest);
+  const { air } = cylinder;
+  tube.draw(0.15, cylinder, rest, 2);
+  assert.ok(Math.abs(cylinder.air - air - (0.15 / 1.5) * 0.9) < 1e-9);
+  tube.fill(rest, 2);
+  tube.warm();
+  const before = tube.T;
+  for (let n = 0; n < 50; n++) {
+    tube.moved = 0.1;
+    tube.warm();
+    tube.fill(rest, 2);
+  }
+  assert.ok(Math.abs(tube.T - 2) < 0.05 && Math.abs(before - 2) > 0.2, `${before} to ${tube.T}`);
 });

@@ -1,5 +1,5 @@
 // Plays each bike's pipes at the engine's rates and writes their loudness into engines/bikes/, by SUPER OUTRIDE's meter
-// (origin/tools/authoring/engine-loudness.ts, version 8).  node --import tsx tools/bike-loudness.mjs [--pipe=ID] [bike ...]
+// (origin/tools/authoring/engine-loudness.ts, version 8).  node --import tsx tools/bike-loudness.mjs [--next] [--pipe=ID] [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { compressed } from '../src/engine-chain.js';
 import { EXHAUST_RATE_DIVISORS, RateRaiser } from '../src/exhaust-rate.js';
@@ -53,6 +53,8 @@ function integratedLoudness(signal) {
   return loudness(mean(audible.filter((power) => loudness(power) > gate)));
 }
 
+// `--next` measures the version K has yet to judge.
+const next = process.argv.includes('--next');
 // `--pipe=ID` keeps to one pipe.
 const only = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7);
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
@@ -78,8 +80,9 @@ for (const bike of await loadBikes()) {
     });
   for (const [i, pipe] of bike.pipes.entries()) {
     if (only && pipe.id !== only) continue;
-    written.pipes[i].lufs = played(pipe.sound, gasFacts(bike, pipe));
-    console.log(bike.id, pipe.id, written.pipes[i].lufs);
+    const kept = next ? written.pipes[i].next : written.pipes[i];
+    kept.lufs = played(pipe.sound, gasFacts(bike, pipe, next));
+    console.log(bike.id, pipe.id, kept.lufs);
   }
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }

@@ -88,7 +88,16 @@
         -30.79,
         -31.07,
         -31.8
-      ]
+      ],
+      "next": {
+        "idle": 0.00252,
+        "lufs": [
+          -30.86,
+          -31.14,
+          -31.51,
+          -30.86
+        ]
+      }
     },
     {
       "id": "STRAIGHT",
@@ -100,7 +109,16 @@
         -30.2,
         -30.64,
         -31.28
-      ]
+      ],
+      "next": {
+        "idle": 0.00252,
+        "lufs": [
+          -30.24,
+          -30.47,
+          -31.18,
+          -30.46
+        ]
+      }
     },
     {
       "id": "STOCK",
@@ -112,7 +130,16 @@
         -45.31,
         -41.91,
         -42.42
-      ]
+      ],
+      "next": {
+        "idle": 0.00252,
+        "lufs": [
+          -41.51,
+          -41.56,
+          -40.2,
+          -33.47
+        ]
+      }
     },
     {
       "id": "STOCK_WOOL",
@@ -124,7 +151,16 @@
         -45.5,
         -44.7,
         -42.11
-      ]
+      ],
+      "next": {
+        "idle": 0.00252,
+        "lufs": [
+          -41.69,
+          -41.81,
+          -41.51,
+          -33.42
+        ]
+      }
     }
   ],
   "note": "The EK9, a car. Published by Honda: 1,595 cc, 81.0 x 77.4 mm, compression 10.8, 185 PS at 8,200 rpm, 16.3 kgf m at 7,500, the engine's limit, 8,400 rpm, taken as the red zone, the exhaust valve's timing (45 before to 10 after, at 1 mm of lift) and lift (10.5 mm) and the torque curve from 1,000 to 8,400 rpm (read off Honda's graph). The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle. Estimated: the torque above that, the idle, the limiter's 8,500 rpm (owners give figures from 8,400 to 9,000) and how long it cuts (0.1 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: flywheel 62, clutch cover 32, crank 22, big ends 2.1, pistons and small ends 1.5, pulley 2, cams 0.6; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-006.html https://www.honda.co.jp/factbook/auto/CIVIC/19970822/cv97-013.html https://cartune.co.jp/notes/W1CpUfbEXd lowCam, the exhaust cam below VTEC's change, is an estimate whole: no page read gives the low lobe; taken at about 60 % of the high one's lift and 34 degrees less, changing at 5,800 rpm. lufs: tools/bike-loudness.mjs."
