@@ -117,7 +117,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.CALL_ENGINE.weight, lossScale: 1, rework: CC.GAS_ENGINE };
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.CALL_ENGINE.weight, lossScale: 1, rework: { ...CC.GAS_ENGINE, springs: true } };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
