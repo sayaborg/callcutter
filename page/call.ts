@@ -27,6 +27,8 @@ export interface CallBike {
     /** Where the idle screw stands with this pipe on; and in the next version. */
     readonly idle: number;
     readonly nextIdle: number;
+    /** How hot its tubes are in the next version, K. */
+    readonly walls: readonly number[];
   }[];
 }
 
@@ -40,9 +42,8 @@ export interface CallMessage {
   readonly divisor?: ExhaustRateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
-  /** The version K has yet to judge, in place of the standard; and whether its inlets are heard. */
+  /** The version K has yet to judge, in place of the standard. */
   readonly next?: boolean;
-  readonly inletHeard?: boolean;
   readonly start?: boolean;
 }
 
@@ -71,13 +72,13 @@ export class CallSim {
   private build(): void {
     const { bike, pipe, divisor, rate, next } = this;
     const last = this.engine as GasEngine | undefined;
-    this.engine = new GasEngine(pipe.sound, { ...bike.facts, next, idle: next ? pipe.nextIdle : pipe.idle }, rate / divisor);
+    this.engine = new GasEngine(pipe.sound, { ...bike.facts, next, idle: next ? pipe.nextIdle : pipe.idle, walls: next ? pipe.walls : undefined }, rate / divisor);
     this.raiser = new RateRaiser(divisor);
     this.raised = divisor;
     this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, (next ? bike.nextLufs : bike.lufs)[Math.log2(divisor)]!));
     if (!last) return;
-    const { throttle, clutch, weight, lossScale, inletHeard } = last;
-    Object.assign(this.engine, { throttle, clutch, weight, lossScale, inletHeard });
+    const { throttle, clutch, weight, lossScale } = last;
+    Object.assign(this.engine, { throttle, clutch, weight, lossScale });
     if (last.state !== 'stopped') this.engine.start();
   }
 
@@ -95,7 +96,6 @@ export class CallSim {
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
-    if (message.inletHeard !== undefined) engine.inletHeard = message.inletHeard;
     if (message.start) engine.start();
   }
 

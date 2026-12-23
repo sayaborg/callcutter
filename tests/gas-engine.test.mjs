@@ -9,6 +9,8 @@ import { RealSpace } from '../src/real-space.js';
 import { Inlet } from '../src/inlet.js';
 import { TubeGas } from '../src/tube-gas.js';
 import { GasLine } from '../src/gas-line.js';
+import { Stream } from '../src/stream.js';
+import { Wall } from '../src/wall.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
@@ -454,4 +456,32 @@ test('a first tube gives back what it was given last, cools by its walls, and is
     tube.fill(rest, 2);
   }
   assert.ok(Math.abs(tube.T - 2) < 0.05 && Math.abs(before - 2) > 0.2, `${before} to ${tube.T}`);
+});
+
+test("a tube's steel takes the heat its gas loses, and settles where it gives as much away", () => {
+  const size = { length: 0.5, diameter: 0.04 };
+  const volume = (Math.PI / 4) * size.diameter ** 2 * size.length;
+  for (const Gas of [Stream, TubeGas]) {
+    const stream = new Gas(volume, 0.15, 2);
+    if (stream instanceof TubeGas) stream.fill(new Space(1), 4);
+    stream.T = 4;
+    stream.moved = volume;
+    const before = stream instanceof TubeGas ? 4 : stream.T;
+    stream.warm();
+    // At one pressure a gas's heat is its mass times what it cools by.
+    assert.ok(Math.abs(stream.given / ((volume / before) * (before - stream.T)) - 1) < 0.2, `${stream.given}`);
+    const { T } = stream;
+    stream.lined(3);
+    stream.warm();
+    assert.ok(Math.abs(stream.T - T) < 1e-9, 'walls that warm do not themselves warm the gas');
+  }
+  const wall = new Wall(new Stream(volume, 0.15, 2), size, 500);
+  const watts = 400;
+  for (let n = 0; n < 60000; n++) {
+    wall.stream.given = (watts * 0.01) / ((AIR.gamma / (AIR.gamma - 1)) * AIR.pressure);
+    wall.step(0.01);
+  }
+  const { kelvin } = wall;
+  const lost = Math.PI * size.diameter * size.length * (10 * (kelvin - AIR.kelvin) + 0.9 * 5.67e-8 * (kelvin ** 4 - AIR.kelvin ** 4));
+  assert.ok(Math.abs(lost / watts - 1) < 0.01, `${kelvin} K gives ${lost} W`);
 });

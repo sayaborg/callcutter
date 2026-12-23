@@ -46,13 +46,19 @@ fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes th
 0.9 to 1.12 of the published, the Civic's greatest power to 0.8, the two-strokes' to 0.4 to 0.5, and 0.6 to 0.7 with
 chambers. `tools/idle.mjs` turns the idle screws.
 
-The page can also play the next version (`next`), which K has yet to judge. Its inlets are pipes as the exhaust's are
-(`src/inlet.ts`: pieces that hold gas, and the gas's momentum between them), so they have waves, and their mouths are
-heard, as with the air cleaner off: at full throttle they come near the exhaust between 100 and 500 Hz. And every engine's
-first exhaust tube keeps its gas in order (`src/tube-gas.ts`), so a cylinder that misfired draws its own unburned charge
-back: four-strokes idle far more evenly. Its four-stroke bikes give 1.0 to 1.26 of their published
-greatest power, with no air cleaner in the way; the Civic 0.83, the two-strokes with stock pipes 0.47 to 0.6. Tried and left out: weight for the gas in an exhaust valve's throat, which changed
-the twins' octave bands by a decibel or less.
+The page can also play the next version (`next`), which K has yet to judge:
+- its inlets are pipes as the exhaust's are (`src/inlet.ts`: pieces that hold gas, and the gas's momentum between them), so
+  they have waves; their mouths are not heard, since K turned their sound down;
+- every engine's first exhaust tube keeps its gas in order (`src/tube-gas.ts`), so a cylinder that misfired draws its own
+  unburned charge back, and four-strokes idle far more evenly;
+- every tube's steel is as hot as its gas and the air around make it (`src/wall.ts`), where the standard has 573 K for them
+  all. After minutes of calls a four-stroke's headers stand near 850 K, a two-stroke's near 630 to 710. The steel's
+  thickness, the still air's 10 W/(m^2 K) and the wool's conductivity are typical values, and a tube inside a silencer is
+  counted as if it stood in the open. `tools/walls.mjs` finds the temperatures that the page starts from; run it before
+  `tools/idle.mjs --next`.
+
+Tried and left out: weight for the gas in an exhaust valve's throat, which changed the twins' octave bands by a decibel or
+less.
 
 K chose the standard sound on 2026-12-24 out of six; the five before it are in
 the history at `45550fd`.

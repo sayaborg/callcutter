@@ -45,7 +45,7 @@ const data = ORDER.map((id) => {
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: loudest(bike.pipes),
     nextLufs: loudest(bike.pipes.map(({ next }) => next)),
-    pipes: bike.pipes.map(({ id, name, sound, idle, next }) => ({ id, name, sound, idle, nextIdle: next.idle })),
+    pipes: bike.pipes.map(({ id, name, sound, idle, next }) => ({ id, name, sound, idle, nextIdle: next.idle, walls: next.walls })),
   };
 });
 writeFileSync(

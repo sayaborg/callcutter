@@ -38,4 +38,5 @@ export const gasFacts = ({ facts }, pipe, next = false) => ({
   ...facts,
   next,
   idle: next ? pipe.next.idle : pipe.idle,
+  walls: next ? pipe.next.walls : undefined,
 });

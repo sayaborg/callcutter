@@ -22,13 +22,15 @@ export class Stream {
   enthalpy = 0;
   mass = 0;
   moved = 0;
+  /** What the walls have taken since they last counted it: heat over gamma / (gamma - 1) and the outside's pressure, m^3. */
+  given = 0;
   private readonly perVolume: number;
 
   /** `wet` is the walls' area over the cross-section, times Stanton's number; `wall` their temperature. */
   constructor(
     readonly volume: number,
     protected readonly wet: number,
-    protected readonly wall: number,
+    protected wall: number,
   ) {
     this.perVolume = 1 / volume;
   }
@@ -41,7 +43,14 @@ export class Stream {
   /** Takes in what has come, and cools by the walls as a rough pipe's flow does. */
   warm(): void {
     const mixed = this.T + (this.enthalpy - this.mass * this.T) * this.T * this.perVolume;
-    this.is(mixed + Math.min(1, this.moved * this.wet * this.perVolume) * (this.wall - mixed));
+    const cooled = Math.min(1, this.moved * this.wet * this.perVolume) * (mixed - this.wall);
+    this.given += (cooled / mixed) * this.volume;
+    this.is(mixed - cooled);
+  }
+
+  /** The walls are now at `T`. */
+  lined(T: number): void {
+    this.wall = T;
   }
 
   /** The gas is now at `T`, all that came in counted. */

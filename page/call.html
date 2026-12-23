@@ -61,7 +61,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="next">吸気も計算した音</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="next">管の熱も計算した音</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -75,7 +75,6 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   <p id="error" role="alert"></p>
   <details open>
     <summary>調整</summary>
-    <label class="tick" for="inlet">吸気音（「吸気も計算した音」だけ）<input type="checkbox" id="inlet" checked></label>
     <label for="weight">回転の重さ（重いほど、上がりも下りも遅い）<output id="weightOut"></output></label>
     <input type="range" id="weight" min="1" max="4" step="0.1">
     <label for="loss">抵抗（大きいほど速く落ちる）<output id="lossOut"></output></label>
@@ -85,7 +84,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <label>計算の負荷<output id="load">—</output></label>
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
-  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。音の切り替えは B。音や管を替えると、エンジンはかけ直しになります。吸気音は、エアクリーナーを外した時の音です。</p>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。音の切り替えは B。音や管を替えると、エンジンはかけ直しになります。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
 <script id="kernel">__BUNDLE__</script>
@@ -110,7 +109,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, next: false, inletHeard: true };
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, next: false };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
@@ -238,7 +237,6 @@ drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
 const choose = () => set({ next: document.querySelector('#sound input:checked').value === 'next' });
 $('sound').addEventListener('change', (event) => { choose(); event.target.blur(); });
-$('inlet').addEventListener('change', (event) => { set({ inletHeard: event.target.checked }); event.target.blur(); });
 addEventListener('keydown', (event) => {
   if (event.code !== 'KeyB' || event.repeat || event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
   document.querySelector('#sound input:not(:checked)').checked = true;

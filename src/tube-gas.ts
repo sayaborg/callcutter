@@ -89,13 +89,22 @@ export class TubeGas extends Stream {
 
   /** The cells cool by the walls as a rough pipe's flow does, and the tube is as hot as its cells together. */
   override warm(): void {
-    this.kept *= 1 - Math.min(1, (this.moved * this.wet) / this.volume);
+    const share = Math.min(1, (this.moved * this.wet) / this.volume);
+    this.given += share * this.kept * this.allAbove;
+    this.kept *= 1 - share;
     if (this.kept < 1e-9) {
       for (let i = 0; i < CELLS; i++) this.above[i]! *= this.kept;
       this.allAbove *= this.kept;
       this.kept = 1;
     }
     this.is(this.allM > 0 ? this.taken / this.allM : this.T);
+  }
+
+  override lined(T: number): void {
+    const warmer = (T - this.wall) / this.kept;
+    for (let i = 0; i < CELLS; i++) this.above[i]! -= warmer * this.m[i]!;
+    this.allAbove -= warmer * this.allM;
+    this.wall = T;
   }
 
   private add(i: number, q: number, T: number, air: number, fuel: number): void {

@@ -7,6 +7,7 @@ import { Inlet } from './inlet.js';
 import { camLift, CamValve } from './cam-valve.js';
 import { Stream } from './stream.js';
 import { TubeGas } from './tube-gas.js';
+import { Wall } from './wall.js';
 import { type Line, WoolTube } from './wool-tube.js';
 import { RealSpace } from './real-space.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
@@ -46,10 +47,13 @@ export interface GasEngineFacts {
   /** The red line, by which a four-stroke's valve springs were picked. */
   readonly redlineRpm: number;
   /**
-   * The next version, for K to judge: the inlets as pipes (`Inlet`), whose mouths are heard, not a column and a space each;
-   * and every engine's first exhaust tube keeps its gas in order (`TubeGas`), not a two-stroke's alone.
+   * The next version, for K to judge: the inlets as pipes (`Inlet`), not a column and a space each;
+   * every engine's first exhaust tube keeps its gas in order (`TubeGas`), not a two-stroke's alone; and every tube is as
+   * hot as its gas and the air around make it (`Wall`), not all at `TYPICAL.pipeWall`.
    */
   readonly next?: boolean | undefined;
+  /** Its tubes' steel, K, as minutes of calls leave it (`tools/walls.mjs`). */
+  readonly walls?: readonly number[] | undefined;
   /** The milder cams below a speed, on an engine that has two of each; without `inlet` the exhaust's alone. */
   readonly lowCam?:
     | { readonly rpm: number; readonly diameter: number; readonly open: number; readonly inlet?: GasEngineFacts['inlet'] }
@@ -209,8 +213,6 @@ export class GasEngine {
   clutch = 0;
   weight: number = DRIVE.weight;
   lossScale = 1;
-  /** Whether the inlets' mouths are heard. */
-  inletHeard = true;
   state: 'stopped' | 'cranking' | 'running' = 'stopped';
   cut = false;
   /** The spark, for tests to take away. */
@@ -246,6 +248,9 @@ export class GasEngine {
   private readonly streams: Stream[] = [];
   /** What lies unburned in the pipe, and the burning of it. */
   readonly pocket: Space;
+  /** The next version's tubes' steel, as the tubes stand: primaries, then pipes. */
+  readonly walls: Wall[] = [];
+  private sinceWalls = 0;
   /** How often the pipe has lit. */
   lit = 0;
   private flash = 0;
@@ -285,8 +290,10 @@ export class GasEngine {
       // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
-      const stream = facts.next && tube.from === undefined ? new TubeGas(room, wet, TYPICAL.pipeWall / AIR.kelvin) : new Stream(room, wet, TYPICAL.pipeWall / AIR.kelvin);
+      const kelvin = facts.walls?.[this.streams.length] ?? TYPICAL.pipeWall;
+      const stream = new (facts.next && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
       this.streams.push(stream);
+      if (facts.next) this.walls.push(new Wall(stream, tube, kelvin));
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
       return { ...made, stream };
     };
@@ -799,10 +806,6 @@ export class GasEngine {
       const loud = 4 * Math.sqrt(JET / (2 * TURN)) * m ** 4 * Math.sqrt((3 * (2 - fast)) / Math.max(fast, 1e-6));
       heard += pipe.diameter * (P + loud * pipe.noise);
     }
-    if (this.inletHeard) {
-      if (this.trunk) heard += this.trunk.heard;
-      for (const { inlet } of this.cylinders) if (inlet) heard += inlet.heard;
-    }
     for (const cylinder of this.cylinders) cylinder.down.write(cylinder.leaving);
     for (const { ends } of this.junctions) {
       // The volumes that come in, and their mass; what goes out shares both, an afterfire's heat among them.
@@ -835,6 +838,12 @@ export class GasEngine {
     for (const { stream, junction } of this.cylinders)
       if (stream instanceof TubeGas) stream.fill(pocket, this.junctions[junction]!.ends.find(({ far }) => !far)!.stream.T);
     for (const { line, stream } of this.lines) line.tune(stream.c);
+    // Steel warms over seconds: a hundredth of one is no step that could be heard.
+    this.sinceWalls += this.dt;
+    if (this.sinceWalls > 0.01) {
+      for (const wall of this.walls) wall.step(this.sinceWalls);
+      this.sinceWalls = 0;
+    }
     // What the tract has no room for goes out of its mouths.
     if (pocket.M > held) pocket.shed(pocket.M - held);
   }

@@ -21,9 +21,6 @@ export class Inlet {
   /** What the mouth's radiation remembers. */
   private rest = 0;
   private readonly turn: number;
-  private readonly bore: number;
-  /** What is heard of its mouth, in the exhaust's measure. */
-  heard = 0;
 
   /**
    * `behind` is the pipe from the throttle to its end, `before` from the mouth to the throttle; `into`, a space it opens
@@ -48,7 +45,6 @@ export class Inlet {
     this.weighs = (gamma * dx) / step;
     this.rub = (4 * friction * dx) / bore;
     this.turn = step / bore;
-    this.bore = bore;
   }
 
   /** The piece that the engine empties. */
@@ -91,7 +87,6 @@ export class Inlet {
       if (!left) {
         const P = give * (this.rest - flow);
         this.rest = flow + (1 - 2 * this.turn) * P;
-        this.heard = this.bore * P;
       }
     }
     // The flows are all found before any gas moves: a step of the one, a step of the other, and no wave gains by it.
