@@ -68,22 +68,22 @@
       "sound": "VT250F_1982_STRAIGHT",
       "idle": 0.00173,
       "lufs": [
-        -29.77,
-        -30.23,
-        -31.04,
+        -29.76,
+        -30.26,
+        -31.07,
         -32.7
       ],
       "next": {
-        "idle": 0.0016,
+        "idle": 0.00158,
         "lufs": [
-          -30.72,
-          -31.2,
-          -32.04,
-          -32.94
+          -30.73,
+          -31.24,
+          -32.09,
+          -32.97
         ],
         "walls": [
-          862,
-          887,
+          860,
+          886,
           815,
           778
         ]
@@ -95,16 +95,16 @@
       "sound": "VT250F_1982_SILENCER",
       "idle": 0.00173,
       "lufs": [
-        -34.34,
+        -34.36,
         -34.56,
-        -35.29,
-        -37.61
+        -35.28,
+        -37.62
       ],
       "next": {
         "idle": 0.00158,
         "lufs": [
           -35.34,
-          -35.61,
+          -35.6,
           -36.25,
           -38.2
         ],
@@ -112,7 +112,7 @@
           854,
           880,
           814,
-          1048,
+          1047,
           854
         ]
       }
@@ -123,33 +123,33 @@
       "sound": "VT250F_1982_STOCK",
       "idle": 0.00177,
       "lufs": [
-        -41.94,
+        -41.95,
         -43.13,
-        -44.24,
-        -44.5
+        -44.23,
+        -44.49
       ],
       "next": {
         "idle": 0.00165,
         "lufs": [
-          -42.92,
+          -42.94,
           -43.8,
-          -44.45,
+          -44.46,
           -44.7
         ],
         "walls": [
           873,
-          849,
+          850,
           673,
           795,
           795,
-          514,
-          514,
+          510,
+          510,
           856,
           856,
-          497,
-          497,
-          826,
-          826
+          491,
+          491,
+          825,
+          825
         ]
       }
     },
@@ -167,28 +167,28 @@
       "next": {
         "idle": 0.00163,
         "lufs": [
-          -39.65,
+          -39.59,
           -39.74,
-          -40.28,
+          -40.26,
           -41.15
         ],
         "walls": [
-          885,
-          865,
-          655,
-          788,
-          788,
-          1049,
-          1049,
+          882,
+          864,
+          654,
+          787,
+          787,
+          1046,
+          1046,
           755,
           755,
-          570,
-          570,
-          789,
-          789
+          569,
+          569,
+          788,
+          788
         ]
       }
     }
   ],
-  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the idle, 1,300, the exhaust valve's timing (43 before to 7 after, at 1 mm of lift) and the torque curve from 3,000 to 12,000 rpm (read off Honda's graph). The red zone, from 13,500, is Wikipedia's for the VT250F as a whole; dials seen begin it between 13,000 and 13,500. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque below 3,000 and above 12,000 rpm. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."
+  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the idle, 1,300, the exhaust valve's timing (43 before to 7 after, at 1 mm of lift) and the torque curve from 3,000 to 12,000 rpm (read off Honda's graph). The red zone, from 13,500, is Wikipedia's for the VT250F as a whole; dials seen begin it between 13,000 and 13,500. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque below 3,000 and above 12,000 rpm. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F Carburettors: Keihin VD6 (Honda's table), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs."
 }

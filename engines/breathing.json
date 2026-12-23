@@ -36,34 +36,35 @@
       "rpm": 6000
     },
     "exhaustCentre": 255,
-    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. The middle of the exhaust's opening is from its published timing. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves (1.15 of the exhaust's), their timing (open as long as the exhaust's) and the spark. The middle of the exhaust's opening is from its published timing. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
   },
   "JADE_1991": {
     "bore": 0.0485,
     "stroke": 0.0338,
     "inlet": {
-      "diameter": 0.0281,
-      "open": 277,
-      "centre": 467
+      "diameter": 0.0269,
+      "open": 280,
+      "centre": 462
     },
     "throttle": {
       "kind": "vacuum",
-      "bore": 0.021
+      "bore": 0.0305
     },
     "spark": {
       "idle": 12,
       "full": 40,
       "rpm": 8000
     },
-    "note": "The bore is from the carburettor's type name, VP21, and not confirmed. Estimated: the inlet valves, their timing and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "exhaustCentre": 254,
+    "note": "Published: the inlet valves' timing (3 before to 27 after; at 1 mm taken, as the exhaust's) and lift, 5.2 mm, made into the angle from seat to seat as the exhaust's is; the middle of the exhaust's opening, from its timing (29 before bottom to 3 before top). Honda made this engine from the CBR250RR's and names no change to its valves or its carburettors' bores: those are the CBR250RR's, inlet valves of 19 mm and 30.5 mm bores. Estimated: the spark. Lengths in m, angles in crank degrees. Sources: https://www.honda.co.jp/factbook/motor/JADE/19910300/004.html https://www.honda.co.jp/factbook/motor/CBR250RR/19900300/002.html https://www.honda.co.jp/factbook/motor/CBR250RR/19900300/003.html"
   },
   "BALIUS_1991": {
     "bore": 0.049,
     "stroke": 0.033100000000000004,
     "inlet": {
       "diameter": 0.026,
-      "open": 277,
-      "centre": 467
+      "open": 302,
+      "centre": 457
     },
     "throttle": {
       "kind": "vacuum",
@@ -74,7 +75,8 @@
       "full": 40,
       "rpm": 8000
     },
-    "note": "Estimated: the carburettors' bore, the inlet valves, their timing and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "exhaustCentre": 257.5,
+    "note": "The valves' timing was not found: the CBR250RR's is taken, an engine of the same power at the same speed and the same red zone (inlet 19 before to 33 after, 5.9 mm of lift; exhaust 36 before to 11 after, 5.4 mm; at 1 mm taken). Estimated: the carburettors' bore, the inlet valves' width and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. https://www.honda.co.jp/factbook/motor/JADE/19910300/004.html https://www.honda.co.jp/factbook/motor/CBR250RR/19900300/002.html"
   },
   "ZX25R_2020": {
     "bore": 0.05,
@@ -93,7 +95,8 @@
       "full": 40,
       "rpm": 8000
     },
-    "note": "Published: the inlet valves, 18.9 mm, and the throttles, 30 mm. The inlet's middle is the ZX-4RR's. Estimated: the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "exhaustCentre": 255,
+    "note": "Published: the inlet valves, 18.9 mm, and the throttles, 30 mm. The middles of the inlet's and the exhaust's openings are the ZX-4RR's. Estimated: the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
   },
   "CB400T_1977": {
     "bore": 0.0705,
@@ -151,7 +154,8 @@
       "full": 37,
       "rpm": 6000
     },
-    "note": "Published: the throttles, the inlet's timing (8 before to 42 after, at 1 mm) and the spark at idle, 12 degrees. Estimated: the inlet valves and the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "exhaustCentre": 252,
+    "note": "Published: the throttles, the inlet's timing (8 before to 42 after, at 1 mm) the middle of the exhaust's opening, from its timing, and the spark at idle, 12 degrees. Estimated: the inlet valves and the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
   },
   "GT380_1972": {
     "bore": 0.054,

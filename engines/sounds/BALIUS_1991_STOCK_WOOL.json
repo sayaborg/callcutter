@@ -11,7 +11,7 @@
   "exhaust": {
     "valve": {
       "diameter": 0.0226,
-      "open": 0.385
+      "open": 0.4177
     },
     "primaries": [
       {
@@ -82,6 +82,6 @@
     ]
   },
   "metadata": {
-    "note": "BALIUS, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valves: two of 16.0 mm, the ZXR250's published seat (same bore, taken as the same head); their opening is the JADE's. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
+    "note": "BALIUS, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valves: two of 16.0 mm, the ZXR250's published seat (same bore, taken as the same head); their opening is the CBR250RR's. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. Their length together is the stock pipe's."
   }
 }

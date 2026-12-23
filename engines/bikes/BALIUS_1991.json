@@ -58,29 +58,29 @@
       "id": "PRETTY_KIWAMI",
       "name": "PRETTY管 極",
       "sound": "BALIUS_1991_PRETTY_KIWAMI",
-      "idle": 0.00125,
+      "idle": 0.00131,
       "lufs": [
-        -31.38,
-        -31.88,
-        -32.71,
-        -34.88
+        -31.67,
+        -32.23,
+        -33.19,
+        -35.34
       ],
       "next": {
-        "idle": 0.00115,
+        "idle": 0.00122,
         "lufs": [
-          -32.12,
-          -32.63,
-          -33.44,
-          -36.12
+          -32.04,
+          -32.83,
+          -33.95,
+          -36.52
         ],
         "walls": [
-          901,
-          898,
-          901,
-          898,
-          900,
-          901,
-          792
+          879,
+          875,
+          878,
+          876,
+          881,
+          882,
+          777
         ]
       }
     },
@@ -88,29 +88,29 @@
       "id": "SHORT",
       "name": "ショート管",
       "sound": "BALIUS_1991_SHORT",
-      "idle": 0.00128,
+      "idle": 0.00132,
       "lufs": [
-        -30.91,
-        -31.67,
-        -32.8,
-        -35.14
+        -31.25,
+        -32.08,
+        -33.3,
+        -35.53
       ],
       "next": {
-        "idle": 0.00116,
+        "idle": 0.00123,
         "lufs": [
-          -31.64,
-          -32.37,
-          -33.7,
-          -36.08
+          -31.81,
+          -32.54,
+          -33.93,
+          -36.54
         ],
         "walls": [
-          900,
-          896,
-          899,
-          896,
-          899,
-          894,
-          769
+          876,
+          876,
+          876,
+          874,
+          879,
+          875,
+          755
         ]
       }
     },
@@ -118,33 +118,33 @@
       "id": "STOCK",
       "name": "純正",
       "sound": "BALIUS_1991_STOCK",
-      "idle": 0.00121,
+      "idle": 0.00132,
       "lufs": [
-        -45.1,
-        -47.36,
-        -49.61,
-        -49.96
+        -45.26,
+        -47.76,
+        -50.03,
+        -50.92
       ],
       "next": {
-        "idle": 0.00115,
+        "idle": 0.00122,
         "lufs": [
-          -45.57,
-          -47.74,
-          -50.63,
-          -52.24
+          -45.58,
+          -47.81,
+          -50.82,
+          -52.72
         ],
         "walls": [
-          907,
-          907,
-          907,
-          907,
-          913,
-          910,
-          818,
-          510,
-          912,
-          504,
-          893
+          884,
+          884,
+          885,
+          884,
+          897,
+          894,
+          803,
+          493,
+          892,
+          485,
+          872
         ]
       }
     },
@@ -152,36 +152,36 @@
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "BALIUS_1991_STOCK_WOOL",
-      "idle": 0.00119,
+      "idle": 0.00131,
       "lufs": [
-        -46.31,
-        -46.35,
-        -46.75,
-        -49.11
+        -46.34,
+        -46.38,
+        -46.78,
+        -49.21
       ],
       "next": {
-        "idle": 0.00115,
+        "idle": 0.00122,
         "lufs": [
-          -45.92,
-          -46.13,
-          -47.03,
-          -49.22
+          -45.69,
+          -46.02,
+          -46.98,
+          -49.1
         ],
         "walls": [
-          917,
-          915,
-          918,
-          915,
-          908,
-          905,
-          841,
-          1154,
-          823,
-          533,
-          801
+          894,
+          895,
+          894,
+          895,
+          891,
+          888,
+          827,
+          1124,
+          810,
+          521,
+          787
         ]
       }
     }
   ],
-  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the JADE's opening is taken. Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the CBR250RR's is taken (engines/breathing.json). Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: Keihin CVK (https://news.webike.net/maintenance/245379/), a constant-vacuum type. lufs: tools/bike-loudness.mjs."
 }

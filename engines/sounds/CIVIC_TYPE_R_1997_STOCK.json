@@ -93,6 +93,6 @@
     ]
   },
   "metadata": {
-    "note": "Civic Type R, stock: a 57.2 mm pipe (published), a sub-chamber and a silencer, written as rooms joined by narrow pipes; the insides were not seen and the catalyst is left out. Two 28 mm exhaust valves (sold as the standard size) on the published high cam at every speed: the change from the low cam is not modelled. Even firing, order 1-3-4-2; 1 and 4 join, 2 and 3 join, in the published 4-into-2 manifold. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "Civic Type R, stock: a 57.2 mm pipe (published), a sub-chamber and a silencer, written as rooms joined by narrow pipes; the insides were not seen and the catalyst is left out. Two 28 mm exhaust valves (sold as the standard size) on the published high cam; the low cams, below the change, are in engines/breathing.json. Even firing, order 1-3-4-2; 1 and 4 join, 2 and 3 join, in the published 4-into-2 manifold. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }
