@@ -21,44 +21,31 @@ npm run page    # builds page/index.html, one file, and plays it once in Node
 npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
-`page/call-index.html` is the first prototype of the simulator: eleven motorcycles and a car (the Civic Type R), three or four pipes each, played on two
-bars, the throttle and the half clutch. Its engine (`src/call-engine.ts`) turns an inertia estimated from its parts,
-made heavier by ear (`CALL_ENGINE.weight`), and stalls when the clutch drags it too slow. The ZX-25R and the
-Civic have their rev limiters; the others are given none.
+`page/call-index.html` is the first prototype of the simulator: eleven motorcycles and a car (the Civic Type R), four pipes
+each, played on two bars, the throttle and the half clutch. An engine dragged too slow by its clutch stalls. The ZX-25R
+and the Civic have their rev limiters; the others are given none.
 
-The call page's own engine since 2026-12-23 is one calculation of its gas (`src/gas-engine.ts`), from the carburettors'
-mouths to the tail pipes. Nobody tells it a torque: the gas on its pistons turns it, so its idling, its overrun, its
-misfires and its power come out of its dimensions (`engines/breathing.json`) and published laws: one law for every
-throat (`src/gas-law.ts`, ISO 6358's), Burgers' equation in the pipes (`src/gas-line.ts`), Rhodes and Keck's flame speed
-in Blizard and Keck's turbulent flame (`src/flame.ts`), Woschni's heat loss, Chen and Flynn's friction. Values that could
-be measured and were not are in `TYPICAL`. The four-strokes give their published greatest power within 15 %; the
-Civic gives about 0.7 of its own, and the two-strokes about half. With `train` on, the gas in the first tube keeps its
-order (`src/gas-train.ts`), so a chamber pushes back the fresh gas it was given, and the chambers have their cones: their
-greatest torque comes to 0.75 to 0.9 of the published, their greatest power still to 0.65 to 0.7. With `walls` on as
-well, the tubes' walls count: the stream rubs on them, a wool-lined pipe is a core as wide as its pierced tube with the
-wool a yielding layer round it (`src/wool-tube.ts`), and a sudden step has its added length. With `temperatures`
-on top, each tube's gas is as hot as what comes into it and its own walls make it, and cycles differ as the eddies a
-young flame meets do, in place of 3 % by ear. With `heats` as well, the
-cylinders' gas takes more heat the hotter it is (`src/real-space.ts`), where one gamma of 1.3 gave a tenth too much work:
-the four-stroke bikes' greatest torque comes to 0.9 to 1.12 of the published. This
-last step also takes what `later` in `engines/breathing.json` holds: the Civic's one throttle, plenum and low cams, with
-which it gives 0.8 of its greatest power. In it a two-stroke's
-ports pass gas as sharp-edged holes were measured to (NACA TN 1947): chambers then give 0.6 to 0.7 of the published greatest power, stock pipes 0.4 to
-0.5. Its friction is a four-stroke's, an estimate for its rollers and what the pulled clutch drags. The page has all five, and
-a switch, on since K's word of 2026-12-24, for the valves' springs (`src/cam-valve.ts`): past the red line a valve leaves its cam and bounces on its seat,
-which ends a four-stroke's revs at about 1.3 times it, where they ran to twice it. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws and `tools/dyno.mjs`
-prints the torque and power at full throttle beside the published peaks. The page
-switches between them and the sound before, described next.
+Its engine (`src/gas-engine.ts`) is one calculation of its gas, from the carburettors' mouths to the tail pipes. Nobody
+tells it a torque: the gas on its pistons turns it, so its idling, its overrun, its misfires and its power come out of its
+dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 
-The call prototype's sound was reworked on 2026-12-23 (`src/cylinder-cycle.ts`), for what a call needs and the game's
-kernel leaves out: a shut throttle's charge does not light and its cylinder draws the exhaust back in, a two-stroke
-given little fires only now and then, the exhaust valve opens as early as published timings have it, the pipe's gas
-warms and its waves quicken as more is burned, the cylinders draw unalike, streams are rough, the limiter's fuel burns in
-the pipe, and the Civic changes its cam. The four-stroke bikes' vacuum carburettors lag behind the throttle
-(`CALL_ENGINE.slideSeconds`). The values (`CYCLE`) are estimates. K preferred this sound
-(2026-12-23), and it is the standard. Since then a two-stroke's exhaust opens as its piston uncovers the port, and the
-triples' KING collectors have equal headers. The page switches between K's choice of that day and what came after, and
-each part has its own switch; without the model the kernel is the game's, and still meets its saved values.
+- one law for every throat (`src/gas-law.ts`, ISO 6358's), and for a two-stroke's ports what sharp-edged holes were
+  measured to pass (NACA TN 1947);
+- Burgers' equation in the pipes (`src/gas-line.ts`), whose walls rub the stream and take its heat, each tube's gas as hot
+  as what comes into it makes it; a wool-lined pipe is a core with a yielding layer round it (`src/wool-tube.ts`);
+- in a two-stroke's first tube the gas keeps its order (`src/gas-train.ts`), so a chamber pushes back the fresh gas it was
+  given;
+- Rhodes and Keck's flame speed in Blizard and Keck's turbulent flame, no two of whose cycles meet the same eddies
+  (`src/flame.ts`), in gas that takes more heat the hotter it is (`src/real-space.ts`, Klein and Eriksson's);
+- Woschni's heat loss, and Chen and Flynn's friction, which for the two-strokes is an estimate;
+- valves that leave their cams when they are turned too fast (`src/cam-valve.ts`), which ends a four-stroke's revs at about
+  1.3 times its red line.
+
+Values that could be measured and were not are in `TYPICAL`; three were chosen by K's ear and are in `DRIVE`. No torque is
+fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke bikes' greatest torque comes to
+0.9 to 1.12 of the published, the Civic's greatest power to 0.8, the two-strokes' to 0.4 to 0.5, and 0.6 to 0.7 with
+chambers. `tools/idle.mjs` turns the idle screws. K chose this sound on 2026-12-24 out of six; the five before it are in
+the history at `45550fd`.
 
 Open `page/index.html` in a browser: press the pad, move up and down. Space is full throttle; 1 to 9 are 10 to 90 %.
 

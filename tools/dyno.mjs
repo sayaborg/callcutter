@@ -1,15 +1,12 @@
 // Holds each engine at one speed after another with the throttle open, as a dynamometer does, and prints its torque and
 // power beside the published peaks (engines/bikes/). It writes nothing.
-//  node --import tsx tools/dyno.mjs [--gas | --train | --walls | --temperatures | --heats] [--pipe=ID] [bike ...]
+//  node --import tsx tools/dyno.mjs [--pipe=ID] [bike ...]
 import { GasEngine } from '../src/gas-engine.js';
-import { gasFacts, loadBikes, STEPS } from '../tests/bikes.mjs';
+import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
 /** The metric horsepower the makers publish, W. */
 const PS = 735.5;
-const gas = process.argv.includes('--gas');
-const train = process.argv.includes('--train');
-const step = STEPS.find((one) => process.argv.includes(`--${one}`)) ?? 'walls';
 const wanted = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7) ?? 'STOCK';
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 
@@ -25,18 +22,10 @@ const torque = (sound, facts, rpm) => {
   for (let n = 0; n < samples; n++) engine.step();
   return engine.work / (cycles * 4 * Math.PI);
 };
-/** As `gasFacts` and the pipe's sound for the calculation asked for: the step with the tubes' walls unless told otherwise. */
-const mounted = async (bike, pipe) => {
-  if (!gas && !train && pipe[step]) return [pipe[step].sound, await gasFacts(bike, pipe[step], pipe.train !== undefined, step)];
-  if (!gas && pipe.train) return [pipe.train.sound, await gasFacts(bike, pipe.train, true)];
-  return [pipe.sound, await gasFacts(bike, pipe)];
-};
-
 for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
   const pipe = bike.pipes.find(({ id }) => id === wanted);
   if (!pipe) continue;
-  const [sound, facts] = await mounted(bike, pipe);
   const { torqueCurve, redlineRpm } = bike.engine;
   const power = ({ rpm, torqueNewtonMeters }) => (torqueNewtonMeters * rpm * Math.PI) / 30 / PS;
   const published = {
@@ -46,7 +35,7 @@ for (const bike of await loadBikes()) {
   const points = [];
   for (let step = 4; step <= 22; step++) {
     const rpm = Math.round((redlineRpm * step) / 20);
-    points.push({ rpm, torqueNewtonMeters: torque(sound, facts, rpm) });
+    points.push({ rpm, torqueNewtonMeters: torque(pipe.sound, gasFacts(bike, pipe), rpm) });
   }
   const best = {
     torque: points.reduce((a, b) => (b.torqueNewtonMeters > a.torqueNewtonMeters ? b : a)),
@@ -54,6 +43,8 @@ for (const bike of await loadBikes()) {
   };
   const N = (point) => `${point.torqueNewtonMeters.toFixed(1)} N m at ${point.rpm}`;
   const P = (point) => `${power(point).toFixed(1)} PS at ${point.rpm}`;
-  console.log(`${bike.id} ${pipe.id}: ${N(best.torque)} (published ${N(published.torque)}), ${P(best.power)} (published ${P(published.power)})`);
+  console.log(
+    `${bike.id} ${pipe.id}: ${N(best.torque)} (published ${N(published.torque)}), ${P(best.power)} (published ${P(published.power)})`,
+  );
   console.log(`  ${points.map((point) => `${point.rpm}:${point.torqueNewtonMeters.toFixed(1)}`).join(' ')}`);
 }

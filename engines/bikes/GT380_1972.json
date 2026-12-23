@@ -48,261 +48,56 @@
     "low": 0.0061,
     "high": 0.0161
   },
-  "closedLoss": {
-    "standing": 3.6,
-    "perThousandRpm": 0.57
-  },
   "clutchTorque": 50,
   "pipes": [
     {
       "id": "CHAMBER",
       "name": "チャンバー",
       "sound": "GT380_1972_CHAMBER",
+      "idle": 0.00422,
       "lufs": [
-        -40.94,
-        -44.01,
-        -50.86,
-        -63.92
-      ],
-      "newLufs": [
-        -39.01,
-        -42.26,
-        -48.88,
-        -58.21
-      ],
-      "gasLufs": [
-        -35.17,
-        -35.96,
-        -37.41,
-        -39.07
-      ],
-      "idle": 0.0103,
-      "train": {
-        "sound": "GT380_1972_CHAMBER_CONES",
-        "idle": 0.00417,
-        "gasLufs": [
-          -33.13,
-          -33.93,
-          -35.27,
-          -37.39
-        ]
-      },
-      "walls": {
-        "idle": 0.00412,
-        "gasLufs": [
-          -33.35,
-          -34.19,
-          -35.63,
-          -37.57
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00412,
-        "gasLufs": [
-          -33.61,
-          -34.53,
-          -35.33,
-          -36.97
-        ]
-      },
-      "heats": {
-        "idle": 0.00422,
-        "gasLufs": [
-          -33.2,
-          -34.05,
-          -34.13,
-          -35.91
-        ]
-      }
+        -33.2,
+        -34.05,
+        -34.13,
+        -35.91
+      ]
     },
     {
       "id": "STRAIGHT",
       "name": "3本直管",
       "sound": "GT380_1972_STRAIGHT",
+      "idle": 0.00432,
       "lufs": [
-        -34.44,
-        -36,
-        -39.55,
-        -47.27
-      ],
-      "newLufs": [
-        -34.45,
-        -36.03,
-        -39.04,
-        -46.67
-      ],
-      "gasLufs": [
         -31.88,
-        -32.43,
-        -33.53,
-        -35.72
-      ],
-      "idle": 0.00723,
-      "train": {
-        "sound": "GT380_1972_STRAIGHT",
-        "idle": 0.00447,
-        "gasLufs": [
-          -31.87,
-          -32.4,
-          -33.66,
-          -35.91
-        ]
-      },
-      "walls": {
-        "idle": 0.00437,
-        "gasLufs": [
-          -32.18,
-          -32.69,
-          -34.19,
-          -35.99
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00452,
-        "gasLufs": [
-          -32.21,
-          -32.82,
-          -33.97,
-          -35.85
-        ]
-      },
-      "heats": {
-        "idle": 0.00432,
-        "gasLufs": [
-          -31.88,
-          -32.64,
-          -33.58,
-          -35.57
-        ]
-      }
+        -32.64,
+        -33.58,
+        -35.57
+      ]
     },
     {
       "id": "STOCK",
       "name": "純正 4本出し",
       "sound": "GT380_1972_STOCK",
+      "idle": 0.00393,
       "lufs": [
-        -46.18,
-        -49.52,
-        -56.39,
-        -68.4
-      ],
-      "newLufs": [
-        -44.62,
-        -48.24,
-        -54.08,
-        -56.68
-      ],
-      "gasLufs": [
-        -40.04,
-        -41.49,
-        -43.28,
-        -43.04
-      ],
-      "idle": 0.00935,
-      "train": {
-        "sound": "GT380_1972_STOCK",
-        "idle": 0.00393,
-        "gasLufs": [
-          -40.23,
-          -41.66,
-          -43.2,
-          -42.88
-        ]
-      },
-      "walls": {
-        "idle": 0.00358,
-        "gasLufs": [
-          -40.67,
-          -42.09,
-          -43.32,
-          -42.98
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00362,
-        "gasLufs": [
-          -42.37,
-          -43.7,
-          -44.64,
-          -43.64
-        ]
-      },
-      "heats": {
-        "idle": 0.00393,
-        "gasLufs": [
-          -41.58,
-          -42.8,
-          -43.9,
-          -42.6
-        ]
-      }
+        -41.58,
+        -42.8,
+        -43.9,
+        -42.6
+      ]
     },
     {
       "id": "KING",
       "name": "KING管",
       "sound": "GT380_1972_KING",
-      "headersBefore": [
-        0.47,
-        0.42,
-        0.47
-      ],
+      "idle": 0.00442,
       "lufs": [
-        -34.46,
-        -35.8,
-        -38.43,
-        -44.7
-      ],
-      "newLufs": [
-        -33.92,
-        -35.09,
-        -37.95,
-        -43.57
-      ],
-      "gasLufs": [
-        -33.11,
-        -33.7,
-        -34.3,
-        -36.34
-      ],
-      "idle": 0.00658,
-      "train": {
-        "sound": "GT380_1972_KING",
-        "idle": 0.00442,
-        "gasLufs": [
-          -33.16,
-          -33.72,
-          -34.42,
-          -36.32
-        ]
-      },
-      "walls": {
-        "idle": 0.00432,
-        "gasLufs": [
-          -33.43,
-          -34.11,
-          -34.58,
-          -36.45
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00427,
-        "gasLufs": [
-          -33.4,
-          -33.84,
-          -34.65,
-          -36.42
-        ]
-      },
-      "heats": {
-        "idle": 0.00442,
-        "gasLufs": [
-          -32.4,
-          -32.95,
-          -33.51,
-          -35.37
-        ]
-      }
+        -32.4,
+        -32.95,
+        -33.51,
+        -35.37
+      ]
     }
   ],
-  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500, primary ratio 2.576, the idle, 1,100. Sources differ: the shop manual the idle is from, for the drum-brake model, gives compression 6.7 (corrected), 3.93 kgf m at 6,000 and a primary ratio of 2.833; why is not known, and the first figures are kept. Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. The exhaust port's opening, 173 degrees, is worked out from an owner's measure of a stock cylinder, its top about 32 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.oldjapanesebikes.com/mraxl_GT_Resource/manuals/gt380man/img/page-1/sm39.jpg https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html https://www.suzuki2strokes.com/ (topic 13516) lufs: tools/bike-loudness.mjs."
+  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500, primary ratio 2.576, the idle, 1,100. Sources differ: the shop manual the idle is from, for the drum-brake model, gives compression 6.7 (corrected), 3.93 kgf m at 6,000 and a primary ratio of 2.833; why is not known, and the first figures are kept. Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. The exhaust port's opening, 173 degrees, is worked out from an owner's measure of a stock cylinder, its top about 32 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.oldjapanesebikes.com/mraxl_GT_Resource/manuals/gt380man/img/page-1/sm39.jpg https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html https://www.suzuki2strokes.com/ (topic 13516) lufs: tools/bike-loudness.mjs."
 }

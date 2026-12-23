@@ -52,217 +52,56 @@
     "low": 0.002,
     "high": 0.0052
   },
-  "closedLoss": {
-    "standing": 3,
-    "perThousandRpm": 0.29
-  },
   "clutchTorque": 34,
-  "carburettor": "vacuum",
   "pipes": [
     {
       "id": "PRETTY_KIWAMI",
       "name": "PRETTY管 極",
       "sound": "BALIUS_1991_PRETTY_KIWAMI",
-      "lufs": [
-        -32.95,
-        -34.91,
-        -39.81,
-        -48.5
-      ],
-      "newLufs": [
-        -32.6,
-        -34.49,
-        -38.51,
-        -48.45
-      ],
-      "gasLufs": [
-        -30.28,
-        -30.7,
-        -31.68,
-        -34.09
-      ],
       "idle": 0.00126,
-      "walls": {
-        "idle": 0.00126,
-        "gasLufs": [
-          -31.18,
-          -31.64,
-          -32.48,
-          -34.68
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00126,
-        "gasLufs": [
-          -31.35,
-          -31.78,
-          -32.45,
-          -35.88
-        ]
-      },
-      "heats": {
-        "idle": 0.00126,
-        "gasLufs": [
-          -31.29,
-          -31.73,
-          -32.32,
-          -35.22
-        ]
-      }
+      "lufs": [
+        -31.29,
+        -31.73,
+        -32.32,
+        -35.22
+      ]
     },
     {
       "id": "SHORT",
       "name": "ショート管",
       "sound": "BALIUS_1991_SHORT",
-      "lufs": [
-        -32.81,
-        -34.58,
-        -38.68,
-        -46.66
-      ],
-      "newLufs": [
-        -32.86,
-        -34.76,
-        -38.68,
-        -46.37
-      ],
-      "gasLufs": [
-        -31.07,
-        -31.52,
-        -32.87,
-        -34.61
-      ],
       "idle": 0.00126,
-      "walls": {
-        "idle": 0.00126,
-        "gasLufs": [
-          -31.68,
-          -32.16,
-          -33.47,
-          -35.07
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00128,
-        "gasLufs": [
-          -30.98,
-          -31.43,
-          -32.96,
-          -35.14
-        ]
-      },
-      "heats": {
-        "idle": 0.00126,
-        "gasLufs": [
-          -30.85,
-          -31.45,
-          -32.74,
-          -34.74
-        ]
-      }
+      "lufs": [
+        -30.85,
+        -31.45,
+        -32.74,
+        -34.74
+      ]
     },
     {
       "id": "STOCK",
       "name": "純正",
       "sound": "BALIUS_1991_STOCK",
+      "idle": 0.00119,
       "lufs": [
-        -48.59,
-        -53.36,
-        -60.76,
-        -68.37
-      ],
-      "newLufs": [
-        -46.76,
-        -50.47,
-        -54.29,
-        -55.29
-      ],
-      "gasLufs": [
-        -43.37,
-        -44.48,
-        -45.72,
-        -45.96
-      ],
-      "idle": 0.00132,
-      "walls": {
-        "idle": 0.00134,
-        "gasLufs": [
-          -44.23,
-          -44.95,
-          -45.6,
-          -46.52
-        ]
-      },
-      "temperatures": {
-        "idle": 0.00121,
-        "gasLufs": [
-          -44.26,
-          -43.49,
-          -43.57,
-          -45.4
-        ]
-      },
-      "heats": {
-        "idle": 0.00119,
-        "gasLufs": [
-          -44.26,
-          -42.9,
-          -43.7,
-          -45.07
-        ]
-      }
+        -44.26,
+        -42.9,
+        -43.7,
+        -45.07
+      ]
     },
     {
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "BALIUS_1991_STOCK_WOOL",
-      "idle": 0.00128,
-      "walls": {
-        "idle": 0.00128,
-        "gasLufs": [
-          -45.86,
-          -45.98,
-          -45.85,
-          -47.42
-        ]
-      },
+      "idle": 0.00119,
       "lufs": [
-        -46.99,
-        -48.71,
-        -52.46,
-        -60.08
-      ],
-      "newLufs": [
-        -46.48,
-        -48.16,
-        -52.04,
-        -58.44
-      ],
-      "gasLufs": [
-        -44.93,
-        -45.19,
-        -45.55,
-        -47.12
-      ],
-      "temperatures": {
-        "idle": 0.00119,
-        "gasLufs": [
-          -46.29,
-          -46.02,
-          -44.98,
-          -41.06
-        ]
-      },
-      "heats": {
-        "idle": 0.00119,
-        "gasLufs": [
-          -46.09,
-          -45.92,
-          -43.93,
-          -40.41
-        ]
-      }
+        -46.09,
+        -45.92,
+        -43.93,
+        -40.41
+      ]
     }
   ],
-  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the JADE's opening is taken. Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."
+  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the JADE's opening is taken. Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."
 }

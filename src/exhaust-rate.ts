@@ -1,5 +1,4 @@
 import { ExhaustWaveguide } from './exhaust-waveguide.js';
-import type { CycleModel } from './cylinder-cycle.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
 /** The output's rate over the rate an exhaust kernel runs at: each a halving of the one before. */
@@ -63,16 +62,16 @@ export class ExhaustRenderer {
   private readonly raiser: RateRaiser;
   private at: number;
 
-  constructor(sound: VehicleEngineSound, rate: number, divisor: ExhaustRateDivisor, observationSeconds: number, model: CycleModel | null = null) {
-    this.kernel = new ExhaustWaveguide(sound, rate / divisor, observationSeconds, model);
+  constructor(sound: VehicleEngineSound, rate: number, divisor: ExhaustRateDivisor, observationSeconds: number) {
+    this.kernel = new ExhaustWaveguide(sound, rate / divisor, observationSeconds);
     this.divisor = divisor;
     this.raiser = new RateRaiser(divisor);
     this.at = divisor;
   }
 
   /** The kernel's next charge burns in the pipe ({@link ExhaustWaveguide.afterfire}). */
-  afterfire(fuel = 0): void {
-    this.kernel.afterfire(fuel);
+  afterfire(): void {
+    this.kernel.afterfire();
   }
 
   /** Render `count` output samples into `out` from `offset`, as {@link ExhaustWaveguide.render} does. */

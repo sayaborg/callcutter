@@ -1,7 +1,7 @@
 // Builds the call page, one file: bundles call.ts and lays it and the bikes into call.html.  -> page/call-index.html
 import { buildSync } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { callFacts, gasFacts, loadBikes } from '../tests/bikes.mjs';
+import { loadBikes } from '../tests/bikes.mjs';
 
 const here = (name) => new URL(name, import.meta.url);
 // Class fields are kept native (target es2022): lowered, the kernel is several times slower.
@@ -24,28 +24,20 @@ const ORDER = [
 const loaded = await loadBikes();
 const unlisted = loaded.filter(({ id }) => !ORDER.includes(id));
 if (unlisted.length) throw new Error(`Not in the page's order: ${unlisted.map(({ id }) => id).join(', ')}`);
-const data = await Promise.all(ORDER.map(async (id) => {
+const data = ORDER.map((id) => {
   const bike = loaded.find((one) => one.id === id);
   return {
     id,
     name: bike.name,
     kind: bike.kind,
-    facts: callFacts(bike),
-    gas: await gasFacts(bike, bike.pipes[0]),
-    laterGas: await gasFacts(bike, bike.pipes[0], false, 'heats'),
-    redlineRpm: bike.engine.redlineRpm,
+    facts: bike.facts,
+    // The dial's end: where the published torque does.
+    topRpm: bike.engine.torqueCurve.at(-1).rpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
-    newLufs: bike.pipes[0].newLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.newLufs[i]))),
-    gasLufs: bike.pipes[0].gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.gasLufs[i]))),
-    trainLufs: bike.pipes[0].train?.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.train.gasLufs[i]))),
-    wallsLufs: bike.pipes[0].walls.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.walls.gasLufs[i]))),
-    temperaturesLufs: bike.pipes[0].temperatures.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.temperatures.gasLufs[i]))),
-    heatsLufs: bike.pipes[0].heats.gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.heats.gasLufs[i]))),
-    lowCam: bike.lowCam,
-    pipes: bike.pipes.map(({ id, name, sound, idle, headersBefore, train, walls, temperatures, heats }) => ({ id, name, sound, idle, headersBefore, train, walls: { idle: walls.idle }, temperatures: { idle: temperatures.idle }, heats: { idle: heats.idle } })),
+    pipes: bike.pipes.map(({ id, name, sound, idle }) => ({ id, name, sound, idle })),
   };
-}));
+});
 writeFileSync(
   here('call-index.html'),
   readFileSync(here('call.html'), 'utf8')

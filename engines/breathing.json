@@ -5,34 +5,18 @@
     "inlet": {
       "diameter": 0.0319,
       "open": 285,
-      "centre": 467
+      "centre": 462.5
     },
     "throttle": {
       "kind": "vacuum",
-      "bore": 0.026
+      "bore": 0.025
     },
     "spark": {
-      "idle": 12,
+      "idle": 15,
       "full": 37,
-      "rpm": 6000
+      "rpm": 3000
     },
-    "note": "Published: the carburettors' bore (Wikipedia only). Estimated: the inlet valves (1.15 of the exhaust's), their timing (the exhaust's opening, its middle as the VT250F's) and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the carburettors' published bore, 25 mm (Honda's shop manual), and the CBX550F's inlet timing (10 before to 35 after, at 1 mm) and spark, 15 degrees and 37 from 3,000 rpm, the two bikes' cams differing a little. https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36",
-    "later": {
-      "throttle": {
-        "kind": "vacuum",
-        "bore": 0.025
-      },
-      "inlet": {
-        "diameter": 0.0319,
-        "open": 285,
-        "centre": 462.5
-      },
-      "spark": {
-        "idle": 15,
-        "full": 37,
-        "rpm": 3000
-      }
-    }
+    "note": "Published: the carburettors' bore, 25 mm (Honda's shop manual). The inlet's timing (10 before to 35 after, at 1 mm) and the spark, 15 degrees and 37 from 3,000 rpm, are the CBX550F's, whose cams differ a little. Estimated: the inlet valves (1.15 of the exhaust's). Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36"
   },
   "XJR400_1993": {
     "bore": 0.055,
@@ -51,10 +35,8 @@
       "full": 37,
       "rpm": 6000
     },
-    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the middle of the exhaust's opening, from its published timing.",
-    "later": {
-      "exhaustCentre": 255
-    }
+    "exhaustCentre": 255,
+    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. The middle of the exhaust's opening is from its published timing. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
   },
   "JADE_1991": {
     "bore": 0.0485,
@@ -149,10 +131,8 @@
       "full": 37,
       "rpm": 4500
     },
-    "note": "The bore is from the carburettor's type name, BS34; the inlet's middle from an owner's measure of a stock camshaft. Estimated: the inlet valve and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the middle of the exhaust's opening, from its published timing.",
-    "later": {
-      "exhaustCentre": 249.8
-    }
+    "exhaustCentre": 249.8,
+    "note": "The bore is from the carburettor's type name, BS34; the inlet's middle from an owner's measure of a stock camshaft. Estimated: the inlet valve and the spark. The middle of the exhaust's opening is from its published timing. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
   },
   "VT250F_1982": {
     "bore": 0.06,
@@ -200,7 +180,7 @@
     "bore": 0.045,
     "stroke": 0.0523,
     "inlet": {
-      "diameter": 0.024,
+      "diameter": 0.0269,
       "open": 124,
       "centre": 180
     },
@@ -217,14 +197,7 @@
       "full": 23,
       "rpm": 3000
     },
-    "note": "Published: the bore, the spark, and for the S1, whose exhaust timing is the same, the inlet's 148 degrees and the transfer ports' 124. Estimated: the ports' area and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the four transfer ports, published as 12.4 mm high and open 124 degrees; their widths, 17 and 6 mm, are read off a figure not to scale, so their area, 570 mm2, is within 25 % at best. https://kawatriple.com/smanual/smanual.pdf",
-    "later": {
-      "inlet": {
-        "diameter": 0.0269,
-        "open": 124,
-        "centre": 180
-      }
-    }
+    "note": "Published: the bore, the spark, and for the S1, whose exhaust timing is the same, the inlet's 148 degrees and the transfer ports' 124. Estimated: the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. The four transfer ports are published as 12.4 mm high and open 124 degrees; their widths, 17 and 6 mm, are read off a figure not to scale, so their area, 570 mm2, is within 25 % at best. https://kawatriple.com/smanual/smanual.pdf"
   },
   "RZ250_1980": {
     "bore": 0.054,
@@ -259,33 +232,27 @@
     },
     "throttle": {
       "kind": "injected",
-      "bore": 0.03
+      "bore": 0.06
     },
     "spark": {
       "idle": 16,
       "full": 32,
       "rpm": 4500
     },
-    "note": "Published: the inlet valves, 33 mm, their timing and the spark at idle. The throttle, one of 60 mm, is taken as one of 30 mm to each cylinder. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the published throttle of 60 mm, one for all; the low cams of the B16A, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width); the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width.",
-    "later": {
-      "throttle": {
-        "kind": "injected",
-        "bore": 0.06
-      },
-      "manifold": {
-        "volume": 0.0016,
-        "diameter": 0.043
-      },
-      "lowCam": {
-        "rpm": 6000,
-        "diameter": 0.0359,
-        "open": 0.346,
-        "inlet": {
-          "diameter": 0.0415,
-          "open": 245.5,
-          "centre": 470
-        }
+    "manifold": {
+      "volume": 0.0016,
+      "diameter": 0.043
+    },
+    "lowCam": {
+      "rpm": 6000,
+      "diameter": 0.0359,
+      "open": 0.346,
+      "inlet": {
+        "diameter": 0.0415,
+        "open": 245.5,
+        "centre": 470
       }
-    }
+    },
+    "note": "Published: the inlet valves, 33 mm, their timing, the spark at idle, and the throttle, one of 60 mm for all. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. The low cams are the B16A's, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width), the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width."
   }
 }

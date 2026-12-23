@@ -1,4 +1,4 @@
-import { ACOUSTICS, wallLossPoles, wallLossWeights, woolShelf } from './exhaust-acoustics.js';
+import { ACOUSTICS, wallLossPoles, wallLossWeights } from './exhaust-acoustics.js';
 import { AIR } from './gas-law.js';
 
 const STEEPENING = (AIR.gamma + 1) / 2;
@@ -26,12 +26,9 @@ export class GasLine {
   private readonly poles: Float64Array;
   private readonly weights: Float64Array;
   private readonly states = new Float64Array(4);
-  private readonly shelf: readonly [number, number, number] | null;
-  private shelfIn = 0;
-  private shelfOut = 0;
   private readonly reference: number;
 
-  constructor({ length, diameter, wool }: { length: number; diameter: number; wool?: number | undefined }, rate: number) {
+  constructor({ length, diameter }: { length: number; diameter: number }, rate: number) {
     this.reference = length * rate;
     this.N = Math.max(1, Math.round(this.reference / ACOUSTICS.waveSpeed));
     this.k = STEEPENING * this.N;
@@ -45,7 +42,6 @@ export class GasLine {
     this.from = new Float64Array(size);
     this.poles = wallLossPoles(rate);
     this.weights = wallLossWeights(length, diameter, rate);
-    this.shelf = wool ? woolShelf(length, diameter, wool, rate) : null;
   }
 
   /** The gas's sound speed is now `c`: whole samples, and a little reluctance so that a line does not flutter. */
@@ -85,16 +81,11 @@ export class GasLine {
 
   /** Sends a value in, and time on by a sample. */
   write(x: number): void {
-    const { w, sum, at, from, mask, k, poles, weights, states, shelf } = this;
+    const { w, sum, at, from, mask, k, poles, weights, states } = this;
     let y = weights[0]! * x;
     for (let s = 0; s < 4; s++) {
       states[s] = x - poles[s]! * states[s]!;
       y += weights[s + 1]! * states[s]!;
-    }
-    if (shelf) {
-      const out = shelf[0] * y + shelf[1] * this.shelfIn - shelf[2] * this.shelfOut;
-      this.shelfIn = y;
-      y = this.shelfOut = out;
     }
     const n = this.n++;
     const total = n === 0 ? 0 : sum[(n - 1) & mask]! + 0.5 * (w[(n - 1) & mask]! + y);
