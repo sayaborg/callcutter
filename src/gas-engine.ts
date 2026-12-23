@@ -50,7 +50,7 @@ export interface GasEngineFacts {
   readonly temperatures?: boolean | undefined;
   /** The cylinders' gas takes more heat the hotter it is (`RealSpace`), instead of one gamma throughout. */
   readonly heats?: boolean | undefined;
-  /** A two-stroke's ports pass gas as sharp-edged holes do, and its crank turns on rollers. */
+  /** A two-stroke's ports pass gas as sharp-edged holes do. */
   readonly ported?: boolean | undefined;
   /** The red line, by which a four-stroke's valve springs were picked; without it no valve ever leaves its cam. */
   readonly springsRpm?: number | undefined;
@@ -94,10 +94,13 @@ export const TYPICAL = Object.freeze({
   /** A gas this hot lights a mixture it meets, K. */
   lights: 1000,
 });
-/** Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square. */
+/**
+ * Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square. It is a
+ * four-stroke's. A two-stroke's crank on rollers alone has less (Blair: 3150 Pa over the piston's mean m/s), but with
+ * the clutch pulled that crank also drags the primary gears, the clutch's oil and the generator, of which no measured
+ * values were found: by Blair's alone the revs take twice as long to fall. So it stands for the whole, an estimate.
+ */
 const FRICTION = [0.3, 0.006, 0.05, 0.00085] as const;
-/** Blair's for motorcycles' two-strokes on rolling bearings: Pa over the piston's mean speed in m/s. */
-const ROLLING = 3150;
 /**
  * The share of a sharp-edged square hole that a jet fills, at `ratio` of the pressures before and behind it: measured
  * from 1.15 to 3.2 (Callaghan and Bowden, NACA TN 1947), one line for a jet slower than sound and one for a choked one.
@@ -764,10 +767,7 @@ export class GasEngine {
       peak += cylinder.lastPeak / this.cylinders.length;
     }
     const pin = (omega * facts.stroke) / 2;
-    // Work a cycle; `rubbing` below is of a cycle of two turns, a two-stroke's does its work in each.
-    const bars = facts.ported
-      ? (2 * ROLLING * facts.stroke * omega) / Math.PI / 1e5
-      : FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * pin + FRICTION[3] * pin * pin;
+    const bars = FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * pin + FRICTION[3] * pin * pin;
     const rubbing = (this.lossScale * bars * 1e5 * this.swept * this.cylinders.length) / (2 * TURN);
     this.gasWork += work;
     this.work += work - rubbing * turned;
