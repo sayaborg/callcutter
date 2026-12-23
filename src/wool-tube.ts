@@ -1,4 +1,4 @@
-import { WOOL } from './exhaust-acoustics.js';
+import { ACOUSTICS, WOOL } from './exhaust-acoustics.js';
 import { AIR } from './gas-law.js';
 
 /** One direction of a tube, as its two ends know it. */
@@ -13,67 +13,91 @@ export interface Line {
  * wool. The wool is a resistance spread through the layer, the gas between its threads a spring, held at the threads'
  * own temperature. Such a layer's impedance, w coth(w) of its resistance and spring, is to the first two terms a third
  * of its whole resistance before its whole spring: up to 2 kHz the loss is right to a tenth in the layers silencers have,
- * and above it the thickest take less than they should. The line is cut into pieces a sample long, with the layer's
- * share at each cut, so waves slow, weaken and return as it makes them.
+ * and above it the thickest take less than they should. The line is cut into pieces with the layer's share at each cut, so
+ * waves slow, weaken and return as it makes them.
+ *
+ * Its clock is the way sound has gone, as a `GasLine`'s is: the pieces are always as many, each a tick long, and the ticks
+ * come faster as the gas warms. What enters and leaves between two ticks lies on the line between theirs.
  */
 export class WoolTube {
   readonly down: Line;
   readonly up: Line;
-  private N = 0;
   /** What travels down and up in each piece, and the pressure within the wool at each cut. */
   private readonly f: Float64Array;
   private readonly b: Float64Array;
   private readonly within: Float64Array;
   /** What the layer takes for each unit of pressure over its own, and how far that raises its own. */
   private takes = 0;
-  private fills = 0;
+  private readonly fills: number;
   private readonly core: number;
-  private readonly depth: number;
-  private readonly resistance: number;
   private readonly length: number;
-  private in = 0;
+  private readonly resistance: number;
+  /** The clock, in ticks, and how fast it goes; the ticks done; and how long after its tick a value is due. */
+  private now = 0;
+  private pace = 1;
+  private ticks = -1;
+  private readonly due: number;
+  /** What has come out at each end, by its tick; and what went in last. */
+  private readonly downs = new Float64Array(8);
+  private readonly ups = new Float64Array(8);
+  private inDown = 0;
+  private lastDown = 0;
+  private lastUp = 0;
 
-  constructor(
-    { length, diameter, wool }: { length: number; diameter: number; wool: number },
-    private readonly rate: number,
-  ) {
+  constructor({ length, diameter, wool }: { length: number; diameter: number; wool: number }, rate: number) {
     this.length = length;
     this.core = diameter / 2 - wool;
     // The layer is a ring: more gas stands behind each piece of the core than behind a flat wall.
-    this.depth = wool * (1 + wool / (2 * this.core));
+    const depth = wool * (1 + wool / (2 * this.core));
     this.resistance = (WOOL.resistivity * wool) / 3;
-    const size = Math.ceil((2 * length * rate) / AIR.sound) + 2;
-    this.f = new Float64Array(size);
-    this.b = new Float64Array(size);
-    this.within = new Float64Array(size);
-    this.tune(AIR.sound * 1.5);
+    // The line between two ticks is known when the second has come: up to three ticks of the way are spent waiting.
+    const whole = (length * rate) / ACOUSTICS.waveSpeed;
+    const pieces = Math.max(2, Math.floor(whole) - 2);
+    this.due = Math.max(3, whole - pieces + 1);
+    this.f = new Float64Array(pieces);
+    this.b = new Float64Array(pieces);
+    this.within = new Float64Array(pieces);
+    // Behind a cut lies its share of the layer; what a tick brings had filled a tick's way of the core.
+    this.fills = (this.core / (2 * AIR.gamma * depth)) * ((pieces - 1) / whole);
+    this.tune(ACOUSTICS.waveSpeed);
     const tune = (c: number) => this.tune(c);
-    this.down = { read: () => this.f[this.N - 1]!, write: (x) => (this.in = x), tune };
+    this.down = { read: () => this.at(this.downs), write: (x) => (this.inDown = x), tune };
     // The far end writes last: then a sample has passed.
-    this.up = { read: () => this.b[0]!, write: (x) => this.step(this.in, x), tune: () => undefined };
+    this.up = { read: () => this.at(this.ups), write: (x) => this.pass(this.inDown, x), tune: () => undefined };
   }
 
   private tune(c: number): void {
-    const exact = (this.length * this.rate) / c;
-    if (Math.abs(exact - this.N) > 0.7) {
-      const N = Math.max(2, Math.round(exact));
-      // A piece more or less at the far end carries on what its neighbour holds.
-      for (let i = Math.max(1, this.N); i < N; i++) {
-        this.f[i] = this.f[i - 1]!;
-        this.b[i] = this.b[i - 1]!;
-        this.within[i] = this.within[i - 1]!;
-      }
-      this.N = N;
-    }
-    const cuts = this.N - 1;
+    this.pace = Math.min(2, c / ACOUSTICS.waveSpeed);
+    const cuts = this.f.length - 1;
     const G = ((2 * this.length) / (cuts * this.core)) * ((AIR.gamma * AIR.pressure) / (c * this.resistance));
-    this.fills = (((c * cuts) / (this.rate * this.length)) * this.core) / (2 * AIR.gamma * this.depth);
     this.takes = G / (1 + (G / 2) * (1 + this.fills));
+  }
+
+  /** What is due now of what has come out. */
+  private at(out: Float64Array): number {
+    const tick = this.now - this.due;
+    const whole = Math.floor(tick);
+    if (whole < 1) return 0;
+    const first = out[whole & 7]!;
+    return first + (tick - whole) * (out[(whole + 1) & 7]! - first);
+  }
+
+  /** A sample passes, and with it the ticks that fall within it. */
+  private pass(down: number, up: number): void {
+    const { lastDown, lastUp, pace, now } = this;
+    while (this.ticks + 1 <= now) {
+      this.ticks++;
+      const share = 1 - (now - this.ticks) / pace;
+      this.step(lastDown + share * (down - lastDown), lastUp + share * (up - lastUp));
+    }
+    this.lastDown = down;
+    this.lastUp = up;
+    this.now = now + pace;
   }
 
   private step(down: number, up: number): void {
     const { f, b, within, takes, fills } = this;
-    const cuts = this.N - 1;
+    const cuts = f.length - 1;
     let arriving = f[0]!;
     f[0] = down;
     for (let j = 0; j < cuts; j++) {
@@ -86,5 +110,7 @@ export class WoolTube {
       arriving = next;
     }
     b[cuts] = up;
+    this.downs[this.ticks & 7] = f[cuts]!;
+    this.ups[this.ticks & 7] = b[0]!;
   }
 }

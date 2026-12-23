@@ -182,8 +182,6 @@ interface End {
    * stream carries as pressure times volume, however hot: so it is volumes that add up to nothing, not Mach numbers.
    */
   wide: number;
-  /** The volume that has come out of the tube since the last `warm`. */
-  passed: number;
   readonly read: Line;
   readonly write: Line;
   /** The head lost where the tube widens into the junction, less what a stream carries in. */
@@ -246,7 +244,6 @@ export class GasEngine {
   private readonly twoStroke: boolean;
   /** Each tube's gas. */
   private readonly streams: Stream[] = [];
-  private n = 0;
   /** What lies unburned in the pipe, and the burning of it. */
   readonly pocket: Space;
   /** How often the pipe has lit. */
@@ -301,7 +298,7 @@ export class GasEngine {
     const meet = (at: number, diameter: number, stream: Stream, read: Line, write: Line, rub: Rub, far = true) => {
       while (this.junctions.length <= at) this.junctions.push({ ends: [], H: 0 });
       const area = diameter ** 2;
-      this.junctions[at]!.ends.push({ area, stream, far, wide: area, passed: 0, read, write, head: 0, rub, arriving: 0, push: 0, flow: 0 });
+      this.junctions[at]!.ends.push({ area, stream, far, wide: area, read, write, head: 0, rub, arriving: 0, push: 0, flow: 0 });
     };
     // Primed, as a choke or a few kicks leave it.
     const primed = TYPICAL.mixture / STOICHIOMETRIC;
@@ -774,6 +771,7 @@ export class GasEngine {
       const junction = this.junctions[j]!;
       for (const end of junction.ends) {
         end.arriving = end.read.read();
+        end.wide = (end.area * end.stream.c) / junction.ends[0]!.stream.c;
         end.push = 2 * end.arriving - this.drag(end.rub, end.flow, end.stream);
       }
       this.settle(junction, j === this.flashAt && swelling > 0 ? swelling / ((Math.PI / 4) * junction.ends[0]!.stream.c * dt) : 0);
@@ -806,32 +804,29 @@ export class GasEngine {
       for (const { inlet } of this.cylinders) if (inlet) heard += inlet.heard;
     }
     for (const cylinder of this.cylinders) cylinder.down.write(cylinder.leaving);
-    for (const { ends } of this.junctions)
-      for (const end of ends) {
-        end.write.write(end.arriving - end.flow);
-        end.passed += end.flow * end.area * (Math.PI / 4) * end.stream.c * dt;
-      }
-    if (++this.n % 16 === 0) this.warm();
-    return heard;
-  }
-
-  /** The streams' heat: what tubes pass on to each other where they meet, and the walls. */
-  private warm(): void {
-    const { streams, pocket } = this;
     for (const { ends } of this.junctions) {
-      // What comes in, and its mass; what goes out shares both, an afterfire's heat among them.
+      // The volumes that come in, and their mass; what goes out shares both, an afterfire's heat among them.
       let mass = 0;
       let out = 0;
-      for (const { passed, stream, far } of ends) {
+      for (const { write, arriving, flow, area, stream, far } of ends) {
+        write.write(arriving - flow);
+        const passed = flow * area * (Math.PI / 4) * stream.c * dt;
         if (far) stream.moved += Math.abs(passed);
         if (passed > 0) mass += passed / stream.T;
         else out -= passed;
       }
-      for (const end of ends) {
-        if (end.passed < 0) end.stream.gain(-end.passed, (-end.passed / out) * mass);
-        end.passed = 0;
+      for (const { flow, area, stream } of ends) {
+        const passed = -flow * area * (Math.PI / 4) * stream.c * dt;
+        if (passed > 0) stream.gain(passed, (passed / out) * mass);
       }
     }
+    this.warm();
+    return heard;
+  }
+
+  /** The streams take in what has come, and cool by the walls. */
+  private warm(): void {
+    const { streams, pocket } = this;
     let held = 0;
     for (const stream of streams) {
       stream.warm();
@@ -840,7 +835,6 @@ export class GasEngine {
     for (const { stream, junction } of this.cylinders)
       if (stream instanceof TubeGas) stream.fill(pocket, this.junctions[junction]!.ends.find(({ far }) => !far)!.stream.T);
     for (const { line, stream } of this.lines) line.tune(stream.c);
-    for (const { ends } of this.junctions) for (const end of ends) end.wide = (end.area * end.stream.c) / ends[0]!.stream.c;
     // What the tract has no room for goes out of its mouths.
     if (pocket.M > held) pocket.shed(pocket.M - held);
   }

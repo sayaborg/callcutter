@@ -6,57 +6,59 @@ const STEEPENING = (AIR.gamma + 1) / 2;
 /**
  * One direction of one tube: its walls' loss, then a delay in which a value w (its pressure over rho c^2) travels at
  * c (1 + steepening w), later values overtaking earlier ones into shocks that keep the wave's area: Burgers' equation.
- * The value arriving now is the one sent at the t that makes -k S(t) + (t - (now - N))^2 / 2 least (S the running sum
- * of w, k = steepening N: Lax and Oleinik). Each t is a straight line in (now - N), so the least is the lines' lower
- * envelope: sent in order and asked in order, each enters it and leaves it once.
+ *
+ * Its clock is the way sound has gone, so that a gas that warms or cools hurries or holds what is already under way, and
+ * nothing jumps: `now` grows by each sample's sound speed over the reference one, and the tube is always N long. The value
+ * arriving now is the one sent at the t that makes -k S(t) + (t - (now - N))^2 / 2 least (S the integral of w, k =
+ * steepening N: Lax and Oleinik). Each t is a straight line in (now - N), so the least is the lines' lower envelope: sent
+ * in order and asked in order, each enters it and leaves it once.
  */
 export class GasLine {
-  private N: number;
-  private k: number;
+  private readonly N: number;
+  private readonly k: number;
   private readonly mask: number;
   private readonly w: Float64Array;
   private readonly sum: Float64Array;
-  /** The envelope, oldest first: a line's t, and the (now - N) from which it lies below the line before it. */
+  /** The clock as each value was sent. */
+  private readonly sent: Float64Array;
+  /** The envelope, oldest first: a line's sample, and the (now - N) from which it lies below the line before it. */
   private readonly at: Float64Array;
   private readonly from: Float64Array;
   private head = 0;
   private tail = 0;
   private last = -1;
   private n = 0;
+  private now = 0;
+  private pace = 1;
   private readonly poles: Float64Array;
   private readonly weights: Float64Array;
   private readonly states = new Float64Array(4);
-  private readonly reference: number;
 
   constructor({ length, diameter }: { length: number; diameter: number }, rate: number) {
-    this.reference = length * rate;
-    this.N = Math.max(1, Math.round(this.reference / ACOUSTICS.waveSpeed));
+    this.N = Math.max(1, (length * rate) / ACOUSTICS.waveSpeed);
     this.k = STEEPENING * this.N;
     // Room for as long as a value can take to arrive in cold gas, a shock's included.
     let size = 8;
-    while (size < (4 * this.reference) / AIR.sound + 8) size *= 2;
+    while (size < (4 * length * rate) / AIR.sound + 8) size *= 2;
     this.mask = size - 1;
     this.w = new Float64Array(size);
     this.sum = new Float64Array(size);
+    this.sent = new Float64Array(size);
     this.at = new Float64Array(size);
     this.from = new Float64Array(size);
     this.poles = wallLossPoles(rate);
     this.weights = wallLossWeights(length, diameter, rate);
   }
 
-  /** The gas's sound speed is now `c`: whole samples, and a little reluctance so that a line does not flutter. */
+  /** The gas's sound speed is now `c`. A tube is at least a sample long. */
   tune(c: number): void {
-    const exact = this.reference / c;
-    if (Math.abs(exact - this.N) > 0.7) {
-      this.N = Math.max(1, Math.round(exact));
-      this.k = STEEPENING * this.N;
-    }
+    this.pace = Math.min(this.N, c / ACOUSTICS.waveSpeed);
   }
 
   /** The value arriving now at the far end. */
   read(): number {
-    const { w, at, from, mask, k, n, tail } = this;
-    const linear = n - this.N;
+    const { w, sent, at, from, mask, k, n, tail } = this;
+    const linear = this.now - this.N;
     let { head } = this;
     if (linear < 0 || head === tail) return 0;
     while (tail - head > 1 && (from[(head + 1) & mask]! <= linear || at[head & mask]! < n - mask)) head++;
@@ -66,14 +68,14 @@ export class GasLine {
     this.last = best;
     // t - linear - k w(t) crosses nothing between two samples: the value arriving lies between theirs.
     const value = w[best & mask]!;
-    const here = best - linear - k * value;
+    const here = sent[best & mask]! - linear - k * value;
     if (here > 0 && best > earliest && best > 0) {
       const earlier = w[(best - 1) & mask]!;
-      const before = best - 1 - linear - k * earlier;
+      const before = sent[(best - 1) & mask]! - linear - k * earlier;
       if (before < 0) return earlier + (before / (before - here)) * (value - earlier);
     } else if (here < 0 && best < n - 1) {
       const later = w[(best + 1) & mask]!;
-      const after = best + 1 - linear - k * later;
+      const after = sent[(best + 1) & mask]! - linear - k * later;
       if (after > 0) return value + (here / (here - after)) * (later - value);
     }
     return value;
@@ -81,20 +83,23 @@ export class GasLine {
 
   /** Sends a value in, and time on by a sample. */
   write(x: number): void {
-    const { w, sum, at, from, mask, k, poles, weights, states } = this;
+    const { w, sum, sent, at, from, mask, k, now, poles, weights, states } = this;
     let y = weights[0]! * x;
     for (let s = 0; s < 4; s++) {
       states[s] = x - poles[s]! * states[s]!;
       y += weights[s + 1]! * states[s]!;
     }
     const n = this.n++;
-    const total = n === 0 ? 0 : sum[(n - 1) & mask]! + 0.5 * (w[(n - 1) & mask]! + y);
+    const before = (n - 1) & mask;
+    const total = n === 0 ? 0 : sum[before]! + 0.5 * (w[before]! + y) * (now - sent[before]!);
     w[n & mask] = y;
     sum[n & mask] = total;
+    sent[n & mask] = now;
+    this.now = now + this.pace;
     let enters = -Infinity;
     while (this.tail > this.head) {
-      const b = at[(this.tail - 1) & mask]!;
-      enters = (-k * (total - sum[b & mask]!)) / (n - b) + 0.5 * (n + b);
+      const b = at[(this.tail - 1) & mask]! & mask;
+      enters = (-k * (total - sum[b]!)) / (now - sent[b]!) + 0.5 * (now + sent[b]!);
       if (this.tail - this.head > 1 && enters <= from[(this.tail - 1) & mask]!) this.tail--;
       else break;
     }

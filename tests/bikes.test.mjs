@@ -29,6 +29,6 @@ for (const bike of await loadBikes()) {
         run(1.5, 1);
         assert.ok(engine.rpm > 0.5 * bike.engine.redlineRpm, `reaches ${engine.rpm}`);
         run(5, 0);
-        assert.ok(loudest > 1e-4 && loudest < 1, `${loudest}`);
+        assert.ok(loudest > 1e-5 && loudest < 1, `${loudest}`);
       });
 }

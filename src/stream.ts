@@ -1,9 +1,11 @@
 import { AIR } from './gas-law.js';
 
+const SUTHERLAND = (1.716e-5 * (273 + 111)) / (273 ** 1.5 * AIR.density);
+
 /** Sutherland's viscosity over the density at the outside's pressure, m^2/s; `T` over the outside's. */
 export const viscosity = (T: number): number => {
   const kelvin = T * AIR.kelvin;
-  return (1.716e-5 * (kelvin / 273) ** 1.5 * (273 + 111) * T) / ((kelvin + 111) * AIR.density);
+  return (SUTHERLAND * kelvin * Math.sqrt(kelvin) * T) / (kelvin + 111);
 };
 
 /**
@@ -20,13 +22,16 @@ export class Stream {
   enthalpy = 0;
   mass = 0;
   moved = 0;
+  private readonly perVolume: number;
 
   /** `wet` is the walls' area over the cross-section, times Stanton's number; `wall` their temperature. */
   constructor(
     readonly volume: number,
     protected readonly wet: number,
     protected readonly wall: number,
-  ) {}
+  ) {
+    this.perVolume = 1 / volume;
+  }
 
   gain(q: number, m: number): void {
     this.enthalpy += q;
@@ -35,9 +40,13 @@ export class Stream {
 
   /** Takes in what has come, and cools by the walls as a rough pipe's flow does. */
   warm(): void {
-    this.T += ((this.enthalpy - this.mass * this.T) * this.T) / this.volume;
-    this.T += Math.min(1, (this.moved * this.wet) / this.volume) * (this.wall - this.T);
-    this.T = Math.max(1, Math.min(6, this.T));
+    const mixed = this.T + (this.enthalpy - this.mass * this.T) * this.T * this.perVolume;
+    this.is(mixed + Math.min(1, this.moved * this.wet * this.perVolume) * (this.wall - mixed));
+  }
+
+  /** The gas is now at `T`, all that came in counted. */
+  protected is(T: number): void {
+    this.T = Math.max(1, Math.min(6, T));
     this.c = AIR.sound * Math.sqrt(this.T);
     this.thick = viscosity(this.T);
     this.enthalpy = this.mass = this.moved = 0;
