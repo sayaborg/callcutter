@@ -42,7 +42,9 @@ young flame meets do, in place of 3 % by ear. With `heats` as well, the
 cylinders' gas takes more heat the hotter it is (`src/real-space.ts`), where one gamma of 1.3 gave a tenth too much work:
 the four-stroke bikes' greatest torque comes to 0.9 to 1.12 of the published. This
 last step also takes what `later` in `engines/breathing.json` holds: the Civic's one throttle, plenum and low cams, with
-which it gives 0.8 of its greatest power. The page has all five, and
+which it gives 0.8 of its greatest power. In it a two-stroke's
+ports pass gas as sharp-edged holes were measured to (NACA TN 1947), and its crank turns on rollers with Blair's friction
+for motorcycles: chambers then give 0.7 to 0.8 of the published greatest power, stock pipes 0.5 to 0.6. The page has all five, and
 a switch, on since K's word of 2026-12-24, for the valves' springs (`src/cam-valve.ts`): past the red line a valve leaves its cam and bounces on its seat,
 which ends a four-stroke's revs at about 1.3 times it, where they ran to twice it. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws and `tools/dyno.mjs`
 prints the torque and power at full throttle beside the published peaks. The page

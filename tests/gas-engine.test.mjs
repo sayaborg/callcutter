@@ -4,7 +4,7 @@ import { flameSpeed, HEAT } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { GasTrain } from '../src/gas-train.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
-import { GasEngine } from '../src/gas-engine.js';
+import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
@@ -348,4 +348,10 @@ test('one throttle feeds four runners through a plenum, and the low cams give wa
   run(engine, 0.5);
   assert.ok(engine.plenum.P > 0.85 && engine.plenum.P < 1.1, `${engine.plenum.P}`);
   assert.equal(engine.low, false);
+});
+
+test('a port passes what a square hole in a thin plate was measured to pass', () => {
+  // NACA TN 1947: 0.64 of its area at a ratio of 1.15, 0.78 as the jet chokes, 0.85 at 3.2.
+  for (const [ratio, share] of [[1.15, 0.64], [2.09, 0.78], [3.2, 0.85], [9, 0.85]])
+    assert.ok(Math.abs(portShare(ratio) - share) < 0.005, `${ratio}: ${portShare(ratio)}`);
 });

@@ -64,6 +64,7 @@ export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, low
     temperatures: STEPS.indexOf(step) >= 1,
     eddies: STEPS.indexOf(step) >= 1,
     heats: STEPS.indexOf(step) >= 2,
+    ported: STEPS.indexOf(step) >= 2 && engine.cycle === 1,
     springsRpm: engine.redlineRpm,
     clutchTorque,
     limiter,

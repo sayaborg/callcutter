@@ -166,7 +166,7 @@ export class CallSim {
     const own = this.rework.temperatures ? this.pipe.temperatures : undefined;
     const heats = this.rework.heats ? this.pipe.heats : undefined;
     const { idle } = heats ?? own ?? walls ?? train ?? this.pipe;
-    const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined, heats: heats !== undefined };
+    const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined, heats: heats !== undefined, ported: heats !== undefined && bike.laterGas.ported };
     const springsRpm = this.rework.springs ? bike.gas.springsRpm : undefined;
     this.engine = this.rework.gas
       ? new GasEngine(sound, { ...(heats ? bike.laterGas : bike.gas), idle, ...steps, springsRpm }, this.rate / this.divisor)

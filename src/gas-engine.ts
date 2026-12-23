@@ -50,6 +50,8 @@ export interface GasEngineFacts {
   readonly temperatures?: boolean | undefined;
   /** The cylinders' gas takes more heat the hotter it is (`RealSpace`), instead of one gamma throughout. */
   readonly heats?: boolean | undefined;
+  /** A two-stroke's ports pass gas as sharp-edged holes do, and its crank turns on rollers. */
+  readonly ported?: boolean | undefined;
   /** The red line, by which a four-stroke's valve springs were picked; without it no valve ever leaves its cam. */
   readonly springsRpm?: number | undefined;
   /** The milder cams below a speed, on an engine that has two of each; without `inlet` the exhaust's alone. */
@@ -94,6 +96,13 @@ export const TYPICAL = Object.freeze({
 });
 /** Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square. */
 const FRICTION = [0.3, 0.006, 0.05, 0.00085] as const;
+/** Blair's for motorcycles' two-strokes on rolling bearings: Pa over the piston's mean speed in m/s. */
+const ROLLING = 3150;
+/**
+ * The share of a sharp-edged square hole that a jet fills, at `ratio` of the pressures before and behind it: measured
+ * from 1.15 to 3.2 (Callaghan and Bowden, NACA TN 1947), one line for a jet slower than sound and one for a choked one.
+ */
+export const portShare = (ratio: number): number => Math.min(0.467 + 0.15 * ratio, 0.655 + 0.061 * Math.min(ratio, 3.2));
 /**
  * How far a sound's own layer at the wall may reach, in the stream's wall units, before the stream's eddies hold it: the
  * middle of the 5 to 10 that measurements bracket (arXiv 1812.11063). Slower than that the friction follows the flow.
@@ -508,16 +517,16 @@ export class GasEngine {
   }
 
   /** Gas between two spaces by a throat of `area`. */
-  private pass(from: Space, to: Space, area: number, oneWay = false): void {
+  private pass(from: Space, to: Space, area: number, port = false, oneWay = false): void {
     if (area <= 0) return;
     if (from.P < to.P) {
-      if (!oneWay) this.pass(to, from, area, true);
+      if (!oneWay) this.pass(to, from, area, port, true);
       return;
     }
     const { T, M } = from;
     const air = from.air / M;
     const fuel = from.fuel / M;
-    const C = TYPICAL.valve * area * AIR.sound * Math.sqrt(T) * CHOKED * this.dt;
+    const C = (port ? portShare(from.P / to.P) : TYPICAL.valve) * area * AIR.sound * Math.sqrt(T) * CHOKED * this.dt;
     const q = Math.min(through(C, criticalRatio(1), from.P, to.P, from.gamma / from.V, to.gamma / to.V), 0.5 * M * T);
     from.lose(q, T);
     to.gain(q, T, air, fuel);
@@ -526,8 +535,10 @@ export class GasEngine {
   /** The exhaust valve, between the cylinder and its tube, whose end answers a flow at once with a wave. */
   private exhale(cylinder: Cylinder, open: number): void {
     const { gas, area, stream } = cylinder;
-    const share = Math.min(0.98, (TYPICAL.valve * (Math.PI / 4) * this.valve().diameter ** 2 * open) / area);
     const w = cylinder.arriving;
+    const behind = tubePressure(2 * w);
+    const fills = this.facts.ported ? portShare(Math.max(gas.P / behind, behind / gas.P)) : TYPICAL.valve;
+    const share = Math.min(0.98, (fills * (Math.PI / 4) * this.valve().diameter ** 2 * open) / area);
     cylinder.leaving = w;
     if (share <= 0) {
       cylinder.flow = 0;
@@ -536,7 +547,7 @@ export class GasEngine {
     const { pocket } = this;
     const each = stream.c * area * this.dt;
     const throat = CHOKED * share * area * this.dt * AIR.sound;
-    const out = gas.P >= tubePressure(2 * w);
+    const out = gas.P >= behind;
     const { train } = cylinder;
     const T = out ? gas.T : (train?.topT(stream.T) ?? stream.T);
     const C = throat * Math.sqrt(T);
@@ -670,9 +681,9 @@ export class GasEngine {
         // The skirt uncovers the inlet as it rises.
         const [, whole] = this.volume(0);
         const [, shut] = this.volume((open * Math.PI) / 360);
-        this.pass(runner, crankcase, throttle * Math.max(0, (shut - down) / (shut - whole)));
+        this.pass(runner, crankcase, throttle * Math.max(0, (shut - down) / (shut - whole)), facts.ported);
       }
-      this.pass(crankcase, gas, inletArea * opens);
+      this.pass(crankcase, gas, inletArea * opens, facts.ported);
     } else this.pass(runner, gas, inletArea * opens);
     this.exhale(cylinder, exhaust);
     this.cool(cylinder, exhaust === 0 && opens === 0);
@@ -753,7 +764,10 @@ export class GasEngine {
       peak += cylinder.lastPeak / this.cylinders.length;
     }
     const pin = (omega * facts.stroke) / 2;
-    const bars = FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * pin + FRICTION[3] * pin * pin;
+    // Work a cycle; `rubbing` below is of a cycle of two turns, a two-stroke's does its work in each.
+    const bars = facts.ported
+      ? (2 * ROLLING * facts.stroke * omega) / Math.PI / 1e5
+      : FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * pin + FRICTION[3] * pin * pin;
     const rubbing = (this.lossScale * bars * 1e5 * this.swept * this.cylinders.length) / (2 * TURN);
     this.gasWork += work;
     this.work += work - rubbing * turned;
