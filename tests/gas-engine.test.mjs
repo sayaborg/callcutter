@@ -226,3 +226,21 @@ test("with the tubes' walls the waves stay bounded where shocks meet at a juncti
     assert.ok(most > 0.001 && most < 0.05, `${rate}: ${most}`);
   }
 });
+
+test('held open on its limiter, an engine keeps turning while its pipe lights again and again', async () => {
+  const bike = bikes.find(({ id }) => id === 'CIVIC_TYPE_R_1997');
+  for (const pipe of bike.pipes)
+    for (const walls of [false, true]) {
+      const engine = new GasEngine(pipe.sound, await gasFacts(bike, walls ? pipe.walls : pipe, false, walls), RATE);
+      engine.start();
+      run(engine, 1);
+      engine.throttle = 1;
+      for (let n = 0; n < 3 * RATE && !engine.cut; n++) engine.step();
+      let least = Infinity;
+      for (let n = 0; n < 1.5 * RATE; n++) {
+        engine.step();
+        least = Math.min(least, engine.rpm);
+      }
+      assert.ok(least > 0.95 * bike.limiter.rpm && engine.lit > 5, `${pipe.id} ${walls}: ${least}, lit ${engine.lit}`);
+    }
+});

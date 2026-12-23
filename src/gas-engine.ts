@@ -600,7 +600,8 @@ export class GasEngine {
       const from = ends[forth]!;
       const to = ends[1 - forth]!;
       const ratio = from.area / to.area;
-      from.flow = Math.min(1, 1 / ratio, endFlow(from.push - to.push, 1 + ratio, from.head + ratio * ratio));
+      const most = Math.min(sonic(from.arriving, 1), sonic(to.arriving, -1) / ratio);
+      from.flow = Math.min(most, endFlow(from.push - to.push, 1 + ratio, from.head + ratio * ratio));
       to.flow = -ratio * from.flow;
       return;
     }
@@ -608,12 +609,14 @@ export class GasEngine {
     let low = -Infinity;
     let high = Infinity;
     for (let round = 0; round < 40; round++) {
-      let left = entering;
-      let slope = 0;
+      // Heat swells gas the less, the more it is pressed.
+      const swells = entering === 0 ? 0 : entering / tubePressure(H);
+      let left = swells;
+      let slope = (gamma * swells) / Math.max(0.1, 1 + ((gamma - 1) / 2) * H);
       for (const end of ends) {
         const d = end.push - H;
         const K = d >= 0 ? end.head : 1;
-        const m = Math.max(-1, Math.min(1, endFlow(d, 1, K)));
+        const m = Math.max(-sonic(end.arriving, -1), Math.min(sonic(end.arriving, 1), endFlow(d, 1, K)));
         end.flow = m;
         left += end.area * m;
         slope += end.area / Math.max(1e-3, 1 + K * Math.abs(m));
@@ -707,7 +710,7 @@ export class GasEngine {
       const t = (this.c * dt) / pipe.diameter;
       const give = 1 / (1 + 2 * t);
       const d = 2 * w - this.drag(pipe.rub, pipe.flow) - give * pipe.rest;
-      const m = Math.max(-1, Math.min(1, endFlow(d, 1 + give, d > 0 ? 0 : 1)));
+      const m = Math.max(-sonic(w, -1), Math.min(sonic(w, 1), endFlow(d, 1 + give, d > 0 ? 0 : 1)));
       pipe.flow = m;
       const P = give * (m + pipe.rest);
       pipe.rest = -m + (1 - 2 * t) * P;
@@ -756,6 +759,15 @@ export class GasEngine {
  */
 export function tubePressure(sum: number): number {
   return Math.max(0.05, 1 + ((gamma - 1) / 2) * sum) ** ((2 * gamma) / (gamma - 1));
+}
+
+/**
+ * The most that passes the end of a tube where the wave `w` arrives: its own sound speed there, which the flow itself
+ * lowers as it leaves (`way` 1) and raises as it enters (-1).
+ */
+export function sonic(w: number, way: 1 | -1): number {
+  const e = (gamma - 1) / 2;
+  return Math.max(0, 1 + 2 * e * w) / (1 + way * e);
 }
 
 /** The share of a round bore a slide uncovers, lifted by `h` of the bore. */
