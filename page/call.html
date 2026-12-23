@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
+__FONTS__
 /* One palette, the CBX's own red, white and blue, in both themes. A first screen that never scrolls: the dial, then the
    two bars under the thumbs (beside the dial when the screen lies on its side); the settings stand below it. */
 :root { color-scheme: light; --red: #c3141f; --deep: #96101a; --white: #fffaf5; --ink: #1c1112; --blue: #1b3a94; --num: "Barlow Condensed", "Arial Narrow", sans-serif; }
@@ -28,8 +29,10 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; }
 .pipes label:focus-within, button:focus-visible, #bike:focus-visible, summary:focus-visible, .bar:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
 .dial { grid-area: dial; position: relative; display: grid; place-items: center; min-height: 0; }
 .dial svg { width: 100%; height: 100%; display: block; }
-.dial text { font-family: var(--num); font-weight: 600; text-anchor: middle; }
-#start { position: absolute; border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
+.dial text { text-anchor: middle; }
+#rpm { position: absolute; right: 0; bottom: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
+#rpm::after { content: " r/min"; font-size: 14px; }
+#start { position: absolute; bottom: 4px; border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
 #start[hidden] { display: none; }
 .bar { position: relative; overflow: hidden; border-radius: 14px; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
 .bar i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; background: var(--white); }
@@ -66,6 +69,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   </header>
   <section class="dial" aria-label="回転計">
     <svg id="dial" viewBox="0 4 300 228" role="img" aria-label="回転計"></svg>
+    <output id="rpm">0</output>
     <button type="button" id="start">エンジンをかける</button>
   </section>
   <div class="bar" id="clutch" tabindex="0" role="slider" aria-label="半クラ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>半クラ</span></div>
@@ -88,6 +92,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
 <script id="kernel">__BUNDLE__</script>
+<script>__DIALS__</script>
 <script>
 {
 const BIKES = __BIKES__;
@@ -113,23 +118,16 @@ const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, di
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
-// The dial: from 0 to where the bike's engine has no more to give, over 240 degrees, red from the red zone.
-const CX = 150, CY = 118;
-let top = 0;
-const turn = (rpm) => -120 + (240 * Math.min(rpm, top)) / top;
-const at = (rpm, r) => { const a = (turn(rpm) * Math.PI) / 180; return (CX + r * Math.sin(a)).toFixed(1) + ' ' + (CY - r * Math.cos(a)).toFixed(1); };
+// The vehicle's own tachometer.
+let dial;
 const drawDial = () => {
-  top = 2000 * Math.ceil(bike.topRpm / 2000);
-  let svg = '<circle cx="150" cy="118" r="112" fill="#96101a"/><circle cx="150" cy="118" r="106" fill="#1c1112"/>';
-  svg += '<path d="M' + at(bike.facts.redlineRpm, 97) + ' A97 97 0 0 1 ' + at(top, 97) + '" fill="none" stroke="#e8202d" stroke-width="10"/>';
-  for (let r = 0; r <= top; r += 500) svg += '<path d="M' + at(r, 102) + ' L' + at(r, r % 1000 ? 96 : 90) + '" stroke="#fffaf5" stroke-width="' + (r % 1000 ? 1 : 2.5) + '"/>';
-  for (let r = 0; r <= top; r += 2000) { const [x, y] = at(r, 77).split(' '); svg += '<text x="' + x + '" y="' + (+y + 6) + '" font-size="19" fill="#fffaf5">' + r / 1000 + '</text>'; }
-  svg += '<text x="150" y="88" font-size="11" fill="#fffaf5">x1000 r/min</text><text id="rpm" x="150" y="172" font-size="32" fill="#fffaf5">0</text>';
-  svg += '<g id="needle" transform="rotate(-120 150 118)"><path d="M147 132 L149 24 L151 24 L153 132 Z" fill="#ff4b3e"/><circle cx="150" cy="118" r="10" fill="#fffaf5"/></g>';
-  $('dial').innerHTML = svg;
+  dial = DIALS.dialOf(bike.id);
+  $('dial').innerHTML = dial.svg;
+  $('dial').setAttribute('aria-label', '回転計 ' + dial.model);
 };
 const draw = () => {
-  $('needle').setAttribute('transform', 'rotate(' + turn(shown.rpm).toFixed(1) + ' 150 118)');
+  $('needle').setAttribute('transform', 'rotate(' + dial.turn(shown.rpm).toFixed(1) + ' 150 118)');
+  if ($('clock')) $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).slice(0, -3);
   $('rpm').textContent = Math.round(shown.rpm / 10) * 10;
   $('load').textContent = Math.round(100 * shown.load) + '%';
   if (shown.state === 'running') ran = true;
