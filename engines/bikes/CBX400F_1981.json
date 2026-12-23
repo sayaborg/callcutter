@@ -73,7 +73,14 @@
         -38.25,
         -41.16,
         -47.79
-      ]
+      ],
+      "gasLufs": [
+        -32.86,
+        -33.22,
+        -34.33,
+        -36
+      ],
+      "idle": 0.00193
     },
     {
       "id": "PRETTY",
@@ -90,7 +97,14 @@
         -35.75,
         -38.83,
         -46.51
-      ]
+      ],
+      "gasLufs": [
+        -30.09,
+        -31.05,
+        -32.13,
+        -34.65
+      ],
+      "idle": 0.0019
     },
     {
       "id": "STOCK",
@@ -107,7 +121,14 @@
         -47.78,
         -53.98,
         -57.26
-      ]
+      ],
+      "gasLufs": [
+        -38.75,
+        -40.16,
+        -41.86,
+        -43.48
+      ],
+      "idle": 0.00202
     }
   ],
   "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: every other point of the torque curve, the inertia (kg m^2, clutch pulled; summed from the parts), the loss with the throttle shut (N m: 9.6 at 8,000 rpm, 7.2 at 4,000) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."

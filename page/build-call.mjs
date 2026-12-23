@@ -1,7 +1,7 @@
 // Builds the call page, one file: bundles call.ts and lays it and the bikes into call.html.  -> page/call-index.html
 import { buildSync } from 'esbuild';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { callFacts, loadBikes } from '../tests/bikes.mjs';
+import { callFacts, gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const here = (name) => new URL(name, import.meta.url);
 // Class fields are kept native (target es2022): lowered, the kernel is several times slower.
@@ -24,21 +24,23 @@ const ORDER = [
 const loaded = await loadBikes();
 const unlisted = loaded.filter(({ id }) => !ORDER.includes(id));
 if (unlisted.length) throw new Error(`Not in the page's order: ${unlisted.map(({ id }) => id).join(', ')}`);
-const data = ORDER.map((id) => {
+const data = await Promise.all(ORDER.map(async (id) => {
   const bike = loaded.find((one) => one.id === id);
   return {
     id,
     name: bike.name,
     kind: bike.kind,
     facts: callFacts(bike),
+    gas: await gasFacts(bike, bike.pipes[0]),
     redlineRpm: bike.engine.redlineRpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
     newLufs: bike.pipes[0].newLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.newLufs[i]))),
+    gasLufs: bike.pipes[0].gasLufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.gasLufs[i]))),
     lowCam: bike.lowCam,
-    pipes: bike.pipes.map(({ id, name, sound, headersBefore }) => ({ id, name, sound, headersBefore })),
+    pipes: bike.pipes.map(({ id, name, sound, idle, headersBefore }) => ({ id, name, sound, idle, headersBefore })),
   };
-});
+}));
 writeFileSync(
   here('call-index.html'),
   readFileSync(here('call.html'), 'utf8')

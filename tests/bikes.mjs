@@ -34,3 +34,15 @@ export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter, 
   limiter,
   carburettor,
 });
+
+/** A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. */
+export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe) => ({
+  ...JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id],
+  note: undefined,
+  inertia: inertia.value,
+  idleRpm: engine.idleRpm,
+  idle: pipe.idle,
+  clutchTorque,
+  limiter,
+  lowCam,
+});

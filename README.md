@@ -26,6 +26,16 @@ bars, the throttle and the half clutch. Its engine (`src/call-engine.ts`) turns 
 made heavier by ear (`CALL_ENGINE.weight`), and stalls when the clutch drags it too slow. The ZX-25R and the
 Civic have their rev limiters; the others are given none.
 
+The call page's own engine since 2026-12-23 is one calculation of its gas (`src/gas-engine.ts`), from the carburettors'
+mouths to the tail pipes. Nobody tells it a torque: the gas on its pistons turns it, so its idling, its overrun, its
+misfires and its power come out of its dimensions (`engines/breathing.json`) and published laws: one law for every
+throat (`src/gas-law.ts`, ISO 6358's), Burgers' equation in the pipes (`src/gas-line.ts`), Rhodes and Keck's flame speed
+in Blizard and Keck's turbulent flame (`src/flame.ts`), Woschni's heat loss, Chen and Flynn's friction. Values that could
+be measured and were not are in `TYPICAL`. The four-strokes give their published greatest power within 15 %; the
+Civic gives about 0.7 of its own, and the two-strokes about half, their expansion chambers being written as plain
+cylinders. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws. The page
+switches between it and the sound before, described next.
+
 The call prototype's sound was reworked on 2026-12-23 (`src/cylinder-cycle.ts`), for what a call needs and the game's
 kernel leaves out: a shut throttle's charge does not light and its cylinder draws the exhaust back in, a two-stroke
 given little fires only now and then, the exhaust valve opens as early as published timings have it, the pipe's gas

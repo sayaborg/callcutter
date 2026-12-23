@@ -63,7 +63,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="old">前の音</label><label><input type="radio" name="sound" value="new" checked>新しい音</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>理論から作り直した音</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -87,10 +87,10 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
   <details>
-    <summary>新しい音の中身を1つずつ切る</summary>
+    <summary>今までの音の中身を1つずつ切る</summary>
     <div id="parts" style="padding:0"></div>
   </details>
-  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。前の音と新しい音の切り替えは B。</p>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。2つの音の切り替えは B。切り替えるとエンジンはかけ直しになります。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
 <script id="kernel">__BUNDLE__</script>
@@ -115,7 +115,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.CALL_ENGINE.weight, lossScale: 1, rework: CC.REWORKED };
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.CALL_ENGINE.weight, lossScale: 1, rework: CC.GAS_ENGINE };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
@@ -242,7 +242,7 @@ $('bike').addEventListener('change', (event) => {
 });
 drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
-// The sound before the rework and after it, and each of the rework's parts.
+// The sound K chose, with each of its parts, and the engine calculated as one body of gas.
 const PARTS = [
   ['port', '2ストの排気口は、ピストンが一気に開ける（音が鋭くなる）'],
   ['headers', 'GT380・KH250のKING管は、3本の管を同じ長さに（音が澄む）'],
@@ -257,8 +257,8 @@ const PARTS = [
 ];
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');
 const rework = () => {
-  const after = document.querySelector('#sound input:checked').value === 'new';
-  set({ rework: after ? Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])) : CC.BEFORE });
+  const gas = document.querySelector('#sound input:checked').value === 'gas';
+  set({ rework: gas ? CC.GAS_ENGINE : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false } });
 };
 $('sound').addEventListener('change', (event) => { rework(); event.target.blur(); });
 $('parts').addEventListener('change', () => { document.querySelector('#sound input[value=new]').checked = true; rework(); });

@@ -74,7 +74,14 @@
         -34.9,
         -38.25,
         -45.69
-      ]
+      ],
+      "gasLufs": [
+        -29.85,
+        -30.49,
+        -31.45,
+        -34.08
+      ],
+      "idle": 0.00144
     },
     {
       "id": "RPM",
@@ -91,7 +98,14 @@
         -41.97,
         -44.34,
         -50.78
-      ]
+      ],
+      "gasLufs": [
+        -37.22,
+        -37.53,
+        -37.69,
+        -39.63
+      ],
+      "idle": 0.00149
     },
     {
       "id": "STOCK",
@@ -108,7 +122,14 @@
         -49.39,
         -54.12,
         -57.35
-      ]
+      ],
+      "gasLufs": [
+        -41.45,
+        -42.88,
+        -44.25,
+        -44.98
+      ],
+      "idle": 0.00152
     }
   ],
   "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 3.6 kgf m at 9,500, primary ratio 2.606 (the 2007 XJR400R's). From the service manual as a web search quotes it, the file itself not opened: the exhaust valve open from 55 before to 25 after, 260 degrees, 6.8 mm of lift; taken as seat to seat. Read off photographs of the tachometer: the red zone, from 12,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 0.88, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://www.bikebros.co.jp/ (XJR400R) https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ Carburettors: Mikuni BSR30 (https://en.wikipedia.org/wiki/Yamaha_XJR400), a constant-vacuum type. lufs: tools/bike-loudness.mjs."

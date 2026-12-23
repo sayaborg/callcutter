@@ -73,7 +73,14 @@
         -44.15,
         -51,
         -60.21
-      ]
+      ],
+      "gasLufs": [
+        -34.92,
+        -35.57,
+        -37.6,
+        -40.59
+      ],
+      "idle": 0.00682
     },
     {
       "id": "STRAIGHT",
@@ -90,7 +97,14 @@
         -34.78,
         -38.58,
         -46.45
-      ]
+      ],
+      "gasLufs": [
+        -31.18,
+        -31.66,
+        -32.5,
+        -35.03
+      ],
+      "idle": 0.00469
     },
     {
       "id": "STOCK",
@@ -107,7 +121,14 @@
         -48.58,
         -55,
         -59.75
-      ]
+      ],
+      "gasLufs": [
+        -44.4,
+        -45.2,
+        -45.65,
+        -48.59
+      ],
+      "idle": 0.00682
     },
     {
       "id": "KING",
@@ -124,7 +145,14 @@
         -33.34,
         -35.65,
         -42.29
-      ]
+      ],
+      "gasLufs": [
+        -30.75,
+        -31.39,
+        -32.43,
+        -33.93
+      ],
+      "idle": 0.00521
     }
   ],
   "note": "Published: 247 cc, 54 x 54 mm, compression 6.2, 3.0 kgf m at 8,000, primary ratio 2.869, 35 PS. The speed of the 35 PS is given as 8,000 by Yamaha and as 8,500 elsewhere; 8,500 is used, since 35 PS at 8,000 would need more than the published torque. Read off a photograph of the tachometer: the red zone, from about 9,500. The exhaust port's opening, 184 degrees, is worked out from Yamaha's drawing for the RD250LC, its top 29.5 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 4, rotor 0.91, clutch basket 0.62, big ends 0.29, pins and journals 0.2, small ends 0.16; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement, stroke and a two-stroke having no valve gear. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.rd350lc.net/LC250to350conversion.pdf https://motorcyclespecs.co.za/model/yamaha/yamaha_rz250%2080.htm https://young-machine.com/2025/12/04/695348/ lufs: tools/bike-loudness.mjs."

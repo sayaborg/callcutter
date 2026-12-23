@@ -1,0 +1,242 @@
+{
+  "CBX400F_1981": {
+    "bore": 0.055,
+    "stroke": 0.042,
+    "inlet": {
+      "diameter": 0.0319,
+      "open": 285,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.026
+    },
+    "spark": {
+      "idle": 12,
+      "full": 37,
+      "rpm": 6000
+    },
+    "note": "Published: the carburettors' bore (Wikipedia only). Estimated: the inlet valves (1.15 of the exhaust's), their timing (the exhaust's opening, its middle as the VT250F's) and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "XJR400_1993": {
+    "bore": 0.055,
+    "stroke": 0.042,
+    "inlet": {
+      "diameter": 0.0319,
+      "open": 260,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.03
+    },
+    "spark": {
+      "idle": 12,
+      "full": 37,
+      "rpm": 6000
+    },
+    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "JADE_1991": {
+    "bore": 0.0485,
+    "stroke": 0.0338,
+    "inlet": {
+      "diameter": 0.0281,
+      "open": 277,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.021
+    },
+    "spark": {
+      "idle": 12,
+      "full": 40,
+      "rpm": 8000
+    },
+    "note": "The bore is from the carburettor's type name, VP21, and not confirmed. Estimated: the inlet valves, their timing and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "BALIUS_1991": {
+    "bore": 0.049,
+    "stroke": 0.033100000000000004,
+    "inlet": {
+      "diameter": 0.026,
+      "open": 277,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.03
+    },
+    "spark": {
+      "idle": 12,
+      "full": 40,
+      "rpm": 8000
+    },
+    "note": "Estimated: the carburettors' bore, the inlet valves, their timing and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "ZX25R_2020": {
+    "bore": 0.05,
+    "stroke": 0.0318,
+    "inlet": {
+      "diameter": 0.0267,
+      "open": 293,
+      "centre": 470
+    },
+    "throttle": {
+      "kind": "injected",
+      "bore": 0.03
+    },
+    "spark": {
+      "idle": 12,
+      "full": 40,
+      "rpm": 8000
+    },
+    "note": "Published: the inlet valves, 18.9 mm, and the throttles, 30 mm. The inlet's middle is the ZX-4RR's. Estimated: the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "CB400T_1977": {
+    "bore": 0.0705,
+    "stroke": 0.0506,
+    "inlet": {
+      "diameter": 0.0368,
+      "open": 278,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.032
+    },
+    "spark": {
+      "idle": 15,
+      "full": 43,
+      "rpm": 4900
+    },
+    "note": "Published: the carburettors' bore and the spark, 15 degrees at idle and 43 from 4,500 to 5,350 rpm. Estimated: the inlet valves and their timing. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "GS400_1976": {
+    "bore": 0.065,
+    "stroke": 0.06,
+    "inlet": {
+      "diameter": 0.0345,
+      "open": 284,
+      "centre": 469
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.034
+    },
+    "spark": {
+      "idle": 12,
+      "full": 37,
+      "rpm": 4500
+    },
+    "note": "The bore is from the carburettor's type name, BS34; the inlet's middle from an owner's measure of a stock camshaft. Estimated: the inlet valve and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "VT250F_1982": {
+    "bore": 0.06,
+    "stroke": 0.044,
+    "inlet": {
+      "diameter": 0.0347,
+      "open": 295,
+      "centre": 467
+    },
+    "throttle": {
+      "kind": "vacuum",
+      "bore": 0.032
+    },
+    "spark": {
+      "idle": 12,
+      "full": 37,
+      "rpm": 6000
+    },
+    "note": "Published: the throttles, the inlet's timing (8 before to 42 after, at 1 mm) and the spark at idle, 12 degrees. Estimated: the inlet valves and the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "GT380_1972": {
+    "bore": 0.054,
+    "stroke": 0.054,
+    "inlet": {
+      "diameter": 0.027,
+      "open": 120,
+      "centre": 180
+    },
+    "crankcase": {
+      "open": 148,
+      "compression": 1.4
+    },
+    "throttle": {
+      "kind": "slide",
+      "bore": 0.024
+    },
+    "spark": {
+      "idle": 24,
+      "full": 24,
+      "rpm": 3000
+    },
+    "note": "Published: the spark, 24 degrees. The bore is from the carburettor's type name, VM24SC. Estimated: the transfer ports (120 degrees, as wide as the exhaust's), the inlet's 148 degrees (the KH250's) and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "KH250_1976": {
+    "bore": 0.045,
+    "stroke": 0.0523,
+    "inlet": {
+      "diameter": 0.024,
+      "open": 124,
+      "centre": 180
+    },
+    "crankcase": {
+      "open": 148,
+      "compression": 1.4
+    },
+    "throttle": {
+      "kind": "slide",
+      "bore": 0.022
+    },
+    "spark": {
+      "idle": 23,
+      "full": 23,
+      "rpm": 3000
+    },
+    "note": "Published: the bore, the spark, and for the S1, whose exhaust timing is the same, the inlet's 148 degrees and the transfer ports' 124. Estimated: the ports' area and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "RZ250_1980": {
+    "bore": 0.054,
+    "stroke": 0.054,
+    "inlet": {
+      "diameter": 0.028,
+      "open": 120,
+      "centre": 180
+    },
+    "crankcase": {
+      "open": null,
+      "compression": 1.4
+    },
+    "throttle": {
+      "kind": "slide",
+      "bore": 0.026
+    },
+    "spark": {
+      "idle": 20,
+      "full": 20,
+      "rpm": 3000
+    },
+    "note": "The bore is from the carburettor's type name, VM26SS; the transfer ports' 120 degrees and the spark are worked out from owners' measures. A reed. Estimated: the ports' area and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  },
+  "CIVIC_TYPE_R_1997": {
+    "bore": 0.081,
+    "stroke": 0.07740000000000001,
+    "inlet": {
+      "diameter": 0.0467,
+      "open": 283,
+      "centre": 463.5
+    },
+    "throttle": {
+      "kind": "injected",
+      "bore": 0.03
+    },
+    "spark": {
+      "idle": 16,
+      "full": 32,
+      "rpm": 4500
+    },
+    "note": "Published: the inlet valves, 33 mm, their timing and the spark at idle. The throttle, one of 60 mm, is taken as one of 30 mm to each cylinder. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+  }
+}

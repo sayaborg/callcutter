@@ -3,7 +3,8 @@
 import { CallEngine, type CallEngineFacts } from '../src/call-engine.js';
 import type { CycleModel } from '../src/cylinder-cycle.js';
 import { EngineChain, engineGain } from '../src/engine-chain.js';
-import { ExhaustRenderer, type ExhaustRateDivisor } from '../src/exhaust-rate.js';
+import { ExhaustRenderer, RateRaiser, type ExhaustRateDivisor } from '../src/exhaust-rate.js';
+import { GasEngine, type GasEngineFacts } from '../src/gas-engine.js';
 import type { VehicleEngineSound } from '../src/vehicle-engine-sound.js';
 
 /** The loudness the bike's loudest pipe is brought to: louder than the free-rev page's -24, for a phone's speaker. */
@@ -18,17 +19,23 @@ export interface CallBike {
   readonly id: string;
   readonly name: string;
   readonly facts: CallEngineFacts;
+  /** The same engine as the gas calculation needs it. */
+  readonly gas: GasEngineFacts;
   readonly redlineRpm: number;
   /** The loudness every pipe's gain is taken from, at each of the kernel's rates: one for the bike, so pipes differ. */
   readonly lufs: readonly number[];
   /** The same, of the reworked sound. */
   readonly newLufs: readonly number[];
+  /** The same, of the gas calculation. */
+  readonly gasLufs: readonly number[];
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: CycleModel['lowCam'];
   readonly pipes: readonly {
     readonly id: string;
     readonly name: string;
     readonly sound: VehicleEngineSound;
+    /** Where the idle screw stands with this pipe on, for the gas calculation. */
+    readonly idle: number;
     /** The headers' lengths before they were corrected, on a pipe where they were. */
     readonly headersBefore?: readonly number[] | undefined;
   }[];
@@ -44,6 +51,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly slides: boolean;
   /** Equal headers on the triples' collectors. */
   readonly headers: boolean;
+  /** The whole engine as one calculation of its gas (`GasEngine`), in place of every other part. */
+  readonly gas: boolean;
 }
 export const REWORKED: Rework = Object.freeze({
   mixture: true,
@@ -56,7 +65,10 @@ export const REWORKED: Rework = Object.freeze({
   slides: true,
   port: true,
   headers: true,
+  gas: false,
 });
+/** The engine as one calculation of its gas. */
+export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true });
 /** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
 export const BEFORE: Rework = Object.freeze({ ...REWORKED, port: false, headers: false });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
@@ -79,7 +91,7 @@ export interface CallMessage {
 export { CALL_ENGINE } from '../src/call-engine.js';
 
 export class CallSim {
-  engine!: CallEngine;
+  engine!: CallEngine | GasEngine;
   /** The share of real time the sound takes to compute. */
   load = 0;
   private bike!: CallBike;
@@ -87,6 +99,8 @@ export class CallSim {
   private divisor: ExhaustRateDivisor = 2;
   private kernel!: ExhaustRenderer;
   private chain!: EngineChain;
+  private raiser!: RateRaiser;
+  private raised = 0;
   private rework: Rework = REWORKED;
   private seed = 521288629;
   private readonly rpmBlock = new Float64Array(STEP);
@@ -103,19 +117,36 @@ export class CallSim {
 
   /** Takes a bike in the last one's place, the bars and the tuning as they stand; started, if the last one ran. */
   private mount(bike: CallBike): void {
-    const last = this.engine as CallEngine | undefined;
     this.bike = bike;
     this.pipe = bike.pipes[0]!;
-    this.engine = new CallEngine(bike.facts);
+    this.crank();
+  }
+
+  /** The engine that turns: the gas's own, or the one whose torque is told it. */
+  private crank(): void {
+    const { bike } = this;
+    const last = this.engine as CallEngine | GasEngine | undefined;
+    this.engine = this.rework.gas
+      ? new GasEngine(this.pipe.sound, { ...bike.gas, idle: this.pipe.idle }, this.rate / this.divisor)
+      : new CallEngine(bike.facts);
+    if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;
     const { throttle, clutch, weight, lossScale } = last;
     Object.assign(this.engine, { throttle, clutch, weight, lossScale });
-    this.engine.slides = this.rework.slides;
     if (last.state !== 'stopped') this.engine.start();
   }
 
   private build(): void {
     const { rework, bike } = this;
+    this.raiser = new RateRaiser(this.divisor);
+    this.raised = this.divisor;
+    if (rework.gas) {
+      // A pipe is bolted on, a rate or a calculation changed: the engine starts anew.
+      this.crank();
+      this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, bike.gasLufs[Math.log2(this.divisor)]!));
+      return;
+    }
+    if (!(this.engine instanceof CallEngine)) this.crank();
     const lowCam = rework.cams ? bike.lowCam : undefined;
     const { mixture, timing, uneven, heat, jet, port } = rework;
     // With every part off, no model: the sound before, to the last digit.
@@ -132,26 +163,29 @@ export class CallSim {
     const fitted = this.pipe;
     const bike = this.bikes.find(({ id }) => id === message.bike) ?? this.bike;
     if (bike !== this.bike) this.mount(bike);
-    const { engine } = this;
+    let { engine } = this;
     if (message.throttle !== undefined) engine.throttle = message.throttle;
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
-    if (message.start) engine.start();
     const pipe = this.bike.pipes.find(({ id }) => id === message.pipe) ?? this.pipe;
     const divisor = message.divisor ?? this.divisor;
     if (pipe !== fitted || divisor !== this.divisor || message.rework) {
       this.rework = message.rework ?? this.rework;
-      engine.slides = this.rework.slides;
+      if (engine instanceof CallEngine) engine.slides = this.rework.slides;
       this.pipe = pipe;
       this.divisor = divisor;
       this.build();
+      engine = this.engine;
     }
+    if (message.start) engine.start();
   }
 
   /** Fills `out` (any length) with sound, the engine following its bars. */
   process(out: Float32Array): void {
-    const { engine, kernel, chain, rate, rpmBlock, openBlock, raw, rework } = this;
+    const { engine } = this;
+    if (engine instanceof GasEngine) return this.sound(engine, out);
+    const { kernel, chain, rate, rpmBlock, openBlock, raw, rework } = this;
     const clock: { now(): number } = (globalThis as { performance?: { now(): number } }).performance ?? Date;
     const started = clock.now();
     for (let at = 0; at < out.length; at += STEP) {
@@ -176,6 +210,22 @@ export class CallSim {
       kernel.render(raw, 0, n, rpmBlock, openBlock, engine.state === 'running' && !engine.cut);
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
       for (let i = 0; i < n; i++) out[at + i] = 0.5 * chain.process(raw[i]!);
+    }
+    const spent = (clock.now() - started) / 1000 / (out.length / rate);
+    this.load += 0.02 * (spent - this.load);
+  }
+
+  /** The same of the gas's engine, which makes its sound and its speed together, a sample at a time. */
+  private sound(engine: GasEngine, out: Float32Array): void {
+    const { chain, raiser, divisor, rate } = this;
+    const clock: { now(): number } = (globalThis as { performance?: { now(): number } }).performance ?? Date;
+    const started = clock.now();
+    for (let i = 0; i < out.length; i++) {
+      if (this.raised === divisor) {
+        raiser.push(engine.step());
+        this.raised = 0;
+      }
+      out[i] = 0.5 * chain.process(raiser.ready[this.raised++]!);
     }
     const spent = (clock.now() - started) / 1000 / (out.length / rate);
     this.load += 0.02 * (spent - this.load);

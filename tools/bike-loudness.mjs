@@ -2,9 +2,10 @@
 // (origin/tools/authoring/engine-loudness.ts, version 8).  node --import tsx tools/bike-loudness.mjs [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { compressed } from '../src/engine-chain.js';
-import { EXHAUST_RATE_DIVISORS, ExhaustRenderer } from '../src/exhaust-rate.js';
+import { EXHAUST_RATE_DIVISORS, ExhaustRenderer, RateRaiser } from '../src/exhaust-rate.js';
 import { CallEngine } from '../src/call-engine.js';
-import { callFacts, loadBikes } from '../tests/bikes.mjs';
+import { GasEngine } from '../src/gas-engine.js';
+import { callFacts, gasFacts, loadBikes } from '../tests/bikes.mjs';
 import { REWORKED } from '../page/call.js';
 
 const RATE = 48000;
@@ -15,6 +16,15 @@ const drive = (idle, redline) => [
   [1.7, redline, 2500, 0],
   [1.5, 3000, 3500, 0.3],
   [0.5, 3500, idle, 0],
+];
+
+/** The gas's engine turns itself, so it is played: seconds at a throttle. */
+const PLAY = [
+  [1, 0],
+  [1.5, 1],
+  [1.7, 0],
+  [1.5, 0.3],
+  [0.5, 0],
 ];
 
 /** BS.1770-4's K-weighting at 48 kHz, as the game's tool has it. */
@@ -51,7 +61,9 @@ function integratedLoudness(signal) {
   return loudness(mean(audible.filter((power) => loudness(power) > gate)));
 }
 
-const asked = process.argv.slice(2);
+// `--gas` measures the gas's engine alone, whose sound the others' parts do not touch.
+const gasAlone = process.argv.includes('--gas');
+const asked = process.argv.slice(2).filter((word) => word !== '--gas');
 for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);
@@ -73,10 +85,30 @@ for (const bike of await loadBikes()) {
       }
       return +integratedLoudness(compressed(signal, RATE)).toFixed(2);
     });
+  const played = (sound, gas) =>
+    EXHAUST_RATE_DIVISORS.map((divisor) => {
+      const engine = new GasEngine(sound, gas, RATE / divisor);
+      const raiser = new RateRaiser(divisor);
+      engine.start();
+      for (let n = 0; n < RATE / divisor; n++) engine.step();
+      const signal = [];
+      for (const [seconds, throttle] of PLAY) {
+        engine.throttle = throttle;
+        for (let n = 0; n < (seconds * RATE) / divisor; n++) {
+          raiser.push(engine.step());
+          signal.push(...raiser.ready);
+        }
+      }
+      return +integratedLoudness(compressed(Float64Array.from(signal), RATE)).toFixed(2);
+    });
+  const gas = await Promise.all(bike.pipes.map((pipe) => gasFacts(bike, pipe)));
   bike.pipes.forEach(({ sound }, i) => {
-    written.pipes[i].lufs = measure(sound, null);
-    written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
-    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs);
+    if (!gasAlone) {
+      written.pipes[i].lufs = measure(sound, null);
+      written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
+    }
+    written.pipes[i].gasLufs = played(sound, gas[i]);
+    console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs, written.pipes[i].gasLufs);
   });
   await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);
 }
