@@ -332,3 +332,20 @@ test("a cylinder's real gas keeps its energy when gas comes and goes, and burns 
   const kelvin = space.T * AIR.kelvin;
   assert.ok(kelvin > 2500 && kelvin < 3000, `${kelvin} K`);
 });
+
+test('one throttle feeds four runners through a plenum, and the low cams give way to the high', async () => {
+  const bike = bikes.find(({ id }) => id === 'CIVIC_TYPE_R_1997');
+  const pipe = bike.pipes.find(({ id }) => id === 'STOCK');
+  const facts = await gasFacts(bike, pipe.heats, false, 'heats');
+  const engine = new GasEngine(pipe.sound, facts, RATE);
+  engine.start();
+  run(engine, 3);
+  // Shut, the throttle keeps the plenum well under the outside; open, near it.
+  assert.ok(engine.plenum.P < 0.6, `${engine.plenum.P}`);
+  assert.ok(Math.abs(engine.rpm / facts.idleRpm - 1) < 0.12, `${engine.rpm}`);
+  assert.equal(engine.low, true);
+  Object.assign(engine, { held: 7500, throttle: 1 });
+  run(engine, 0.5);
+  assert.ok(engine.plenum.P > 0.85 && engine.plenum.P < 1.1, `${engine.plenum.P}`);
+  assert.equal(engine.low, false);
+});

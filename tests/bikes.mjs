@@ -51,19 +51,23 @@ export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter, 
 export const STEPS = ['walls', 'temperatures', 'heats'];
 
 /** A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. */
-export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, step = null) => ({
-  ...JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id],
-  note: undefined,
-  inertia: inertia.value,
-  idleRpm: engine.idleRpm,
-  idle: pipe.idle,
-  train,
-  walls: STEPS.indexOf(step) >= 0,
-  temperatures: STEPS.indexOf(step) >= 1,
-  eddies: STEPS.indexOf(step) >= 1,
-  heats: STEPS.indexOf(step) >= 2,
-  springsRpm: engine.redlineRpm,
-  clutchTorque,
-  limiter,
-  lowCam,
-});
+export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, step = null) => {
+  // `later`: what was found of an engine since K judged the sound, for the last step alone.
+  const { note, later, ...breathing } = JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id];
+  return {
+    ...breathing,
+    inertia: inertia.value,
+    idleRpm: engine.idleRpm,
+    idle: pipe.idle,
+    train,
+    walls: STEPS.indexOf(step) >= 0,
+    temperatures: STEPS.indexOf(step) >= 1,
+    eddies: STEPS.indexOf(step) >= 1,
+    heats: STEPS.indexOf(step) >= 2,
+    springsRpm: engine.redlineRpm,
+    clutchTorque,
+    limiter,
+    lowCam,
+    ...(step === 'heats' ? later : {}),
+  };
+};

@@ -35,7 +35,10 @@
       "full": 37,
       "rpm": 6000
     },
-    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "The bore is from the carburettor's type name, BSR30. Estimated: the inlet valves, their timing and the spark, as the CBX400F's. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the middle of the exhaust's opening, from its published timing.",
+    "later": {
+      "exhaustCentre": 255
+    }
   },
   "JADE_1991": {
     "bore": 0.0485,
@@ -130,7 +133,10 @@
       "full": 37,
       "rpm": 4500
     },
-    "note": "The bore is from the carburettor's type name, BS34; the inlet's middle from an owner's measure of a stock camshaft. Estimated: the inlet valve and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "The bore is from the carburettor's type name, BS34; the inlet's middle from an owner's measure of a stock camshaft. Estimated: the inlet valve and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the middle of the exhaust's opening, from its published timing.",
+    "later": {
+      "exhaustCentre": 249.8
+    }
   },
   "VT250F_1982": {
     "bore": 0.06,
@@ -237,6 +243,26 @@
       "full": 32,
       "rpm": 4500
     },
-    "note": "Published: the inlet valves, 33 mm, their timing and the spark at idle. The throttle, one of 60 mm, is taken as one of 30 mm to each cylinder. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "Published: the inlet valves, 33 mm, their timing and the spark at idle. The throttle, one of 60 mm, is taken as one of 30 mm to each cylinder. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. `later`, for the calculation's last step alone: the published throttle of 60 mm, one for all; the low cams of the B16A, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width); the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width.",
+    "later": {
+      "throttle": {
+        "kind": "injected",
+        "bore": 0.06
+      },
+      "manifold": {
+        "volume": 0.0016,
+        "diameter": 0.043
+      },
+      "lowCam": {
+        "rpm": 6000,
+        "diameter": 0.0359,
+        "open": 0.346,
+        "inlet": {
+          "diameter": 0.0415,
+          "open": 245.5,
+          "centre": 470
+        }
+      }
+    }
   }
 }
