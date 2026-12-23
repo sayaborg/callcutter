@@ -21,7 +21,7 @@ h1 { margin: 0; }
 #bike option, #bike optgroup { font: 500 16px/1.5 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; color: var(--ink); background: #fff; }
 fieldset { border: 0; margin: 0; padding: 0; display: flex; }
 .pipes label { display: grid; place-items: center; min-height: 44px; padding: 0 12px; font-weight: 700; font-size: 15px; white-space: nowrap; background: var(--deep); cursor: pointer; }
-.pipes label:first-of-type { border-radius: 22px 0 0 22px; } .pipes label:last-of-type { border-radius: 0 22px 22px 0; }
+.pipes label:first-of-type { border-radius: 22px 0 0 22px; } .pipes label:last-of-type { border-radius: 0 22px 22px 0; } .pipes label:only-of-type { border-radius: 22px; }
 #sound label { font-size: 14px; padding: 0 10px; }
 @media (max-width: 480px) { #sound label { font-size: 12px; padding: 0 5px; } }
 .pipes input { position: absolute; opacity: 0; pointer-events: none; }
@@ -65,6 +65,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
     <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="new">今までの音</label><label><input type="radio" name="sound" value="gas" checked>作り直した音</label><label><input type="radio" name="sound" value="train">2スト改良版</label><label><input type="radio" name="sound" value="walls">管を見直した音</label></fieldset>
+    <fieldset class="pipes" id="valves" aria-label="バルブの動き"><label><input type="checkbox" id="springs">バルブの踊り</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -259,13 +260,15 @@ const PARTS = [
 $('parts').innerHTML = PARTS.map(([id, text]) => '<label class="part"><input type="checkbox" name="part" value="' + id + '" checked>' + text + '</label>').join('');
 const rework = () => {
   const { value } = document.querySelector('#sound input:checked');
-  set({ rework: value === 'gas' ? CC.GAS_ENGINE : value === 'train' ? CC.TRAIN_ENGINE : value === 'walls' ? CC.WALLS_ENGINE : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false, train: false, walls: false } });
+  const gas = { gas: CC.GAS_ENGINE, train: CC.TRAIN_ENGINE, walls: CC.WALLS_ENGINE }[value];
+  set({ rework: gas ? { ...gas, springs: $('springs').checked } : { ...Object.fromEntries([...$('parts').querySelectorAll('input')].map((box) => [box.value, box.checked])), gas: false, train: false, walls: false, springs: false } });
 };
 $('sound').addEventListener('change', (event) => { rework(); event.target.blur(); });
+$('valves').addEventListener('change', (event) => { rework(); event.target.blur(); });
 $('parts').addEventListener('change', () => { document.querySelector('#sound input[value=new]').checked = true; rework(); });
 addEventListener('keydown', (event) => {
   if (event.code !== 'KeyB' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-  const sounds = [...document.querySelectorAll('#sound input')];
+  const sounds = [...document.querySelectorAll('#sound input[type=radio]')];
   sounds[(sounds.findIndex((one) => one.checked) + 1) % sounds.length].checked = true;
   rework();
 });

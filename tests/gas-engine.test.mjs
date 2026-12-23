@@ -3,6 +3,7 @@ import test from 'node:test';
 import { flameSpeed } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { GasTrain } from '../src/gas-train.js';
+import { CamValve, camLift } from '../src/cam-valve.js';
 import { GasEngine } from '../src/gas-engine.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
@@ -243,4 +244,45 @@ test('held open on its limiter, an engine keeps turning while its pipe lights ag
       }
       assert.ok(least > 0.95 * bike.limiter.rpm && engine.lit > 5, `${pipe.id} ${walls}: ${least}, lit ${engine.lit}`);
     }
+});
+
+test('a valve keeps to its cam up to the red line, and leaves it beyond', () => {
+  const open = 5;
+  const off = (over) => {
+    const valve = new CamValve(1200, open);
+    const dt = 1 / 48000;
+    let most = 0;
+    for (let n = 0; n < 2000; n++) {
+      const cam = camLift((1200 * over * n * dt) / open);
+      valve.follow(cam, dt);
+      most = Math.max(most, valve.lift - cam);
+    }
+    return most;
+  };
+  assert.ok(off(1) < 1e-3, `at the red line ${off(1)}`);
+  assert.ok(off(1.3) > 0.1, `beyond it ${off(1.3)}`);
+});
+
+test('on its springs a four-stroke keeps its torque to the red line and ends a little past it', async () => {
+  for (const id of ['CBX400F_1981', 'GS400_1976']) {
+    const bike = bikes.find((one) => one.id === id);
+    const red = bike.engine.redlineRpm;
+    const [rigid, sprung] = await Promise.all(
+      [undefined, red].map(async (springsRpm) => {
+        const engine = new GasEngine(bike.pipes[0].sound, { ...(await gasFacts(bike, bike.pipes[0])), springsRpm }, RATE);
+        engine.start();
+        run(engine, 1);
+        engine.throttle = 1;
+        run(engine, 2.5);
+        const ends = engine.rpm;
+        engine.held = red;
+        run(engine, 0.5);
+        engine.work = 0;
+        run(engine, 0.5);
+        return { ends, work: engine.work };
+      }),
+    );
+    assert.ok(Math.abs(sprung.work / rigid.work - 1) < 0.05, `${id}: ${sprung.work} for ${rigid.work}`);
+    assert.ok(sprung.ends > 1.1 * red && sprung.ends < 1.4 * red, `${id} ends at ${sprung.ends}`);
+  }
 });

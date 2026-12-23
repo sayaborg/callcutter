@@ -64,6 +64,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly train: boolean;
   /** With `train`, the tubes' walls: friction, wool round a core, and the added length of a step. */
   readonly walls: boolean;
+  /** With `gas`, the valves as masses on springs, which leave their cams where they are turned too fast. */
+  readonly springs: boolean;
 }
 export const REWORKED: Rework = Object.freeze({
   mixture: true,
@@ -79,6 +81,7 @@ export const REWORKED: Rework = Object.freeze({
   gas: false,
   train: false,
   walls: false,
+  springs: false,
 });
 /** The engine as one calculation of its gas. */
 export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true });
@@ -146,7 +149,7 @@ export class CallSim {
     const walls = this.rework.walls ? this.pipe.walls : undefined;
     const { idle } = walls ?? train ?? this.pipe;
     this.engine = this.rework.gas
-      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined }, this.rate / this.divisor)
+      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined, springsRpm: this.rework.springs ? bike.redlineRpm : undefined }, this.rate / this.divisor)
       : new CallEngine(bike.facts);
     if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;

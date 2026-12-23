@@ -3,6 +3,7 @@ import { burnedShare, Flame, flameSpeed, HEAT, richness, STOICHIOMETRIC } from '
 import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space, through } from './gas-law.js';
 import { GasTrain } from './gas-train.js';
 import { GasLine } from './gas-line.js';
+import { camLift, CamValve } from './cam-valve.js';
 import { type Line, WoolTube } from './wool-tube.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
@@ -38,6 +39,8 @@ export interface GasEngineFacts {
   readonly train?: boolean | undefined;
   /** The walls rub the stream, wool is a layer round its core (`WoolTube`), and a step has its added length. */
   readonly walls?: boolean | undefined;
+  /** The red line, by which a four-stroke's valve springs were picked; without it no valve ever leaves its cam. */
+  readonly springsRpm?: number | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: { readonly rpm: number; readonly diameter: number; readonly open: number } | undefined;
 }
@@ -118,6 +121,8 @@ interface Cylinder {
   readonly junction: number;
   readonly crankcase: Space | null;
   readonly train: GasTrain | null;
+  /** The inlet's and the exhaust's, where they can leave their cams. */
+  readonly valves: readonly [CamValve, CamValve] | null;
   slide: number;
   /** The inlet's column of air, a Mach number. */
   column: number;
@@ -283,6 +288,13 @@ export class GasEngine {
         junction: primary.to,
         crankcase: crankcase ? new Space(this.swept / (crankcase.compression - 1) + this.swept - (V - this.clearance), primed) : null,
         train: facts.train ? new GasTrain((Math.PI / 4) * primary.diameter ** 2 * primary.length) : null,
+        valves:
+          facts.springsRpm && !this.twoStroke
+            ? [
+                new CamValve(facts.springsRpm * RADIANS, (facts.inlet.open * Math.PI) / 180),
+                new CamValve(facts.springsRpm * RADIANS, sound.exhaust.valve.open * this.period),
+              ]
+            : null,
         slide: LEAST_SLIDE,
         column: 0,
         angle,
@@ -361,8 +373,7 @@ export class GasEngine {
     if (off >= open / 2) return 0;
     if (!this.twoStroke) {
       // A cam: a lift of no value and no slope at both ends.
-      const x = 0.5 + off / open;
-      return 16 * (x * (1 - x)) ** 2;
+      return camLift(0.5 + off / open);
     }
     // A port: as much as the piston's edge has uncovered.
     const [, shut] = this.volume(middle + open / 2);
@@ -556,7 +567,9 @@ export class GasEngine {
     }
     const middle = this.middle();
     const valve = this.valve();
-    const exhaust = this.aperture(angle, middle, valve.open * this.period, down);
+    const { valves } = cylinder;
+    const pushed = this.aperture(angle, middle, valve.open * this.period, down);
+    const exhaust = valves ? valves[1].follow(pushed, this.dt) : pushed;
     if (flame.burning) {
       if (exhaust > 0) flame.burning = false;
       else flame.step(gas, this.bore, this.dt);
@@ -572,7 +585,8 @@ export class GasEngine {
     this.breathe(cylinder);
     const { inlet } = facts;
     const inletArea = (Math.PI / 4) * inlet.diameter ** 2;
-    const opens = this.aperture(angle, (inlet.centre * Math.PI) / 180, (inlet.open * Math.PI) / 180, down);
+    const lifted = this.aperture(angle, (inlet.centre * Math.PI) / 180, (inlet.open * Math.PI) / 180, down);
+    const opens = valves ? valves[0].follow(lifted, this.dt) : lifted;
     if (crankcase && facts.crankcase) {
       const { open } = facts.crankcase;
       const throttle = (Math.PI / 4) * facts.throttle.bore ** 2;
