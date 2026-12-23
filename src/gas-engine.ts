@@ -5,6 +5,7 @@ import { GasTrain } from './gas-train.js';
 import { GasLine } from './gas-line.js';
 import { camLift, CamValve } from './cam-valve.js';
 import { type Line, WoolTube } from './wool-tube.js';
+import { RealSpace } from './real-space.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
 /** An engine as the calculation needs it: lengths in m, angles in crank degrees, a cylinder's own of each thing. */
@@ -43,6 +44,8 @@ export interface GasEngineFacts {
   readonly eddies?: boolean | undefined;
   /** Each tube's gas has its own temperature, instead of one for the whole exhaust. */
   readonly temperatures?: boolean | undefined;
+  /** The cylinders' gas takes more heat the hotter it is (`RealSpace`), instead of one gamma throughout. */
+  readonly heats?: boolean | undefined;
   /** The red line, by which a four-stroke's valve springs were picked; without it no valve ever leaves its cam. */
   readonly springsRpm?: number | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
@@ -335,7 +338,7 @@ export class GasEngine {
       const [V] = this.volume(angle);
       const { crankcase } = facts;
       return {
-        gas: new Space(V),
+        gas: facts.heats ? new RealSpace(V) : new Space(V),
         runner: new Space((Math.PI / 4) * facts.throttle.bore ** 2 * TYPICAL.runner, primed),
         flame: new Flame(facts.eddies ? () => (this.seed = xorshift(this.seed)) / 2147483648 : null),
         offset,
@@ -497,7 +500,7 @@ export class GasEngine {
     const air = from.air / M;
     const fuel = from.fuel / M;
     const C = TYPICAL.valve * area * AIR.sound * Math.sqrt(T) * CHOKED * this.dt;
-    const q = Math.min(through(C, criticalRatio(1), from.P, to.P, gamma / from.V, gamma / to.V), 0.5 * M * T);
+    const q = Math.min(through(C, criticalRatio(1), from.P, to.P, from.gamma / from.V, to.gamma / to.V), 0.5 * M * T);
     from.lose(q, T);
     to.gain(q, T, air, fuel);
   }
@@ -520,7 +523,7 @@ export class GasEngine {
     const T = out ? gas.T : (train?.topT(stream.T) ?? stream.T);
     const C = throat * Math.sqrt(T);
     const b = criticalRatio(out ? headIntoTube(share) : headOutOfTube(share));
-    const give = gamma / gas.V;
+    const give = gas.gamma / gas.V;
     // The tube's end stands at the pressure its two waves make, and the flow is one of them: a tangent at the flow
     // found, and again. `m` is into the tube.
     let m = cylinder.flow;
@@ -586,7 +589,7 @@ export class GasEngine {
     const stirred = (still ? 2.28 : 6.18) * speed + flame.stir(gas, this.swept);
     const film = 129.8 * (gas.P * 1.01325 * stirred) ** 0.8 * this.bore ** -0.2 * kelvin ** -0.55;
     const walls = 2 * this.piston + Math.PI * this.bore * (gas.V / this.piston);
-    gas.P -= ((gamma - 1) * film * walls * (kelvin - TYPICAL.cylinderWall) * this.dt) / (AIR.pressure * gas.V);
+    gas.warm((film * walls * (TYPICAL.cylinderWall - kelvin) * this.dt) / AIR.pressure);
   }
 
   /** One cylinder's sample, the crank having turned by `turned`. Returns the gas's work on its pistons, J. */

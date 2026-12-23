@@ -26,7 +26,9 @@ export async function loadBikes() {
           const walls = pipe.walls && { ...pipe.walls, sound: train ? train.sound : sound };
           // `temperatures`: the same, each tube with its own.
           const temperatures = pipe.temperatures && { ...pipe.temperatures, sound: train ? train.sound : sound };
-          return { ...pipe, sound, train, walls, temperatures };
+          // `heats`: the same, the cylinders' gas taking more heat the hotter it is.
+          const heats = pipe.heats && { ...pipe.heats, sound: train ? train.sound : sound };
+          return { ...pipe, sound, train, walls, temperatures, heats };
         }),
       );
       return { ...bike, id: file.replace('.json', ''), pipes };
@@ -45,20 +47,21 @@ export const callFacts = ({ engine, inertia, closedLoss, clutchTorque, limiter, 
   carburettor,
 });
 
-/**
- * A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. The last
- * three are the calculation's later steps, each on top of those before.
- */
-export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, walls = false, temperatures = false) => ({
+/** The calculation's later steps, each on top of those before; `pipe[step]` has the pipe's idle and loudness in it. */
+export const STEPS = ['walls', 'temperatures', 'heats'];
+
+/** A bike's facts as `GasEngine` takes them: its file's, how it breathes, and its idle screw with `pipe` on. */
+export const gasFacts = async ({ id, engine, inertia, clutchTorque, limiter, lowCam }, pipe, train = false, step = null) => ({
   ...JSON.parse(await readFile(new URL('breathing.json', ENGINES), 'utf8'))[id],
   note: undefined,
   inertia: inertia.value,
   idleRpm: engine.idleRpm,
   idle: pipe.idle,
   train,
-  walls,
-  temperatures,
-  eddies: temperatures,
+  walls: STEPS.indexOf(step) >= 0,
+  temperatures: STEPS.indexOf(step) >= 1,
+  eddies: STEPS.indexOf(step) >= 1,
+  heats: STEPS.indexOf(step) >= 2,
   springsRpm: engine.redlineRpm,
   clutchTorque,
   limiter,

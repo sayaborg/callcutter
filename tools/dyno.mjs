@@ -1,15 +1,15 @@
 // Holds each engine at one speed after another with the throttle open, as a dynamometer does, and prints its torque and
 // power beside the published peaks (engines/bikes/). It writes nothing.
-//  node --import tsx tools/dyno.mjs [--gas | --train | --temperatures] [--pipe=ID] [bike ...]
+//  node --import tsx tools/dyno.mjs [--gas | --train | --walls | --temperatures | --heats] [--pipe=ID] [bike ...]
 import { GasEngine } from '../src/gas-engine.js';
-import { gasFacts, loadBikes } from '../tests/bikes.mjs';
+import { gasFacts, loadBikes, STEPS } from '../tests/bikes.mjs';
 
 const RATE = 24000;
 /** The metric horsepower the makers publish, W. */
 const PS = 735.5;
 const gas = process.argv.includes('--gas');
 const train = process.argv.includes('--train');
-const temperatures = process.argv.includes('--temperatures');
+const step = STEPS.find((one) => process.argv.includes(`--${one}`)) ?? 'walls';
 const wanted = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7) ?? 'STOCK';
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 
@@ -25,10 +25,9 @@ const torque = (sound, facts, rpm) => {
   for (let n = 0; n < samples; n++) engine.step();
   return engine.work / (cycles * 4 * Math.PI);
 };
-/** As `gasFacts` and the pipe's sound for the calculation asked for: the tubes' walls unless told otherwise. */
+/** As `gasFacts` and the pipe's sound for the calculation asked for: the step with the tubes' walls unless told otherwise. */
 const mounted = async (bike, pipe) => {
-  if (temperatures) return [pipe.temperatures.sound, await gasFacts(bike, pipe.temperatures, pipe.train !== undefined, true, true)];
-  if (!gas && !train && pipe.walls) return [pipe.walls.sound, await gasFacts(bike, pipe.walls, pipe.train !== undefined, true)];
+  if (!gas && !train && pipe[step]) return [pipe[step].sound, await gasFacts(bike, pipe[step], pipe.train !== undefined, step)];
   if (!gas && pipe.train) return [pipe.train.sound, await gasFacts(bike, pipe.train, true)];
   return [pipe.sound, await gasFacts(bike, pipe)];
 };

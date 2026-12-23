@@ -76,17 +76,21 @@ export class Space {
     this.air = V / (1 + fuel);
     this.fuel = V - this.air;
   }
+  /** The ratio of its specific heats. */
+  get gamma(): number {
+    return gamma;
+  }
   get T(): number {
     return (this.P * this.V) / this.M;
   }
   /** Its walls move: no heat passes. */
   squeeze(V: number): void {
-    this.P *= (this.V / V) ** gamma;
+    this.P *= (this.V / V) ** this.gamma;
     this.V = V;
   }
   /** `q` (enthalpy, as `through` gives it) leaves at the space's own temperature `T`. */
   lose(q: number, T: number): void {
-    this.P -= (gamma * q) / this.V;
+    this.P -= (this.gamma * q) / this.V;
     this.shed(q / T);
   }
   /** `m` of its gas goes, as mixed as it is. */
@@ -98,10 +102,22 @@ export class Space {
   }
   /** `q` arrives from gas at `T`, `air` and `fuel` the shares of its mass. */
   gain(q: number, T: number, air: number, fuel: number): void {
-    const m = q / T;
-    this.P += (gamma * q) / this.V;
+    this.P += (this.gamma * q) / this.V;
+    this.take(q / T, air, fuel);
+  }
+  protected take(m: number, air: number, fuel: number): void {
     this.M += m;
     this.air += m * air;
     this.fuel += m * fuel;
+  }
+  /** Heat comes in, in the units of P V. */
+  warm(heat: number): void {
+    this.P += ((this.gamma - 1) * heat) / this.V;
+  }
+  /** So much of its `air` and `fuel` turns to burned gas, and gives `heat`. */
+  burn(heat: number, air: number, fuel: number): void {
+    this.warm(heat);
+    this.air = Math.max(0, this.air - air);
+    this.fuel = Math.max(0, this.fuel - fuel);
   }
 }

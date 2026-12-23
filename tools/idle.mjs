@@ -1,15 +1,13 @@
 // Turns each engine's idle screw, with each of its pipes on, until it idles by the gas alone at its published speed:
 // writes the pipes' `idle` (how far the screw holds the throttle open, of its whole area) into engines/bikes/.
-//  node --import tsx tools/idle.mjs [--train | --walls | --temperatures] [--pipe=ID] [bike ...]
+//  node --import tsx tools/idle.mjs [--train | --walls | --temperatures | --heats] [--pipe=ID] [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { GasEngine } from '../src/gas-engine.js';
-import { gasFacts, loadBikes } from '../tests/bikes.mjs';
+import { gasFacts, loadBikes, STEPS } from '../tests/bikes.mjs';
 
 const RATE = 24000;
-// `--train` turns them for the two-strokes' later calculation, `--walls` for the one with the tubes' walls,
-// `--temperatures` for the one with each tube's own.
-const temperatures = process.argv.includes('--temperatures');
-const later = temperatures ? 'temperatures' : process.argv.includes('--walls') ? 'walls' : null;
+// `--train` turns them for the two-strokes' later calculation, the others for a later step of it (`STEPS`).
+const later = STEPS.find((step) => process.argv.includes(`--${step}`)) ?? null;
 const train = process.argv.includes('--train');
 // `--pipe=ID` keeps to one pipe.
 const only = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7);
@@ -35,7 +33,7 @@ for (const bike of await loadBikes()) {
     const pipe = later ? { ...fitted, sound: (fitted.train ?? fitted).sound } : train ? fitted.train : fitted;
     if (!pipe) continue;
     const kept = later ? (written.pipes[i][later] ??= {}) : train ? written.pipes[i].train : written.pipes[i];
-    const facts = await gasFacts(bike, pipe, train || (later !== null && fitted.train !== undefined), later !== null, temperatures);
+    const facts = await gasFacts(bike, pipe, train || (later !== null && fitted.train !== undefined), later);
     let low = 0.001;
     let high = 0.02;
     for (let round = 0; round < 8; round++) {
