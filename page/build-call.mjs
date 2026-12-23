@@ -1,19 +1,18 @@
 // Builds the call page, one file: bundles call.ts and lays it and the bikes into call.html.  -> page/call-index.html
 import { buildSync } from 'esbuild';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadBikes } from '../tests/bikes.mjs';
 
 const here = (name) => new URL(name, import.meta.url);
 // Class fields are kept native (target es2022): lowered, the kernel is several times slower.
-const { outputFiles } = buildSync({
-  entryPoints: [here('call.ts').pathname],
-  bundle: true,
-  format: 'iife',
-  globalName: 'CC',
-  target: 'es2022',
-  minify: true,
-  write: false,
-});
+const bundle = (entry, globalName) =>
+  buildSync({ entryPoints: [here(entry).pathname], bundle: true, format: 'iife', globalName, target: 'es2022', minify: true, write: false }).outputFiles[0].text;
+// The dials' lettering, cut down to what is on them (fonts/README.md).
+const fonts = readdirSync(here('fonts'))
+  .filter((name) => name.endsWith('.woff2'))
+  .map((name) => `@font-face { font-family: "${name.slice(0, -6)}"; src: url(data:font/woff2;base64,${readFileSync(here(`fonts/${name}`)).toString('base64')}); }`)
+  .join('\n');
+
 // The bikes in the order the page lists them: the calls' own first, by how they fire.
 const ORDER = [
   'CBX400F_1981',
@@ -40,8 +39,6 @@ const data = ORDER.map((id) => {
     name: bike.name,
     kind: bike.kind,
     facts: bike.facts,
-    // The dial's end: where the published torque does.
-    topRpm: bike.engine.torqueCurve.at(-1).rpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: loudest(bike.pipes),
     nextLufs: loudest(bike.pipes.map(({ next }) => next)),
@@ -51,7 +48,9 @@ const data = ORDER.map((id) => {
 writeFileSync(
   here('call-index.html'),
   readFileSync(here('call.html'), 'utf8')
-    .replace('__BUNDLE__', () => outputFiles[0].text)
+    .replace('__FONTS__', () => fonts)
+    .replace('__BUNDLE__', () => bundle('call.ts', 'CC'))
+    .replace('__DIALS__', () => bundle('dials.ts', 'DIALS'))
     .replace('__BIKES__', () => JSON.stringify(data)),
 );
 for (const { name, pipes } of data) console.log(`${name}: ${pipes.map((pipe) => pipe.name).join(', ')}`);
