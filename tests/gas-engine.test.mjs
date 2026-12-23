@@ -7,6 +7,7 @@ import { CamValve, camLift } from '../src/cam-valve.js';
 import { Film, Fog, Jet } from '../src/carburettor.js';
 import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
+import { Ground } from '../src/ground.js';
 import { Inlet } from '../src/inlet.js';
 import { TubeGas } from '../src/tube-gas.js';
 import { GasLine } from '../src/gas-line.js';
@@ -594,4 +595,14 @@ test("cold oil rubs as its viscosity's root has it, and a cold inlet dries slowl
   assert.equal(warmth.share, 1);
   assert.ok(Math.abs(warmth.rubs - 1) < 1e-12);
   assert.ok(dries(303) === 1.4 && dries(293) > 1.4 && dries(363) === 0.39);
+});
+
+test("the road gives a click back once, a millisecond later and weaker", () => {
+  const ground = new Ground(48000);
+  const heard = Array.from({ length: 200 }, (_, n) => ground.process(n === 0 ? 1 : 0));
+  const found = heard.flatMap((y, n) => (y === 0 ? [] : [n]));
+  assert.equal(found.length, 2);
+  assert.ok(found[1] > 38 && found[1] < 50, `${found}`);
+  assert.ok(heard[found[1]] / heard[0] > 0.8 && heard[found[1]] / heard[0] < 0.95);
+  assert.ok(Math.abs(heard.reduce((sum, y) => sum + y * y, 0) - 1) < 1e-12);
 });

@@ -82,6 +82,8 @@ pulled. Nothing sets the speed's course: it comes of
   page hurries that heat, 20 times unless asked otherwise, and says so.
 Left out: that cold petrol hardly evaporates, the starter's own slower turning when cold, and what the air carries off.
 
+The page can add the road's one echo (`src/ground.ts`), for an ear 1.5 m up and 3 m away: places chosen, not measured.
+
 Tried and left out: weight for the gas in an exhaust valve's throat, which changed the twins' octave bands by a decibel or
 less.
 

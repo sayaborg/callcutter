@@ -3,6 +3,7 @@
 import { EngineChain, engineGain } from '../src/engine-chain.js';
 import { RateRaiser, type ExhaustRateDivisor } from '../src/exhaust-rate.js';
 import { DRIVE, GasEngine, type GasEngineFacts } from '../src/gas-engine.js';
+import { Ground } from '../src/ground.js';
 import type { VehicleEngineSound } from '../src/vehicle-engine-sound.js';
 import { VERSIONS } from '../src/versions.js';
 
@@ -52,6 +53,8 @@ export interface CallMessage {
   readonly choke?: number;
   /** How many times too fast a cold engine warms. */
   readonly rush?: number;
+  /** Whether the road's echo is heard. */
+  readonly road?: boolean;
 }
 
 /**
@@ -72,6 +75,8 @@ export class CallSim {
   private chain!: EngineChain;
   private raiser!: RateRaiser;
   private raised = 0;
+  private road = false;
+  private readonly ground: Ground;
   private cold = false;
   private rush = 20;
   private ridden = true;
@@ -81,6 +86,7 @@ export class CallSim {
     private readonly bikes: readonly CallBike[],
     private readonly rate: number,
   ) {
+    this.ground = new Ground(rate);
     this.bike = bikes[0]!;
     this.pipe = this.bike.pipes[0]!;
     this.build();
@@ -138,6 +144,7 @@ export class CallSim {
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
     if (message.rush !== undefined) this.rush = engine.rush = message.rush;
+    if (message.road !== undefined) this.road = message.road;
     if (message.choke !== undefined) {
       engine.choke = message.choke;
       this.ridden = false;
@@ -163,7 +170,9 @@ export class CallSim {
         this.raised = 0;
       }
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
-      out[i] = 0.5 * chain.process(raiser.ready[this.raised++]!);
+      const heard = raiser.ready[this.raised++]!;
+      const echoed = this.ground.process(heard);
+      out[i] = 0.5 * chain.process(this.road ? echoed : heard);
     }
     this.ride(out.length / rate);
     const spent = (clock.now() - started) / 1000 / (out.length / rate);

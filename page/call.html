@@ -90,6 +90,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <input type="range" id="loss" min="50" max="200" step="5" value="100">
     <label for="divisor">音の細かさ
       <select id="divisor"><option value="1">48 kHz</option><option value="2" selected>24 kHz</option><option value="4">12 kHz（軽い）</option></select></label>
+    <label for="road">地面の反射（3m離れて、立って聴く位置）<input type="checkbox" id="road"></label>
     <label for="rush">冷えた始動の、暖まる速さ
       <select id="rush"><option value="1">実際の速さ（10分以上）</option><option value="5">5倍速</option><option value="20" selected>20倍速</option></select></label>
     <label>計算の負荷<output id="load">—</output></label>
@@ -121,7 +122,7 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, version: '', rush: 20 };
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, version: '', rush: 20, road: false };
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0, warmth: null, choke: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
@@ -190,6 +191,7 @@ $('start').addEventListener('click', () => start(false));
 $('coldstart').addEventListener('click', () => start(true));
 $('choke').addEventListener('input', () => { if (post) post({ choke: +$('choke').value / 100 }); });
 for (const end of ['pointerup', 'change']) $('choke').addEventListener(end, () => $('choke').blur());
+$('road').addEventListener('change', () => set({ road: $('road').checked }));
 $('rush').addEventListener('change', () => set({ rush: +$('rush').value }));
 
 // The bars: a touch anywhere opens to that height, letting go shuts.
