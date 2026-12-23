@@ -79,7 +79,7 @@ The exhaust is a net of **tubes** and of the **spaces** their ends open into.
   moves, behind its valve; the outside is the one space that is heard.
 - One law holds at every tube's end: a narrowing stream keeps its total pressure, a widening one keeps its momentum
   and loses the head of the difference.
-- A silencer is a wide tube (a box), a turbine a short narrow one; wool lining a pipe takes loss alone.
+- A silencer is a wide tube (a box), with what its inner pipes leave beside them as closed tubes, a turbine a short narrow one; wool lining a pipe takes loss alone.
 - Two values were chosen by listening: how far one charge varies from the next (3 %), and how long an afterfire burns
   (1.5 ms). The rest are physical assumptions.
 
