@@ -53,7 +53,7 @@ function integratedLoudness(signal) {
   return loudness(mean(audible.filter((power) => loudness(power) > gate)));
 }
 
-// `--version=ID` measures one of `VERSIONS`, which K has yet to judge.
+// `--version=ID` measures one of `VERSIONS`.
 const version = process.argv.find((word) => word.startsWith('--version='))?.slice(10) ?? '';
 // `--pipe=ID` keeps to one pipe.
 const only = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7);

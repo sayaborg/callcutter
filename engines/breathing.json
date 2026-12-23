@@ -10,7 +10,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.025,
-      "jet": 0.000838
+      "jet": 0.00088
     },
     "spark": {
       "idle": 15,
@@ -30,7 +30,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.03,
-      "jet": 0.000977
+      "jet": 0.0009
     },
     "spark": {
       "idle": 12,
@@ -51,7 +51,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.0305,
-      "jet": 0.000884
+      "jet": 0.00095
     },
     "spark": {
       "idle": 12,
@@ -72,7 +72,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.03,
-      "jet": 0.000891
+      "jet": 0.00098
     },
     "spark": {
       "idle": 12,
@@ -113,7 +113,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.032,
-      "jet": 0.00111
+      "jet": 0.00113
     },
     "spark": {
       "idle": 15,
@@ -133,7 +133,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.034,
-      "jet": 0.00112
+      "jet": 0.00118
     },
     "spark": {
       "idle": 12,
@@ -154,7 +154,7 @@
     "throttle": {
       "kind": "vacuum",
       "bore": 0.032,
-      "jet": 0.00106
+      "jet": 0.000977
     },
     "spark": {
       "idle": 12,
@@ -179,7 +179,7 @@
     "throttle": {
       "kind": "slide",
       "bore": 0.024,
-      "jet": 0.000958
+      "jet": 0.0008
     },
     "spark": {
       "idle": 24,
@@ -203,7 +203,7 @@
     "throttle": {
       "kind": "slide",
       "bore": 0.022,
-      "jet": 0.000882
+      "jet": 0.00075
     },
     "spark": {
       "idle": 23,
@@ -227,7 +227,7 @@
     "throttle": {
       "kind": "slide",
       "bore": 0.026,
-      "jet": 0.00115
+      "jet": 0.00113
     },
     "spark": {
       "idle": 20,

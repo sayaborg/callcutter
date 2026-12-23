@@ -1,11 +1,14 @@
-/** What may be calculated beyond the standard sound: K has yet to judge each. */
+/** What may be calculated beyond the first sound K chose. */
 export type Trial = 'waves' | 'heat' | 'carb' | 'crevice';
 
-/** The versions a pipe can be played in beside the standard, each trial alone and all at once. */
+/**
+ * The sounds a pipe can be played with. `''` is the standard, chosen by K on 2026-12-24; `before` is the standard until
+ * then. The others are the standard and what K has yet to judge, each alone and all at once.
+ */
 export const VERSIONS: Readonly<Record<string, readonly Trial[]>> = Object.freeze({
-  waves: ['waves'],
-  heat: ['heat'],
-  carb: ['carb'],
-  crevice: ['crevice'],
+  '': ['waves', 'heat'],
+  before: [],
+  carb: ['waves', 'heat', 'carb'],
+  crevice: ['waves', 'heat', 'crevice'],
   all: ['waves', 'heat', 'carb', 'crevice'],
 });

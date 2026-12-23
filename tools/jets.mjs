@@ -1,9 +1,10 @@
-// Jets each carburettor for the engine it is on: finds the main jet with which the engine, held at three quarters of its
-// red line with the throttle open and its stock pipe on, burns the mixture carburettors are jetted for, and writes it, m,
-// into engines/breathing.json. Prints the published jet beside it where one is known, in hundredths of a millimetre.
+// Jets each carburettor: with the engine's own published jet where one is known, else with the one found here, with which
+// the engine, held at three quarters of its red line with the throttle open and its stock pipe on, burns the mixture
+// carburettors are jetted for. Writes it, m, into engines/breathing.json and prints both, in hundredths of a millimetre.
 //  node --import tsx tools/jets.mjs [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { GasEngine, TYPICAL } from '../src/gas-engine.js';
+import { VERSIONS } from '../src/versions.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
@@ -15,7 +16,7 @@ const written = JSON.parse(await readFile(file, 'utf8'));
 /** The fuel over the air's need that burns in the first cylinder with this `jet`. */
 const richness = (bike, pipe, jet) => {
   const facts = gasFacts(bike, pipe);
-  const engine = new GasEngine(pipe.sound, { ...facts, trials: ['carb'], throttle: { ...facts.throttle, jet } }, RATE);
+  const engine = new GasEngine(pipe.sound, { ...facts, trials: VERSIONS.carb, throttle: { ...facts.throttle, jet } }, RATE);
   Object.assign(engine, { state: 'running', held: 0.75 * bike.engine.redlineRpm, throttle: 1 });
   // The film takes a second or two to settle.
   for (let n = 0; n < 2 * RATE; n++) engine.step();
@@ -40,7 +41,7 @@ for (const bike of await loadBikes()) {
     if (rich > TYPICAL.mixture || (rich === 0 && middle > 0.0014)) high = middle;
     else low = middle;
   }
-  written[bike.id].throttle.jet = +high.toPrecision(3);
-  console.log(bike.id, 'jet', (high * 1e5).toFixed(0), 'published', PUBLISHED[bike.id] ?? 'unknown');
+  written[bike.id].throttle.jet = PUBLISHED[bike.id] ? PUBLISHED[bike.id] / 1e5 : +high.toPrecision(3);
+  console.log(bike.id, 'found', (high * 1e5).toFixed(0), 'published', PUBLISHED[bike.id] ?? 'unknown');
 }
 await writeFile(file, `${JSON.stringify(written, null, 2)}\n`);

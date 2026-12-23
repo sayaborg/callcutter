@@ -7,7 +7,7 @@
     "cycle": 2,
     "compressionRatio": 11,
     "idleRpm": 1300,
-    "redlineRpm": 13500,
+    "redlineRpm": 12500,
     "torqueCurve": [
       {
         "rpm": 1000,
@@ -66,63 +66,54 @@
       "id": "STRAIGHT",
       "name": "集合直管",
       "sound": "VT250F_1982_STRAIGHT",
-      "idle": 0.00173,
+      "idle": 0.00158,
       "lufs": [
-        -29.76,
-        -30.26,
-        -31.07,
-        -32.7
+        -31.03,
+        -31.61,
+        -32.62,
+        -33.56
       ],
       "walls": [
-        846,
-        858,
-        803,
-        765
+        857,
+        891,
+        820,
+        782
       ],
       "versions": {
-        "carb": {
-          "idle": 0.00162,
-          "lufs": [
-            -29.8,
-            -30.19,
-            -31.06,
-            -32.69
-          ]
-        },
-        "waves": {
-          "idle": 0.00158,
-          "lufs": [
-            -29.86,
-            -30.32,
-            -30.91,
-            -32.47
-          ]
-        },
-        "heat": {
+        "before": {
           "idle": 0.00173,
           "lufs": [
-            -30.65,
-            -31.24,
-            -32.09,
-            -32.88
+            -30.3,
+            -30.78,
+            -31.48,
+            -32.85
           ]
         },
-        "crevice": {
-          "idle": 0.00177,
+        "carb": {
+          "idle": 0.00156,
           "lufs": [
-            -29.62,
-            -30.07,
-            -30.81,
-            -32.53
+            -32.07,
+            -32.56,
+            -33.79,
+            -34.78
           ]
         },
         "all": {
           "idle": 0.0016,
           "lufs": [
-            -30.33,
-            -30.84,
-            -31.82,
-            -33.08
+            -31.9,
+            -32.55,
+            -33.68,
+            -34.58
+          ]
+        },
+        "crevice": {
+          "idle": 0.00169,
+          "lufs": [
+            -30.91,
+            -31.46,
+            -32.42,
+            -33.52
           ]
         }
       }
@@ -131,138 +122,55 @@
       "id": "SILENCER",
       "name": "集合管",
       "sound": "VT250F_1982_SILENCER",
-      "idle": 0.00173,
+      "idle": 0.00158,
       "lufs": [
-        -34.36,
-        -34.56,
-        -35.28,
-        -37.62
+        -35.78,
+        -36.01,
+        -36.6,
+        -38.72
       ],
       "walls": [
-        839,
-        854,
-        802,
-        1011,
-        830
+        848,
+        882,
+        814,
+        1049,
+        850
       ],
       "versions": {
+        "before": {
+          "idle": 0.00173,
+          "lufs": [
+            -34.67,
+            -34.9,
+            -35.63,
+            -38.19
+          ]
+        },
         "carb": {
-          "idle": 0.00162,
+          "idle": 0.00154,
           "lufs": [
-            -34.06,
-            -34.33,
-            -35.2,
-            -37.66
-          ]
-        },
-        "waves": {
-          "idle": 0.00158,
-          "lufs": [
-            -34.51,
-            -34.71,
-            -35.41,
-            -37.76
-          ]
-        },
-        "heat": {
-          "idle": 0.00169,
-          "lufs": [
-            -35.23,
-            -35.46,
-            -36.09,
-            -38.1
-          ]
-        },
-        "crevice": {
-          "idle": 0.00177,
-          "lufs": [
-            -34.21,
-            -34.42,
-            -35.16,
-            -37.77
+            -36.03,
+            -36.3,
+            -37.02,
+            -39.3
           ]
         },
         "all": {
           "idle": 0.0016,
           "lufs": [
-            -34.77,
-            -35.05,
-            -35.8,
-            -38.2
-          ]
-        }
-      }
-    },
-    {
-      "id": "STOCK",
-      "name": "純正",
-      "sound": "VT250F_1982_STOCK",
-      "idle": 0.00177,
-      "lufs": [
-        -41.95,
-        -43.13,
-        -44.23,
-        -44.49
-      ],
-      "walls": [
-        843,
-        825,
-        664,
-        781,
-        781,
-        501,
-        501,
-        841,
-        841,
-        498,
-        498,
-        826,
-        826
-      ],
-      "versions": {
-        "carb": {
-          "idle": 0.00167,
-          "lufs": [
-            -41.83,
-            -43.05,
-            -44.15,
-            -44.34
-          ]
-        },
-        "waves": {
-          "idle": 0.00162,
-          "lufs": [
-            -42.25,
-            -43.35,
-            -44.39,
-            -44.63
-          ]
-        },
-        "heat": {
-          "idle": 0.00169,
-          "lufs": [
-            -42.59,
-            -43.61,
-            -44.37,
-            -44.56
+            -35.9,
+            -36.18,
+            -36.98,
+            -39.22
           ]
         },
         "crevice": {
-          "idle": 0.00182,
+          "idle": 0.00171,
           "lufs": [
-            -41.87,
-            -43.14,
-            -44.3,
-            -44.61
-          ]
-        },
-        "all": {
-          "idle": 0.00154,
-          "lufs": [
-            -42.47,
-            -43.62,
-            -44.57,
-            -44.8
+            -35.63,
+            -35.86,
+            -36.43,
+            -38.79
           ]
         }
       }
@@ -271,76 +179,195 @@
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "VT250F_1982_STOCK_WOOL",
-      "idle": 0.00175,
+      "idle": 0.00163,
       "lufs": [
-        -39.37,
-        -39.51,
-        -40.09,
-        -41.3
+        -40.16,
+        -40.36,
+        -40.83,
+        -41.52
       ],
       "walls": [
-        843,
-        831,
-        658,
-        777,
-        777,
-        1051,
-        1051,
-        765,
-        765,
-        579,
-        579,
+        886,
+        859,
+        663,
         792,
-        792
+        792,
+        1061,
+        1061,
+        758,
+        758,
+        577,
+        577,
+        795,
+        795
       ],
       "versions": {
+        "before": {
+          "idle": 0.00175,
+          "lufs": [
+            -39.65,
+            -39.76,
+            -40.26,
+            -41.37
+          ]
+        },
         "carb": {
-          "idle": 0.00165,
+          "idle": 0.00151,
           "lufs": [
-            -39.41,
-            -39.7,
-            -40.25,
-            -41.34
-          ]
-        },
-        "waves": {
-          "idle": 0.00162,
-          "lufs": [
-            -39.59,
-            -39.73,
-            -40.27,
-            -41.41
-          ]
-        },
-        "heat": {
-          "idle": 0.00167,
-          "lufs": [
-            -39.49,
-            -39.63,
-            -40.14,
-            -41.3
-          ]
-        },
-        "crevice": {
-          "idle": 0.0018,
-          "lufs": [
-            -39.3,
-            -39.47,
-            -40.03,
-            -41.23
+            -40.29,
+            -40.45,
+            -40.86,
+            -41.83
           ]
         },
         "all": {
           "idle": 0.00154,
           "lufs": [
-            -39.14,
-            -39.37,
+            -40.14,
+            -40.21,
+            -40.96,
+            -41.74
+          ]
+        },
+        "crevice": {
+          "idle": 0.00163,
+          "lufs": [
             -40,
-            -40.95
+            -40.26,
+            -40.64,
+            -41.19
+          ]
+        }
+      }
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "VT250F_1982_STOCK",
+      "idle": 0.00165,
+      "lufs": [
+        -43.37,
+        -44.07,
+        -44.5,
+        -44.69
+      ],
+      "walls": [
+        870,
+        846,
+        673,
+        795,
+        795,
+        508,
+        508,
+        854,
+        854,
+        492,
+        492,
+        826,
+        826
+      ],
+      "versions": {
+        "before": {
+          "idle": 0.00177,
+          "lufs": [
+            -42.59,
+            -43.56,
+            -44.37,
+            -44.57
+          ]
+        },
+        "carb": {
+          "idle": 0.00151,
+          "lufs": [
+            -43.44,
+            -44.3,
+            -44.86,
+            -45.04
+          ]
+        },
+        "all": {
+          "idle": 0.00154,
+          "lufs": [
+            -43.53,
+            -44.34,
+            -44.99,
+            -45.17
+          ]
+        },
+        "crevice": {
+          "idle": 0.00163,
+          "lufs": [
+            -43.35,
+            -44.05,
+            -44.51,
+            -44.78
+          ]
+        }
+      }
+    },
+    {
+      "id": "STOCK_3ROOMS",
+      "name": "純正 3室",
+      "sound": "VT250F_1982_STOCK_3ROOMS",
+      "idle": 0.00162,
+      "lufs": [
+        -41.35,
+        -41.56,
+        -41.75,
+        -42.06
+      ],
+      "walls": [
+        856,
+        883,
+        620,
+        715,
+        715,
+        699,
+        668,
+        685,
+        699,
+        668,
+        685
+      ],
+      "versions": {
+        "before": {
+          "idle": 0.00171,
+          "lufs": [
+            -40.66,
+            -40.97,
+            -41.07,
+            -41.57
+          ]
+        },
+        "carb": {
+          "idle": 0.00151,
+          "lufs": [
+            -41.88,
+            -42.02,
+            -42.16,
+            -42.75
+          ]
+        },
+        "all": {
+          "idle": 0.00152,
+          "lufs": [
+            -41.79,
+            -41.93,
+            -42.07,
+            -42.63
+          ]
+        },
+        "crevice": {
+          "idle": 0.00163,
+          "lufs": [
+            -41.34,
+            -41.53,
+            -41.72,
+            -42.2
           ]
         }
       }
     }
   ],
-  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the idle, 1,300, the exhaust valve's timing (43 before to 7 after, at 1 mm of lift) and the torque curve from 3,000 to 12,000 rpm (read off Honda's graph). The red zone, from 13,500, is Wikipedia's for the VT250F as a whole; dials seen begin it between 13,000 and 13,500. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque below 3,000 and above 12,000 rpm. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F Carburettors: Keihin VD6 (Honda's table), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs."
+  "note": "Published: 248 cc, 60 x 44 mm, compression 11.0, 35 PS at 11,000 rpm, 2.2 kgf m at 10,000, primary ratio 2.821, the idle, 1,300, the exhaust valve's timing (43 before to 7 after, at 1 mm of lift) and the torque curve from 3,000 to 12,000 rpm (read off Honda's graph). The red zone, from about 12,500, is measured on photographs of the first model's dial (page/dials.md); Wikipedia has 13,500 for the VT250F as a whole, and some dials begin it at 13,000. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque below 3,000 and above 12,000 rpm. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.02, rotor 1.5, clutch basket 0.57, big ends 0.19, pins and journals 0.2, small ends 0.1, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/VT250/19820500/008.html https://en.wikipedia.org/wiki/Honda_VT250F Carburettors: Keihin VD6 (Honda's table), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs."
 }

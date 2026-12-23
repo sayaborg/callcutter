@@ -1,0 +1,116 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0226,
+      "open": 0.4177
+    },
+    "primaries": [
+      {
+        "length": 0.48,
+        "diameter": 0.0242,
+        "to": 0
+      },
+      {
+        "length": 0.5,
+        "diameter": 0.0242,
+        "to": 1
+      },
+      {
+        "length": 0.48,
+        "diameter": 0.0242,
+        "to": 0
+      },
+      {
+        "length": 0.5,
+        "diameter": 0.0242,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.2,
+        "diameter": 0.031,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.031,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.7782,
+        "diameter": 0.035,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.3154,
+        "diameter": 0.035,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.225,
+        "diameter": 0.035,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.2723,
+        "diameter": 0.035,
+        "from": 5,
+        "to": null
+      },
+      {
+        "length": 0.0385,
+        "diameter": 0.0665,
+        "from": 3,
+        "to": 6
+      },
+      {
+        "length": 0.0818,
+        "diameter": 0.0829,
+        "from": 3,
+        "to": 7
+      },
+      {
+        "length": 0.0607,
+        "diameter": 0.0665,
+        "from": 4,
+        "to": 8
+      },
+      {
+        "length": 0.1127,
+        "diameter": 0.0829,
+        "from": 4,
+        "to": 9
+      },
+      {
+        "length": 0.1643,
+        "diameter": 0.0665,
+        "from": 5,
+        "to": 10
+      },
+      {
+        "length": 0.0519,
+        "diameter": 0.0665,
+        "from": 5,
+        "to": 11
+      }
+    ]
+  },
+  "metadata": {
+    "note": "BALIUS, stock: 4-2-1 into one silencer, taken. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valves: two of 16.0 mm, the ZXR250's published seat (same bore, taken as the same head); their opening is the CBR250RR's. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls. The silencer is not this machine's own inside, which was not seen: it is the three rooms that a general diagram gives as most stock mufflers' (https://ameblo.jp/matsuno15158671/entry-12510111357.html, type 1), scaled to the stock body. The gas passes to the rear room, back to the front, into the middle and out; every inner pipe stands into its rooms and is as wide as the pipe that feeds the silencer. Read off the drawing, as shares of the body from the tail: plates at 0.236 and 0.66; the pipes stand 0.32 into the rear room and 0.35 into the front, and meet 0.24 of the middle room from its rear plate. What a pipe leaves of a room beside it is written as a pipe with a closed end."
+  }
+}

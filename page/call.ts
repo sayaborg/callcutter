@@ -43,7 +43,7 @@ export interface CallMessage {
   readonly divisor?: ExhaustRateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
-  /** One of `VERSIONS`, which K has yet to judge, or `''`, the standard. */
+  /** One of `VERSIONS`. */
   readonly version?: string;
   readonly start?: boolean;
 }

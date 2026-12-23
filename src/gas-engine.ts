@@ -37,7 +37,7 @@ export interface GasEngineFacts {
     /** `vacuum`: a butterfly and a slide the engine's draught lifts; `slide`: the cable lifts it; `injected`: a butterfly. */
     readonly kind: 'vacuum' | 'slide' | 'injected';
     readonly bore: number;
-    /** With `carb`: the main jet, m, that gives the running engine `TYPICAL.mixture` (`tools/jets.mjs`). */
+    /** With `carb`: the main jet, m (`tools/jets.mjs`). */
     readonly jet?: number | undefined;
   };
   /** One throttle for every cylinder, into a plenum of `volume`; from there each breathes by a runner of its own. */
@@ -292,6 +292,11 @@ export class GasEngine {
       const wide = Math.max(...tubes.filter(({ from, to }) => from === at || to === at).map((one) => one.diameter));
       return stepLength(diameter, wide);
     };
+    // A tube shut at its far end, a room's corner past a pipe that stands in it, holds the gas of what blows into the room.
+    const past = ({ from, to }: { from?: number | null; to: number | null }): Stream | undefined =>
+      from == null || to === null || tubes.some((one) => one.from === to || (one.to === to && one.from !== from))
+        ? undefined
+        : this.junctions[from]!.ends.find(({ far }) => far)!.stream;
     const lines = (tube: { length: number; diameter: number; from?: number | null; to: number | null; wool?: number | undefined }) => {
       const { diameter, wool } = tube;
       const length = tube.length + added(tube.from ?? null, diameter) + added(tube.to, diameter);
@@ -302,7 +307,12 @@ export class GasEngine {
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
       const kelvin = (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
-      const stream = new ((tried('waves') || tried('carb')) && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
+      const blown = past(tube);
+      if (blown) {
+        this.lines.push({ line: made.down, stream: blown }, { line: made.up, stream: blown });
+        return { ...made, stream: blown };
+      }
+      const stream = new (tried('waves') && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
       this.streams.push(stream);
       if (tried('heat')) this.walls.push(new Wall(stream, tube, kelvin));
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
@@ -485,19 +495,9 @@ export class GasEngine {
     const q = cylinder.column * each;
     // The jet stands in the throat, whose stream draws the fuel up to it and through it, both by Bernoulli.
     const suction = (gamma / 2) * (cylinder.column / share) ** 2;
-    if (cylinder.carb) {
-      this.spray(cylinder, cylinder.column, runner);
-    }
     if (q < 0) {
       if (plenum) plenum.gain(-q, T, runner.air / runner.M, runner.fuel / runner.M);
-      else cylinder.carb?.fog.out(-q / T, runner.air / runner.M, runner.fuel / runner.M);
       runner.lose(-q, T);
-      return;
-    }
-    if (cylinder.carb && !plenum) {
-      const { air, fuel } = cylinder.carb.fog.back(q);
-      runner.gain(q, 1, air, fuel);
-      if (kind === 'vacuum') this.lift(cylinder, cylinder.column);
       return;
     }
     const lifted = this.lifted(cylinder, suction);
@@ -549,7 +549,7 @@ export class GasEngine {
     const share = Math.min(1, (TYPICAL.bore * this.throttleArea(cylinder)) / ((Math.PI / 4) * bore * bore));
     const rich = TYPICAL.mixture / STOICHIOMETRIC;
     inlet.step(share, (suction) => rich * this.lifted(cylinder, suction));
-    if (cylinder.carb) {
+    if (cylinder.carb && inlet !== this.trunk) {
       const at = Math.max(0, inlet.throttle);
       this.spray(cylinder, inlet.flows[at]!, inlet.cells[at]!);
     }

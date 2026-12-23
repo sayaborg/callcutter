@@ -10,7 +10,7 @@ for (const bike of await loadBikes()) {
     const { low, value, high } = bike.inertia;
     assert.ok(low < value && value < high);
   });
-  for (const version of ['', ...Object.keys(VERSIONS)])
+  for (const version of Object.keys(VERSIONS))
     for (const pipe of bike.pipes)
       test(`${bike.id} with ${pipe.id}${version && `, ${version},`} has been measured, idles, takes a call's blips and comes back`, () => {
         assert.equal((version ? pipe.versions[version] : pipe).lufs.length, 4);

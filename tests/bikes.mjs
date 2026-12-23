@@ -34,7 +34,7 @@ export async function loadBikes() {
   );
 }
 
-/** The facts with the idle screw where `pipe` needs it; `version`, one of `VERSIONS`, for what K has yet to judge. */
+/** The facts with the idle screw where `pipe` needs it; `version` is one of `VERSIONS`. */
 export const gasFacts = ({ facts }, pipe, version = '') => ({
   ...facts,
   trials: VERSIONS[version],

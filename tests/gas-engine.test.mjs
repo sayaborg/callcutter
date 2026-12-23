@@ -372,7 +372,7 @@ test('one throttle feeds four runners through a plenum, and the low cams give wa
   const { facts } = find('CIVIC_TYPE_R_1997').bike;
   const engine = mount('CIVIC_TYPE_R_1997', 'STOCK');
   engine.start();
-  run(engine, 3);
+  run(engine, 6);
   // Shut, the throttle keeps the plenum well under the outside; open, near it.
   assert.ok(engine.plenum.P < 0.6, `${engine.plenum.P}`);
   assert.ok(Math.abs(engine.rpm / facts.idleRpm - 1) < 0.12, `${engine.rpm}`);
@@ -510,15 +510,12 @@ test("the inlet's film and the fog at its mouth lose no fuel, and the film is la
   const runner = new Space(1e-4);
   const cylinder = new Space(1e-4);
   const film = new Film();
-  const total = () => runner.fuel + cylinder.fuel;
-  cylinder.fuel += 1e-6;
-  cylinder.M += 1e-6;
   film.step(1e-6, cylinder, runner, 1 / RATE);
   assert.ok(Math.abs(cylinder.fuel - 0.7e-6) < 1e-12);
   for (let n = 0; n < 0.39 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
   assert.ok(Math.abs(runner.fuel / 0.3e-6 - (1 - Math.exp(-1))) < 0.01);
   for (let n = 0; n < 8 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
-  assert.ok(Math.abs(total() / 1e-6 - 1) < 1e-6);
+  assert.ok(Math.abs((runner.fuel + cylinder.fuel) / 1e-6 - 1) < 1e-6);
 
   const fog = new Fog();
   fog.out(3, 0.8, 0.1);
