@@ -1,0 +1,224 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.5
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.028,
+      "open": 0.51
+    },
+    "primaries": [
+      {
+        "length": 0.298,
+        "diameter": 0.038,
+        "to": 0
+      },
+      {
+        "length": 0.298,
+        "diameter": 0.038,
+        "to": 1
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.0465,
+        "diameter": 0.0414,
+        "from": 0,
+        "to": 2
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0481,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0549,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0616,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0684,
+        "from": 5,
+        "to": 6
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0751,
+        "from": 6,
+        "to": 7
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0819,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0886,
+        "from": 8,
+        "to": 9
+      },
+      {
+        "length": 0.1302,
+        "diameter": 0.092,
+        "from": 9,
+        "to": 10
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0862,
+        "from": 10,
+        "to": 11
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0745,
+        "from": 11,
+        "to": 12
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0628,
+        "from": 12,
+        "to": 13
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0512,
+        "from": 13,
+        "to": 14
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0395,
+        "from": 14,
+        "to": 15
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0278,
+        "from": 15,
+        "to": 16
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.022,
+        "from": 16,
+        "to": null
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0414,
+        "from": 1,
+        "to": 17
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0481,
+        "from": 17,
+        "to": 18
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0549,
+        "from": 18,
+        "to": 19
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0616,
+        "from": 19,
+        "to": 20
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0684,
+        "from": 20,
+        "to": 21
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0751,
+        "from": 21,
+        "to": 22
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0819,
+        "from": 22,
+        "to": 23
+      },
+      {
+        "length": 0.0465,
+        "diameter": 0.0886,
+        "from": 23,
+        "to": 24
+      },
+      {
+        "length": 0.1302,
+        "diameter": 0.092,
+        "from": 24,
+        "to": 25
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0862,
+        "from": 25,
+        "to": 26
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0745,
+        "from": 26,
+        "to": 27
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0628,
+        "from": 27,
+        "to": 28
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0512,
+        "from": 28,
+        "to": 29
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0395,
+        "from": 29,
+        "to": 30
+      },
+      {
+        "length": 0.0434,
+        "diameter": 0.0278,
+        "from": 30,
+        "to": 31
+      },
+      {
+        "length": 0.25,
+        "diameter": 0.022,
+        "from": 31,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "RZ250, two expansion chambers, open stingers: no one maker's. The same chamber with its cones, each written as short tubes one step wider or narrower than the last, about 45 mm long. From the port to the middle of the closing cone, 0.93 m: an estimate, from the usual rule (the exhaust port's opening and the speed of the greatest power), whose source was not opened. The shares of header, opening cone, belly and closing cone (0.32, 0.40, 0.14, 0.28 of that) and the belly's 92 mm are estimates."
+  }
+}

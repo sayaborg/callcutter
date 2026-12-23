@@ -76,7 +76,8 @@ export interface CompiledEngineSound extends EngineSound {
  */
 export const EXHAUST_LIMITS = Object.freeze({
   cylinders: 16,
-  pipes: 32,
+  // The game has 32; three chambers' cones, in steps, take 51.
+  pipes: 64,
   tubeLengthMeters: 4,
   tubeDiameterMeters: 0.5,
 });
