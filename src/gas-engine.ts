@@ -3,6 +3,7 @@ import { burnedShare, Flame, flameSpeed, HEAT, richness, STOICHIOMETRIC } from '
 import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space, through } from './gas-law.js';
 import { GasTrain } from './gas-train.js';
 import { GasLine } from './gas-line.js';
+import { type Line, WoolTube } from './wool-tube.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 
 /** An engine as the calculation needs it: lengths in m, angles in crank degrees, a cylinder's own of each thing. */
@@ -35,6 +36,8 @@ export interface GasEngineFacts {
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
   /** The gas in the first tube keeps its order (`GasTrain`), and a cylinder's gas is wholly mixed at every moment. */
   readonly train?: boolean | undefined;
+  /** The walls rub the stream, wool is a layer round its core (`WoolTube`), and a step has its added length. */
+  readonly walls?: boolean | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: { readonly rpm: number; readonly diameter: number; readonly open: number } | undefined;
 }
@@ -75,6 +78,16 @@ export const TYPICAL = Object.freeze({
 });
 /** Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square. */
 const FRICTION = [0.3, 0.006, 0.05, 0.00085] as const;
+/**
+ * How far a sound's own layer at the wall may reach, in the stream's wall units, before the stream's eddies hold it: the
+ * middle of the 5 to 10 that measurements bracket (arXiv 1812.11063). Slower than that the friction follows the flow.
+ */
+const EDDIES = 7.5;
+/** Sutherland's viscosity over the density at the outside's pressure, m^2/s; `T` over the outside's. */
+export const viscosity = (T: number): number => {
+  const kelvin = T * AIR.kelvin;
+  return (1.716e-5 * (kelvin / 273) ** 1.5 * (273 + 111) * T) / ((kelvin + 111) * AIR.density);
+};
 /** Lighthill's constant of a jet's noise: the power it radiates over rho U^8 D^2 / c^5. */
 const JET = 6e-5;
 
@@ -99,8 +112,8 @@ interface Cylinder {
   readonly flame: Flame;
   /** Crank radians this cylinder is ahead of the engine. */
   readonly offset: number;
-  readonly down: GasLine;
-  readonly up: GasLine;
+  readonly down: Line;
+  readonly up: Line;
   readonly area: number;
   readonly junction: number;
   readonly crankcase: Space | null;
@@ -118,21 +131,31 @@ interface Cylinder {
   flow: number;
 }
 interface Pipe {
-  readonly down: GasLine;
-  readonly up: GasLine;
+  readonly down: Line;
+  readonly up: Line;
   readonly diameter: number;
   readonly to: number | null;
   /** What a mouth's radiation remembers. */
   rest: number;
   noise: number;
+  readonly rub: Rub;
+  flow: number;
+}
+/** The walls' friction on a stream, met at a tube's end: `head` over its dynamic pressure, at the flow `slow`. */
+interface Rub {
+  readonly head: number;
+  slow: number;
 }
 interface End {
   readonly area: number;
-  readonly read: GasLine;
-  readonly write: GasLine;
+  readonly read: Line;
+  readonly write: Line;
   /** The head lost where the tube widens into the junction, less what a stream carries in. */
   readonly head: number;
+  readonly rub: Rub;
+  /** Twice the wave that arrives, less the friction on the way. */
   arriving: number;
+  push: number;
   flow: number;
 }
 interface Junction {
@@ -170,7 +193,7 @@ export class GasEngine {
   private readonly cylinders: Cylinder[];
   private readonly pipes: Pipe[];
   private readonly junctions: Junction[] = [];
-  private readonly lines: GasLine[] = [];
+  private readonly lines: Line[] = [];
   private readonly dt: number;
   private readonly period: number;
   private readonly swept: number;
@@ -181,6 +204,8 @@ export class GasEngine {
   /** The exhaust's gas: temperature (over outside), sound speed. */
   private T = 573 / AIR.kelvin;
   private c = Math.sqrt(gamma * 287 * 573);
+  /** Its viscosity over its density. */
+  private thick = viscosity(this.T);
   private readonly tractVolume: number;
   private readonly tractRate: number;
   private enthalpy = 0;
@@ -211,22 +236,38 @@ export class GasEngine {
     this.bore = Math.sqrt((4 * this.piston) / Math.PI);
     this.low = facts.lowCam !== undefined;
     const { primaries, pipes } = sound.exhaust;
-    const line = (tube: { length: number; diameter: number; wool?: number | undefined }) => {
-      const made = new GasLine(tube, rate);
-      this.lines.push(made);
+    const tubes = [...primaries.map((one) => ({ ...one, from: null, wool: undefined })), ...pipes];
+    const { walls } = facts;
+    // A stream spreading from a narrow tube into a wide one drags gas along beyond the step: so much more length
+    // (Karal 1953, whose curve is close to a straight line).
+    const added = (at: number | null, diameter: number) => {
+      if (!walls || at === null) return 0;
+      const wide = Math.max(...tubes.filter(({ from, to }) => from === at || to === at).map((one) => one.diameter));
+      return (4 / (3 * Math.PI)) * diameter * Math.max(0, 1 - (1.25 * diameter) / wide);
+    };
+    const lines = (tube: { length: number; diameter: number; from?: number | null; to: number | null; wool?: number | undefined }) => {
+      const { diameter, wool } = tube;
+      const length = tube.length + added(tube.from ?? null, diameter) + added(tube.to, diameter);
+      const line = () => new GasLine({ length, diameter, wool }, rate);
+      const made = walls && wool ? new WoolTube({ length, diameter, wool }, rate) : { down: line(), up: line() };
+      this.lines.push(made.down, made.up);
       return made;
     };
-    const meet = (at: number, diameter: number, read: GasLine, write: GasLine) => {
+    /** The friction of `share` of a tube. */
+    const rub = ({ length, diameter }: { length: number; diameter: number }, share: number): Rub => ({
+      head: walls ? (4 * TYPICAL.friction * length * share) / diameter : 0,
+      slow: 0,
+    });
+    const meet = (at: number, diameter: number, read: Line, write: Line, rub: Rub) => {
       while (this.junctions.length <= at) this.junctions.push({ ends: [], H: 0 });
-      this.junctions[at]!.ends.push({ area: diameter ** 2, read, write, head: 0, arriving: 0, flow: 0 });
+      this.junctions[at]!.ends.push({ area: diameter ** 2, read, write, head: 0, rub, arriving: 0, push: 0, flow: 0 });
     };
     // Primed, as a choke or a few kicks leave it.
     const primed = TYPICAL.mixture / STOICHIOMETRIC;
     const opens = this.middle() - (this.valve().open * this.period) / 2;
     this.cylinders = primaries.map((primary, i) => {
-      const down = line(primary);
-      const up = line(primary);
-      meet(primary.to, primary.diameter, down, up);
+      const { down, up } = lines(primary);
+      meet(primary.to, primary.diameter, down, up, rub(primary, 1));
       const offset = opens - sound.firingPhases[i]! * this.period;
       const angle = this.wrap(offset);
       const [V] = this.volume(angle);
@@ -254,11 +295,12 @@ export class GasEngine {
       };
     });
     this.pipes = pipes.map((pipe) => {
-      const down = line(pipe);
-      const up = line(pipe);
-      meet(pipe.from, pipe.diameter, up, down);
-      if (pipe.to !== null) meet(pipe.to, pipe.diameter, down, up);
-      return { down, up, diameter: pipe.diameter, to: pipe.to, rest: 0, noise: 0 };
+      const { down, up } = lines(pipe);
+      const diameter = pipe.diameter - (walls && pipe.wool ? 2 * pipe.wool : 0);
+      const tube = { length: pipe.length, diameter };
+      meet(pipe.from, diameter, up, down, rub(tube, 0.5));
+      if (pipe.to !== null) meet(pipe.to, diameter, down, up, rub(tube, 0.5));
+      return { down, up, diameter, to: pipe.to, rest: 0, noise: 0, rub: rub(tube, 0.5), flow: 0 };
     });
     for (const { ends } of this.junctions)
       ends.forEach((end, e) => {
@@ -266,7 +308,6 @@ export class GasEngine {
         const share = Math.min(1, end.area / others);
         (end as { head: number }).head = (1 - share) ** 2 - 1;
       });
-    const tubes = [...primaries, ...pipes];
     this.tractVolume = tubes.reduce((sum, { length, diameter }) => sum + (Math.PI / 4) * diameter ** 2 * length, 0);
     // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
     this.tractRate =
@@ -550,16 +591,16 @@ export class GasEngine {
     return work * AIR.pressure;
   }
 
-  /** A junction holds nothing: it finds the total pressure H at which what comes in goes out. */
+  /** A junction holds nothing: it finds the total pressure H at which what comes in goes out, none faster than sound. */
   private settle(junction: Junction, entering: number): void {
     const { ends } = junction;
     if (entering === 0 && ends.length === 2) {
       // Two ends: what the one gives the other takes, and H drops out of their two laws.
-      const forth = ends[0]!.arriving >= ends[1]!.arriving ? 0 : 1;
+      const forth = ends[0]!.push >= ends[1]!.push ? 0 : 1;
       const from = ends[forth]!;
       const to = ends[1 - forth]!;
       const ratio = from.area / to.area;
-      from.flow = endFlow(2 * (from.arriving - to.arriving), 1 + ratio, from.head + ratio * ratio);
+      from.flow = Math.min(1, 1 / ratio, endFlow(from.push - to.push, 1 + ratio, from.head + ratio * ratio));
       to.flow = -ratio * from.flow;
       return;
     }
@@ -570,9 +611,9 @@ export class GasEngine {
       let left = entering;
       let slope = 0;
       for (const end of ends) {
-        const d = 2 * end.arriving - H;
+        const d = end.push - H;
         const K = d >= 0 ? end.head : 1;
-        const m = endFlow(d, 1, K);
+        const m = Math.max(-1, Math.min(1, endFlow(d, 1, K)));
         end.flow = m;
         left += end.area * m;
         slope += end.area / Math.max(1e-3, 1 + K * Math.abs(m));
@@ -587,6 +628,14 @@ export class GasEngine {
       if (moved < 1e-9) break;
     }
     junction.H = H;
+  }
+
+  /** What the walls' friction takes of what drives a stream of `flow`, which it follows as fast as the eddies turn. */
+  private drag(rub: Rub, flow: number): number {
+    if (rub.head === 0) return 0;
+    const shear = (TYPICAL.friction / 2) * (flow * this.c) ** 2;
+    rub.slow += Math.min(1, (2 * shear * this.dt) / (EDDIES ** 2 * this.thick)) * (flow - rub.slow);
+    return (rub.head / 2) * rub.slow * Math.abs(rub.slow);
   }
 
   /** One sample of everything: what is heard. */
@@ -643,7 +692,10 @@ export class GasEngine {
     }
     for (let j = 0; j < this.junctions.length; j++) {
       const junction = this.junctions[j]!;
-      for (const end of junction.ends) end.arriving = end.read.read();
+      for (const end of junction.ends) {
+        end.arriving = end.read.read();
+        end.push = 2 * end.arriving - this.drag(end.rub, end.flow);
+      }
       this.settle(junction, j === this.flashAt && swelling > 0 ? swelling / ((Math.PI / 4) * this.c * dt) : 0);
     }
     let heard = 0;
@@ -654,8 +706,9 @@ export class GasEngine {
       // not radiated comes back whole. P = rest + give m.
       const t = (this.c * dt) / pipe.diameter;
       const give = 1 / (1 + 2 * t);
-      const d = 2 * w - give * pipe.rest;
-      const m = endFlow(d, 1 + give, d > 0 ? 0 : 1);
+      const d = 2 * w - this.drag(pipe.rub, pipe.flow) - give * pipe.rest;
+      const m = Math.max(-1, Math.min(1, endFlow(d, 1 + give, d > 0 ? 0 : 1)));
+      pipe.flow = m;
       const P = give * (m + pipe.rest);
       pipe.rest = -m + (1 - 2 * t) * P;
       pipe.up.write(w - m);
@@ -683,6 +736,7 @@ export class GasEngine {
     this.T += share * (TYPICAL.pipeWall / AIR.kelvin - this.T);
     this.T = Math.max(1, Math.min(6, this.T));
     this.c = AIR.sound * Math.sqrt(this.T);
+    this.thick = viscosity(this.T);
     for (const line of this.lines) line.tune(this.c);
     // What the tract has no room for goes out of its mouths.
     if (this.pocket.M > held) this.pocket.shed(this.pocket.M - held);

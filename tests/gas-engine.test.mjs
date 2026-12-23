@@ -4,6 +4,8 @@ import { flameSpeed } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { GasTrain } from '../src/gas-train.js';
 import { GasEngine } from '../src/gas-engine.js';
+import { WoolTube } from '../src/wool-tube.js';
+import { WOOL } from '../src/exhaust-acoustics.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
 
 const bikes = await loadBikes();
@@ -153,5 +155,74 @@ test('in order, the two-strokes come nearer their published greatest torque, idl
       run(engine, 0.25);
     }
     assert.equal(run(engine, 3).state, 'running');
+  }
+});
+
+test('a wool-lined pipe passes a sound as the layer worked out ring by ring has it', () => {
+  const c = 530;
+  for (const [length, diameter, wool] of [[0.3, 0.0646, 0.008], [0.39, 0.0906, 0.018], [0.36, 0.075, 0.012]]) {
+    const rate = 48000;
+    const tube = new WoolTube({ length, diameter, wool }, rate);
+    tube.down.tune(c);
+    const heard = [];
+    for (let n = 0; n < rate / 2; n++) {
+      heard.push(tube.down.read());
+      tube.up.read();
+      tube.down.write(n === 0 ? 1 : 0);
+      tube.up.write(0);
+    }
+    const a = diameter / 2 - wool;
+    const density = (AIR.gamma * AIR.pressure) / (c * c);
+    for (const hz of [100, 500, 1000, 2000]) {
+      const w = 2 * Math.PI * hz;
+      let re = 0;
+      let im = 0;
+      heard.forEach((x, n) => {
+        re += x * Math.cos((w * n) / rate);
+        im -= x * Math.sin((w * n) / rate);
+      });
+      // The layer from outside in: each ring a spring at the threads' temperature, then a resistance and a mass.
+      const rings = 200;
+      const thick = wool / rings;
+      let y = { re: 0, im: 0 };
+      const over = ({ re, im }) => ({ re: re / (re * re + im * im), im: -im / (re * re + im * im) });
+      for (let i = 0; i < rings; i++) {
+        const r = a + wool - (i + 0.5) * thick;
+        const z = over({ re: y.re, im: y.im + (w * 2 * Math.PI * r * thick) / AIR.pressure });
+        y = over({ re: z.re + (WOOL.resistivity * thick) / (2 * Math.PI * r), im: z.im + (w * density * thick) / (2 * Math.PI * r) });
+      }
+      // kz^2 = k^2 - 2 j k rho c Y / a, and the pipe between two silent ends as wide as its core.
+      const k = w / c;
+      const g = (2 * k * density * c) / (a * 2 * Math.PI * a);
+      const square = { re: k * k + g * y.im, im: -g * y.re };
+      const size = Math.hypot(square.re, square.im);
+      const kz = { re: Math.sqrt((size + square.re) / 2), im: -Math.sqrt((size - square.re) / 2) };
+      const x = { re: kz.re * length, im: kz.im * length };
+      const cos = { re: Math.cos(x.re) * Math.cosh(x.im), im: -Math.sin(x.re) * Math.sinh(x.im) };
+      const sin = { re: Math.sin(x.re) * Math.cosh(x.im), im: Math.cos(x.re) * Math.sinh(x.im) };
+      const one = { re: kz.re / k, im: kz.im / k };
+      const other = over(one);
+      const half = { re: (one.re + other.re) / 2, im: (one.im + other.im) / 2 };
+      // cos + j half sin.
+      const whole = { re: cos.re - (half.re * sin.im + half.im * sin.re), im: cos.im + (half.re * sin.re - half.im * sin.im) };
+      const loss = 20 * Math.log10(Math.hypot(whole.re, whole.im));
+      const off = 20 * Math.log10(Math.hypot(re, im) * Math.hypot(whole.re, whole.im));
+      assert.ok(Math.abs(off) < Math.max(0.5, 0.1 * loss), `${length} m, ${hz} Hz: ${off.toFixed(2)} dB off`);
+    }
+  }
+});
+
+test("with the tubes' walls the waves stay bounded where shocks meet at a junction, at every rate", async () => {
+  const bike = bikes.find(({ id }) => id === 'VT250F_1982');
+  const pipe = bike.pipes.find(({ id }) => id === 'STRAIGHT');
+  for (const rate of [48000, 24000, 12000]) {
+    const engine = new GasEngine(pipe.sound, await gasFacts(bike, pipe.walls, false, true), rate);
+    engine.start();
+    let most = 0;
+    for (let n = 0; n < 3.5 * rate; n++) {
+      if (n === 1.5 * rate) engine.throttle = 1;
+      most = Math.max(most, Math.abs(engine.step()));
+    }
+    assert.ok(most > 0.001 && most < 0.05, `${rate}: ${most}`);
   }
 });

@@ -63,7 +63,9 @@ function integratedLoudness(signal) {
 
 // `--gas` measures the gas's engine alone, whose sound the others' parts do not touch.
 const gasAlone = process.argv.includes('--gas');
-const asked = process.argv.slice(2).filter((word) => word !== '--gas');
+// `--walls` measures only its calculation with the tubes' walls.
+const wallsAlone = process.argv.includes('--walls');
+const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 for (const bike of await loadBikes()) {
   if (asked.length && !asked.includes(bike.id)) continue;
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);
@@ -103,12 +105,14 @@ for (const bike of await loadBikes()) {
     });
   const gas = await Promise.all(bike.pipes.map((pipe) => gasFacts(bike, pipe)));
   bike.pipes.forEach(({ sound }, i) => {
+    const { train, walls } = bike.pipes[i];
+    if (walls) written.pipes[i].walls.gasLufs = played(walls.sound, { ...gas[i], idle: walls.idle, train: train !== undefined, walls: true });
+    if (wallsAlone) return console.log(bike.id, written.pipes[i].id, written.pipes[i].walls.gasLufs);
     if (!gasAlone) {
       written.pipes[i].lufs = measure(sound, null);
       written.pipes[i].newLufs = measure(sound, { ...REWORKED, lowCam: bike.lowCam });
     }
     written.pipes[i].gasLufs = played(sound, gas[i]);
-    const { train } = bike.pipes[i];
     if (train) written.pipes[i].train.gasLufs = played(train.sound, { ...gas[i], idle: train.idle, train: true });
     console.log(bike.id, written.pipes[i].id, written.pipes[i].lufs, written.pipes[i].newLufs, written.pipes[i].gasLufs, written.pipes[i].train?.gasLufs);
   });

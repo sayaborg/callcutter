@@ -34,7 +34,9 @@ in Blizard and Keck's turbulent flame (`src/flame.ts`), Woschni's heat loss, Che
 be measured and were not are in `TYPICAL`. The four-strokes give their published greatest power within 15 %; the
 Civic gives about 0.7 of its own, and the two-strokes about half. With `train` on, the gas in the first tube keeps its
 order (`src/gas-train.ts`), so a chamber pushes back the fresh gas it was given, and the chambers have their cones: their
-greatest torque comes to 0.75 to 0.9 of the published, their greatest power still to 0.65 to 0.7. The page has both. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws. The page
+greatest torque comes to 0.75 to 0.9 of the published, their greatest power still to 0.65 to 0.7. With `walls` on as
+well, the tubes' walls count: the stream rubs on them, a wool-lined pipe is a core as wide as its pierced tube with the
+wool a yielding layer round it (`src/wool-tube.ts`), and a sudden step has its added length. The page has all three. It revs up about twice as fast as the sound before it. `tools/idle.mjs` turns the idle screws. The page
 switches between them and the sound before, described next.
 
 The call prototype's sound was reworked on 2026-12-23 (`src/cylinder-cycle.ts`), for what a call needs and the game's

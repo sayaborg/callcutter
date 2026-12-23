@@ -77,7 +77,16 @@
         -32.28,
         -34.91
       ],
-      "idle": 0.00227
+      "idle": 0.00227,
+      "walls": {
+        "idle": 0.00227,
+        "gasLufs": [
+          -30.72,
+          -31.24,
+          -33.11,
+          -35.85
+        ]
+      }
     },
     {
       "id": "PRETTY_RYU",
@@ -101,7 +110,16 @@
         -31.6,
         -34.44
       ],
-      "idle": 0.0023
+      "idle": 0.0023,
+      "walls": {
+        "idle": 0.0023,
+        "gasLufs": [
+          -30.43,
+          -31.28,
+          -32.59,
+          -35.13
+        ]
+      }
     },
     {
       "id": "STOCK",
@@ -125,7 +143,16 @@
         -45.67,
         -46.24
       ],
-      "idle": 0.00238
+      "idle": 0.00238,
+      "walls": {
+        "idle": 0.00238,
+        "gasLufs": [
+          -43.66,
+          -45.14,
+          -45.49,
+          -47.09
+        ]
+      }
     }
   ],
   "note": "Published: 249 cc, 48.5 x 33.8 mm, compression 11.5, 40 PS at 14,000 rpm, 2.4 kgf m at 11,000, primary ratio 2.966, exhaust valve timing and lift. Read off a photograph of an early JADE's tachometer: the red zone, from about 16,000 (copies sold today show 13,000). Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.46, big ends 0.14, pins and journals 0.2, small ends 0.08, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The loss with the throttle shut (N m) is the CBX400F's estimate scaled by displacement and stroke. The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/JADE/19910300/008.html https://item.rakuten.co.jp/auc-pretty/c/0000000163/ https://item.rakuten.co.jp/auc-pretty/c/0000000164/ Carburettors: taken as the constant-vacuum type the maker used in these years; no page read for it. lufs: tools/bike-loudness.mjs."

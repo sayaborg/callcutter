@@ -29,6 +29,8 @@ export interface CallBike {
   /** The same, of the gas calculation. */
   readonly gasLufs: readonly number[];
   readonly trainLufs?: readonly number[] | undefined;
+  /** The same, with the tubes' walls. */
+  readonly wallsLufs?: readonly number[] | undefined;
   /** The milder exhaust cam below a speed, on an engine that has two. */
   readonly lowCam?: CycleModel['lowCam'];
   readonly pipes: readonly {
@@ -39,6 +41,8 @@ export interface CallBike {
     readonly idle: number;
     /** A two-stroke's pipe as its later calculation takes it: its chamber's cones, and its own idle. */
     readonly train?: { readonly sound: VehicleEngineSound; readonly idle: number } | undefined;
+    /** Its idle in the calculation with the tubes' walls. */
+    readonly walls?: { readonly idle: number } | undefined;
     /** The headers' lengths before they were corrected, on a pipe where they were. */
     readonly headersBefore?: readonly number[] | undefined;
   }[];
@@ -58,6 +62,8 @@ export interface Rework extends Omit<CycleModel, 'lowCam'> {
   readonly gas: boolean;
   /** With `gas`, the two-strokes' later calculation: the pipes' gas keeps its order, and the chambers their cones. */
   readonly train: boolean;
+  /** With `train`, the tubes' walls: friction, wool round a core, and the added length of a step. */
+  readonly walls: boolean;
 }
 export const REWORKED: Rework = Object.freeze({
   mixture: true,
@@ -72,10 +78,12 @@ export const REWORKED: Rework = Object.freeze({
   headers: true,
   gas: false,
   train: false,
+  walls: false,
 });
 /** The engine as one calculation of its gas. */
 export const GAS_ENGINE: Rework = Object.freeze({ ...REWORKED, gas: true });
 export const TRAIN_ENGINE: Rework = Object.freeze({ ...GAS_ENGINE, train: true });
+export const WALLS_ENGINE: Rework = Object.freeze({ ...TRAIN_ENGINE, walls: true });
 /** The sound K preferred to the first (2026-12-23), before the corrections that followed: what the page plays as before. */
 export const BEFORE: Rework = Object.freeze({ ...REWORKED, port: false, headers: false });
 /** What the limiter leaves in the pipe to burn, of a full charge: an estimate, one cylinder's whole. */
@@ -134,9 +142,11 @@ export class CallSim {
     const { bike } = this;
     const last = this.engine as CallEngine | GasEngine | undefined;
     const train = this.rework.train ? this.pipe.train : undefined;
-    const { sound, idle } = train ?? this.pipe;
+    const { sound } = train ?? this.pipe;
+    const walls = this.rework.walls ? this.pipe.walls : undefined;
+    const { idle } = walls ?? train ?? this.pipe;
     this.engine = this.rework.gas
-      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined }, this.rate / this.divisor)
+      ? new GasEngine(sound, { ...bike.gas, idle, train: train !== undefined, walls: walls !== undefined }, this.rate / this.divisor)
       : new CallEngine(bike.facts);
     if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;
@@ -152,7 +162,8 @@ export class CallSim {
     if (rework.gas) {
       // A pipe is bolted on, a rate or a calculation changed: the engine starts anew.
       this.crank();
-      this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, ((rework.train && bike.trainLufs) || bike.gasLufs)[Math.log2(this.divisor)]!));
+      const lufs = (rework.walls && bike.wallsLufs) || (rework.train && bike.trainLufs) || bike.gasLufs;
+      this.chain = new EngineChain(this.rate, engineGain(DRIVE_LUFS, lufs[Math.log2(this.divisor)]!));
       return;
     }
     if (!(this.engine instanceof CallEngine)) this.crank();
