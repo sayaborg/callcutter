@@ -9,7 +9,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.024,
+      "diameter": 0.0272,
       "open": 0.461
     },
     "primaries": [
@@ -45,6 +45,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, KING three-into-one collector, for calls. Even 120-degree firing. Port area is an estimate. Published: the headers, 35 mm, and the tail, 60 mm outside (the seller's page). Lengths and the 50 mm neck are scaled from product photographs, within about 20 %; its removable inner silencer is left out. The headers are taken as equal: the photographs gave 0.47, 0.42 and 0.47 m, within their error, and K, who knows the pipe, hears it as high and clean (2026-12-23), which unequal headers are not. Research: https://claude.ai/artifact/LoXiBWoE167jwHNS2RKWx4. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "KH250, KING three-into-one collector, for calls. Even 120-degree firing. The port's area, 580 mm2, is worked out from Kawasaki's 30 x 22 mm, its corners' rounding guessed. Published: the headers, 35 mm, and the tail, 60 mm outside (the seller's page). Lengths and the 50 mm neck are scaled from product photographs, within about 20 %; its removable inner silencer is left out. The headers are taken as equal: the photographs gave 0.47, 0.42 and 0.47 m, within their error, and K, who knows the pipe, hears it as high and clean (2026-12-23), which unequal headers are not. Research: https://claude.ai/artifact/LoXiBWoE167jwHNS2RKWx4. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

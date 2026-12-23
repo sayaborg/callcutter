@@ -9,7 +9,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.024,
+      "diameter": 0.0272,
       "open": 0.461
     },
     "primaries": [
@@ -51,6 +51,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, three straight open pipes: no one maker's. Even 120-degree firing. Port area is an estimate. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "KH250, three straight open pipes: no one maker's. Even 120-degree firing. The port's area, 580 mm2, is worked out from Kawasaki's 30 x 22 mm, its corners' rounding guessed. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

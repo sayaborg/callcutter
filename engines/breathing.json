@@ -5,18 +5,18 @@
     "inlet": {
       "diameter": 0.0319,
       "open": 285,
-      "centre": 467
+      "centre": 462.5
     },
     "throttle": {
       "kind": "vacuum",
-      "bore": 0.026
+      "bore": 0.025
     },
     "spark": {
-      "idle": 12,
+      "idle": 15,
       "full": 37,
-      "rpm": 6000
+      "rpm": 3000
     },
-    "note": "Published: the carburettors' bore (Wikipedia only). Estimated: the inlet valves (1.15 of the exhaust's), their timing (the exhaust's opening, its middle as the VT250F's) and the spark. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "Published: the carburettors' bore, 25 mm (Honda's shop manual). The CBX550F's, whose cams differ a little: the inlet's timing (10 before to 35 after, at 1 mm) and the spark, 15 degrees and 37 from 3,000 rpm. Estimated: the inlet valves (1.15 of the exhaust's). Lengths in m, angles in crank degrees. Sources: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36"
   },
   "XJR400_1993": {
     "bore": 0.055,
@@ -184,7 +184,7 @@
     "bore": 0.045,
     "stroke": 0.0523,
     "inlet": {
-      "diameter": 0.024,
+      "diameter": 0.0269,
       "open": 124,
       "centre": 180
     },
@@ -201,7 +201,7 @@
       "full": 23,
       "rpm": 3000
     },
-    "note": "Published: the bore, the spark, and for the S1, whose exhaust timing is the same, the inlet's 148 degrees and the transfer ports' 124. Estimated: the ports' area and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "Published by Kawasaki: the bore, the spark, the inlet's 148 degrees and the four transfer ports' 124, 12.4 mm high. Read off the manual's figure, which is not to scale: their widths, 17 and 6 mm, so their area, 570 mm2, is within 25 % at best. Estimated: the crankcase's compression. Lengths in m, angles in crank degrees. Sources: https://kawatriple.com/smanual/smanual.pdf"
   },
   "RZ250_1980": {
     "bore": 0.054,

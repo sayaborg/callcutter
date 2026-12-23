@@ -9,7 +9,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.024,
+      "diameter": 0.0272,
       "open": 0.461
     },
     "primaries": [
@@ -105,6 +105,6 @@
     ]
   },
   "metadata": {
-    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. Port area is an estimate. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. The port's area, 580 mm2, is worked out from Kawasaki's 30 x 22 mm, its corners' rounding guessed. Each silencer is written as two rooms joined by a narrow pipe; its inside was not seen. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }
