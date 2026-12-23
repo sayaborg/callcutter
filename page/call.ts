@@ -21,6 +21,8 @@ export interface CallBike {
   readonly facts: CallEngineFacts;
   /** The same engine as the gas calculation needs it. */
   readonly gas: GasEngineFacts;
+  /** And with what was found of it since, for the calculation's last step. */
+  readonly laterGas: GasEngineFacts;
   readonly redlineRpm: number;
   /** The loudness every pipe's gain is taken from, at each of the kernel's rates: one for the bike, so pipes differ. */
   readonly lufs: readonly number[];
@@ -167,7 +169,7 @@ export class CallSim {
     const steps = { train: train !== undefined, walls: walls !== undefined, temperatures: own !== undefined, eddies: own !== undefined, heats: heats !== undefined };
     const springsRpm = this.rework.springs ? bike.gas.springsRpm : undefined;
     this.engine = this.rework.gas
-      ? new GasEngine(sound, { ...bike.gas, idle, ...steps, springsRpm }, this.rate / this.divisor)
+      ? new GasEngine(sound, { ...(heats ? bike.laterGas : bike.gas), idle, ...steps, springsRpm }, this.rate / this.divisor)
       : new CallEngine(bike.facts);
     if (this.engine instanceof CallEngine) this.engine.slides = this.rework.slides;
     if (!last) return;

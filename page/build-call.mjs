@@ -32,6 +32,7 @@ const data = await Promise.all(ORDER.map(async (id) => {
     kind: bike.kind,
     facts: callFacts(bike),
     gas: await gasFacts(bike, bike.pipes[0]),
+    laterGas: await gasFacts(bike, bike.pipes[0], false, 'heats'),
     redlineRpm: bike.engine.redlineRpm,
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: bike.pipes[0].lufs.map((_, i) => Math.max(...bike.pipes.map((pipe) => pipe.lufs[i]))),
