@@ -38,14 +38,14 @@ export class Wall {
     return this.lining > 0;
   }
 
-  /** `seconds` pass. */
-  step(seconds: number): void {
+  /** `seconds` pass, `rush` times over for its own warmth. */
+  step(seconds: number, rush = 1): void {
     const { stream, area, lining, kelvin } = this;
     const taken = stream.given * (AIR.gamma / (AIR.gamma - 1)) * AIR.pressure;
     stream.given = 0;
     const over = kelvin - AIR.kelvin;
     const lost = lining ? lining * over : area * (STILL_AIR * over + SHINES * (kelvin ** 4 - AIR.kelvin ** 4));
-    this.kelvin += (taken - lost * seconds) / this.holds;
+    this.kelvin += (rush * (taken - lost * seconds)) / this.holds;
     stream.lined(this.kelvin / AIR.kelvin);
   }
 }

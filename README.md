@@ -70,6 +70,18 @@ On top of it the page can play what K has yet to judge, each alone or both (`all
 After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/idle.mjs`, `tools/walls.mjs`, then
 `tools/idle.mjs` and `tools/bike-loudness.mjs`, each plain and with `--version=` each of the other versions.
 
+Any of the sounds can start cold (`src/warmth.ts`), engine and exhaust at the air's 20 degrees, with the starting device
+pulled. Nothing sets the speed's course: it comes of
+- the oil, whose film rubs by the root of its viscosity (10W-40; measured from 40 degrees up, 3.9 times the warm value at 20
+  is beyond that; taking Chen and Flynn's term in the crank's speed for the film's, and the same for two-strokes, is ours);
+- the starting device, which opens beyond the idle screw as far as gives the warm engine its fast idle (`fastIdle`,
+  `tools/fast-idle.mjs`): published for the CBX400F and the HAWK II, estimated for the others. Injected engines let it go by
+  themselves as they warm;
+- the cylinder's walls and, with `carb`, the inlet's film, which dries slowly while it is cold;
+- the heat that the gas and the friction give, into some 20 kg of metal to 400 cc, an estimate: 10 to 15 minutes in all. The
+  page hurries that heat, 20 times unless asked otherwise, and says so.
+Left out: that cold petrol hardly evaporates, the starter's own slower turning when cold, and what the air carries off.
+
 Tried and left out: weight for the gas in an exhaust valve's throat, which changed the twins' octave bands by a decibel or
 less.
 

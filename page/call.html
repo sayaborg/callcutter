@@ -31,8 +31,13 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
 .dial text { text-anchor: middle; }
 #rpm { position: absolute; right: 0; bottom: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #rpm::after { content: " r/min"; font-size: 14px; }
-#start { position: absolute; bottom: 4px; border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
-#start[hidden] { display: none; }
+#starts { position: absolute; bottom: 4px; display: grid; gap: 8px; }
+#starts button { border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
+#starts #coldstart { min-height: 44px; font-size: 15px; background: var(--deep); }
+#warm { position: absolute; bottom: 0; left: 0; display: grid; grid-template-columns: auto 90px; align-items: center; column-gap: 8px; font-size: 13px; font-weight: 700; }
+#warm output { grid-column: 1 / -1; }
+#warm input { height: 32px; accent-color: var(--white); }
+#starts[hidden], #warm[hidden] { display: none; }
 .bar { position: relative; overflow: hidden; border-radius: 14px; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
 .bar i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; background: var(--white); }
 .bar b, .bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; mix-blend-mode: difference; }
@@ -69,7 +74,8 @@ aside p { margin: 14px 0 0; font-size: 15px; }
   <section class="dial" aria-label="回転計">
     <svg id="dial" viewBox="0 4 300 228" role="img" aria-label="回転計"></svg>
     <output id="rpm">0</output>
-    <button type="button" id="start">エンジンをかける</button>
+    <div id="starts"><button type="button" id="start">エンジンをかける</button><button type="button" id="coldstart">冷えたエンジンをかける</button></div>
+    <div id="warm" hidden><output id="warmth"></output><label for="choke">チョーク</label><input type="range" id="choke" min="0" max="100" step="5"></div>
   </section>
   <div class="bar" id="clutch" tabindex="0" role="slider" aria-label="半クラ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>半クラ</span></div>
   <div class="bar" id="throttle" tabindex="0" role="slider" aria-label="アクセル" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>アクセル</span></div>
@@ -84,6 +90,8 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <input type="range" id="loss" min="50" max="200" step="5" value="100">
     <label for="divisor">音の細かさ
       <select id="divisor"><option value="1">48 kHz</option><option value="2" selected>24 kHz</option><option value="4">12 kHz（軽い）</option></select></label>
+    <label for="rush">冷えた始動の、暖まる速さ
+      <select id="rush"><option value="1">実際の速さ（10分以上）</option><option value="5">5倍速</option><option value="20" selected>20倍速</option></select></label>
     <label>計算の負荷<output id="load">—</output></label>
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
@@ -106,15 +114,15 @@ class CallCutter extends AudioWorkletProcessor {
   }
   process(inputs, outputs) {
     this.sim.process(outputs[0][0]);
-    if ((this.count++ & 3) === 0) this.port.postMessage({ rpm: this.sim.engine.rpm, state: this.sim.engine.state, load: this.sim.load });
+    if ((this.count++ & 3) === 0) this.port.postMessage(this.sim.shown);
     return true;
   }
 }
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, version: '' };
-let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0 }, ran = false;
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, version: '', rush: 20 };
+let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0, warmth: null, choke: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
 // The vehicle's own tachometer.
@@ -130,12 +138,19 @@ const draw = () => {
   $('rpm').textContent = Math.round(shown.rpm / 10) * 10;
   $('load').textContent = Math.round(100 * shown.load) + '%';
   if (shown.state === 'running') ran = true;
-  $('start').hidden = shown.state !== 'stopped' || starting;
+  $('starts').hidden = shown.state !== 'stopped' || starting;
+  $('warm').hidden = shown.warmth === null || shown.state === 'stopped';
+  if (shown.warmth !== null) {
+    // An injected engine lets its own air valve go.
+    $('choke').disabled = bike.facts.throttle.kind === 'injected';
+    $('warmth').textContent = Math.round(shown.warmth - 273) + '℃' + (+$('rush').value > 1 ? ' 暖機' + $('rush').value + '倍速' : '');
+    if (document.activeElement !== $('choke')) $('choke').value = 100 * shown.choke;
+  }
   $('start').textContent = ran ? 'エンスト！ かけ直す' : 'エンジンをかける';
   requestAnimationFrame(draw);
 };
 
-async function start() {
+async function start(cold) {
   if (starting) return;
   starting = true;
   $('error').textContent = '';
@@ -155,7 +170,7 @@ async function start() {
         // No worklet here: compute on the page's own thread.
         const sim = new CC.CallSim(BIKES, context.sampleRate);
         const node = context.createScriptProcessor(512, 0, 1);
-        node.onaudioprocess = (event) => { sim.process(event.outputBuffer.getChannelData(0)); shown = { rpm: sim.engine.rpm, state: sim.engine.state, load: sim.load }; };
+        node.onaudioprocess = (event) => { sim.process(event.outputBuffer.getChannelData(0)); shown = sim.shown; };
         post = (message) => sim.receive(message);
         node.connect(context.destination);
         window.keepNode = node; // Some browsers drop a script node nothing refers to.
@@ -163,7 +178,7 @@ async function start() {
       post(sent);
     }
     context.resume();
-    post({ start: true });
+    post({ start: true, cold });
     setTimeout(() => { starting = false; }, 300);
   } catch (error) {
     $('error').textContent = '音を始められませんでした（' + (error && error.message ? error.message : error) + '）。ページを開き直してください。';
@@ -171,7 +186,11 @@ async function start() {
     starting = false;
   }
 }
-$('start').addEventListener('click', start);
+$('start').addEventListener('click', () => start(false));
+$('coldstart').addEventListener('click', () => start(true));
+$('choke').addEventListener('input', () => { if (post) post({ choke: +$('choke').value / 100 }); });
+for (const end of ['pointerup', 'change']) $('choke').addEventListener(end, () => $('choke').blur());
+$('rush').addEventListener('change', () => set({ rush: +$('rush').value }));
 
 // The bars: a touch anywhere opens to that height, letting go shuts.
 const bars = {};
@@ -202,7 +221,7 @@ const held = { throttle: [], clutch: [] };
 const typing = (event) => /^(INPUT|SELECT)$/.test(event.target.tagName) && event.target.type !== 'radio';
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
-  if (event.code === 'Enter' && shown.state === 'stopped') { event.preventDefault(); start(); return; }
+  if (event.code === 'Enter' && shown.state === 'stopped') { event.preventDefault(); start(false); return; }
   const key = KEYS[event.code];
   if (!key) return;
   event.preventDefault();

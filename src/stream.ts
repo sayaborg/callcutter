@@ -48,6 +48,12 @@ export class Stream {
     this.is(mixed - cooled);
   }
 
+  /** It has stood in the open: gas and walls as warm as the air. */
+  chill(): void {
+    this.wall = 1;
+    this.is(1);
+  }
+
   /** The walls are now at `T`. */
   lined(T: number): void {
     this.wall = T;

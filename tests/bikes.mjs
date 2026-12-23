@@ -14,7 +14,7 @@ export async function loadBikes() {
     files.map(async (file) => {
       const id = file.replace('.json', '');
       const bike = await read(`bikes/${file}`);
-      const { engine, inertia, clutchTorque, limiter } = bike;
+      const { engine, inertia, clutchTorque, limiter, fastIdle } = bike;
       const { note, ...breathes } = breathing[id];
       const pipes = await Promise.all(
         bike.pipes.map(async (pipe) => {
@@ -28,7 +28,7 @@ export async function loadBikes() {
         ...bike,
         id,
         pipes,
-        facts: { ...breathes, inertia: inertia.value, idleRpm, redlineRpm, clutchTorque, limiter },
+        facts: { ...breathes, inertia: inertia.value, idleRpm, redlineRpm, clutchTorque, limiter, fast: fastIdle.opening },
       };
     }),
   );

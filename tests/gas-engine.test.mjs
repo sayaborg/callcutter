@@ -12,6 +12,7 @@ import { TubeGas } from '../src/tube-gas.js';
 import { GasLine } from '../src/gas-line.js';
 import { Stream } from '../src/stream.js';
 import { Wall } from '../src/wall.js';
+import { dries, Warmth } from '../src/warmth.js';
 import { WoolTube } from '../src/wool-tube.js';
 import { WOOL } from '../src/exhaust-acoustics.js';
 import { gasFacts, loadBikes } from './bikes.mjs';
@@ -510,11 +511,12 @@ test("the inlet's film and the fog at its mouth lose no fuel, and the film is la
   const runner = new Space(1e-4);
   const cylinder = new Space(1e-4);
   const film = new Film();
-  film.step(1e-6, cylinder, runner, 1 / RATE);
+  const share = 1 / (0.39 * RATE);
+  film.step(1e-6, cylinder, runner, share);
   assert.ok(Math.abs(cylinder.fuel - 0.7e-6) < 1e-12);
-  for (let n = 0; n < 0.39 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
+  for (let n = 0; n < 0.39 * RATE; n++) film.step(0, cylinder, runner, share);
   assert.ok(Math.abs(runner.fuel / 0.3e-6 - (1 - Math.exp(-1))) < 0.01);
-  for (let n = 0; n < 8 * RATE; n++) film.step(0, cylinder, runner, 1 / RATE);
+  for (let n = 0; n < 8 * RATE; n++) film.step(0, cylinder, runner, share);
   assert.ok(Math.abs((runner.fuel + cylinder.fuel) / 1e-6 - 1) < 1e-6);
 
   const fog = new Fog();
@@ -552,4 +554,44 @@ test('on its jets an engine burns thin as the throttle is thrown open, and rich 
   const shut = Math.max(...lit(0.3));
   assert.ok(opened < 0.85 * idling, `${opened} after ${idling}`);
   assert.ok(shut > 1.2 * idling, `${shut} after ${idling}`);
+});
+
+test('started cold on its fast idle an engine turns faster as it warms, and comes home to its idle', async () => {
+  for (const [id, pipe] of [
+    ['CBX400F_1981', 'RPM'],
+    ['KH250_1976', 'CHAMBER'],
+  ]) {
+    const { bike } = find(id);
+    const engine = mount(id, pipe, RATE, { cold: true });
+    const mean = (seconds) => {
+      let sum = 0;
+      for (let n = 0; n < seconds * RATE; n++) {
+        engine.step();
+        sum += engine.rpm;
+      }
+      return sum / (seconds * RATE);
+    };
+    engine.rush = 60;
+    engine.choke = 0.5;
+    engine.start();
+    run(engine, 1.5);
+    const cold = mean(1);
+    run(engine, 9);
+    const warm = mean(2);
+    assert.ok(engine.warmth.share > 0.5 && warm > 1.1 * cold, `${id}: ${cold}, ${warm}`);
+    engine.choke = 0;
+    run(engine, 4);
+    const idle = mean(3);
+    assert.equal(engine.state, 'running');
+    assert.ok(Math.abs(idle / bike.engine.idleRpm - 1) < 0.15, `${id}: ${idle}`);
+  }
+});
+
+test("cold oil rubs as its viscosity's root has it, and a cold inlet dries slowly", () => {
+  const warmth = new Warmth(4e-4);
+  assert.ok(Math.abs(warmth.rubs - 3.9) < 0.2, `${warmth.rubs}`);
+  warmth.take(1e9);
+  assert.equal(warmth.share, 1);
+  assert.ok(Math.abs(warmth.rubs - 1) < 1e-12);
+  assert.ok(dries(303) === 1.4 && dries(293) > 1.4 && dries(363) === 0.39);
 });

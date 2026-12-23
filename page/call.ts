@@ -46,7 +46,20 @@ export interface CallMessage {
   /** One of `VERSIONS`. */
   readonly version?: string;
   readonly start?: boolean;
+  /** With `start`: the engine has stood overnight, its starting device pulled. */
+  readonly cold?: boolean;
+  /** The starting device's lever, 0 to 1; from then on the page's rider leaves it alone. */
+  readonly choke?: number;
+  /** How many times too fast a cold engine warms. */
+  readonly rush?: number;
 }
+
+/**
+ * The page's rider lets the lever half back 25 seconds after a cold start (Yamaha's manual for the XJR400: 20 to 30) and home
+ * at 60 degrees, an estimate for its "once warm". Where the warming is hurried the 25 seconds are too, but 5 are always heard.
+ */
+const HALF = { seconds: 25, heard: 5 };
+const HOME = 333;
 
 export class CallSim {
   engine!: GasEngine;
@@ -59,6 +72,10 @@ export class CallSim {
   private chain!: EngineChain;
   private raiser!: RateRaiser;
   private raised = 0;
+  private cold = false;
+  private rush = 20;
+  private ridden = true;
+  private seconds = 0;
 
   constructor(
     private readonly bikes: readonly CallBike[],
@@ -73,8 +90,13 @@ export class CallSim {
   private build(): void {
     const { bike, pipe, divisor, rate, version } = this;
     const last = this.engine as GasEngine | undefined;
-    const facts = { ...bike.facts, trials: VERSIONS[version], idle: pipe.idle[version]!, walls: pipe.walls };
+    const { cold } = this;
+    const facts = { ...bike.facts, cold, trials: VERSIONS[version], idle: pipe.idle[version]!, walls: pipe.walls };
     this.engine = new GasEngine(pipe.sound, facts, rate / divisor);
+    this.engine.rush = this.rush;
+    this.engine.choke = cold ? 1 : 0;
+    this.ridden = true;
+    this.seconds = 0;
     this.raiser = new RateRaiser(divisor);
     this.raised = divisor;
     this.chain = new EngineChain(rate, engineGain(DRIVE_LUFS, bike.lufs[version]![Math.log2(divisor)]!));
@@ -84,13 +106,30 @@ export class CallSim {
     if (last.state !== 'stopped') this.engine.start();
   }
 
+  /** What the page shows. */
+  get shown(): { rpm: number; state: GasEngine['state']; load: number; warmth: number | null; choke: number } {
+    const { engine, load } = this;
+    const { rpm, state, warmth, choke } = engine;
+    return { rpm, state, load, warmth: warmth && warmth.kelvin, choke };
+  }
+
+  /** The rider's hand on the lever, `passed` seconds on; an injected engine needs none. */
+  private ride(passed: number): void {
+    const { engine, ridden, rush } = this;
+    const { warmth } = engine;
+    if (!warmth || !ridden || engine.state !== 'running' || this.bike.facts.throttle.kind === 'injected') return;
+    this.seconds += passed;
+    if (warmth.kelvin >= HOME) engine.choke = 0;
+    else if (this.seconds >= Math.max(HALF.heard, HALF.seconds / rush)) engine.choke = 0.5;
+  }
+
   receive(message: CallMessage): void {
     const bike = this.bikes.find(({ id }) => id === message.bike) ?? this.bike;
     const pipe = bike.pipes.find(({ id }) => id === message.pipe) ?? (bike === this.bike ? this.pipe : bike.pipes[0]!);
     const divisor = message.divisor ?? this.divisor;
     const version = message.version ?? this.version;
     if (pipe !== this.pipe || divisor !== this.divisor || version !== this.version) {
-      Object.assign(this, { bike, pipe, divisor, version });
+      Object.assign(this, { bike, pipe, divisor, version, cold: false });
       this.build();
     }
     const { engine } = this;
@@ -98,7 +137,19 @@ export class CallSim {
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
-    if (message.start) engine.start();
+    if (message.rush !== undefined) this.rush = engine.rush = message.rush;
+    if (message.choke !== undefined) {
+      engine.choke = message.choke;
+      this.ridden = false;
+    }
+    if (message.start) {
+      if (message.cold || this.cold) {
+        this.cold = message.cold ?? false;
+        engine.state = 'stopped';
+        this.build();
+      }
+      this.engine.start();
+    }
   }
 
   /** Fills `out` (any length) with sound, the engine following its bars. */
@@ -114,6 +165,7 @@ export class CallSim {
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
       out[i] = 0.5 * chain.process(raiser.ready[this.raised++]!);
     }
+    this.ride(out.length / rate);
     const spent = (clock.now() - started) / 1000 / (out.length / rate);
     this.load += 0.02 * (spent - this.load);
   }

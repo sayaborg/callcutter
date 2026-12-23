@@ -1,6 +1,6 @@
 import { xorshift } from './exhaust-waveguide.js';
 import { burnedShare, Flame, flameSpeed, HEAT, richness, STOICHIOMETRIC } from './flame.js';
-import { Film, Fog, Jet, jetPasses } from './carburettor.js';
+import { Film, Fog, Jet, jetPasses, STAYS } from './carburettor.js';
 import { Crevice } from './crevice.js';
 import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space, through } from './gas-law.js';
 import { GasTrain } from './gas-train.js';
@@ -11,6 +11,7 @@ import { Stream } from './stream.js';
 import { TubeGas } from './tube-gas.js';
 import type { Trial } from './versions.js';
 import { Wall } from './wall.js';
+import { dries, Warmth } from './warmth.js';
 import { type Line, WoolTube } from './wool-tube.js';
 import { RealSpace } from './real-space.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
@@ -58,6 +59,10 @@ export interface GasEngineFacts {
    * a main and a pilot jet pass (`Jet`), not a mixture given beforehand, and some lies on the inlet's walls (`Film`). `crevice`: gas hides about the pistons' rings (`Crevice`).
    */
   readonly trials?: readonly Trial[] | undefined;
+  /** It has stood overnight: engine and exhaust start as cold as the air, and warm as they run. */
+  readonly cold?: boolean | undefined;
+  /** What its starting device, pulled, adds to `idle`: a choke's fast idle cam, a starter circuit or an injected engine's air valve. */
+  readonly fast?: number | undefined;
   /** With `heat`: the tubes' steel, K, as minutes of calls leave it (`tools/walls.mjs`). */
   readonly walls?: readonly number[] | undefined;
   /** The milder cams below a speed, on an engine that has two of each; without `inlet` the exhaust's alone. */
@@ -225,6 +230,16 @@ export class GasEngine {
   lossScale = 1;
   state: 'stopped' | 'cranking' | 'running' = 'stopped';
   cut = false;
+  /** How far the starting device is pulled, 0 to 1. An injected engine lets it go by itself as it warms. */
+  choke = 0;
+  /** Heat makes this many times the warmth it should: for those who cannot wait minutes. The sound's own time is not touched. */
+  rush = 1;
+  /** Of an engine that started cold. */
+  readonly warmth: Warmth | null;
+  private cylinderWall: number = TYPICAL.cylinderWall;
+  private rubs = 1;
+  private readonly drying: { share: number };
+  private heat = 0;
   /** The spark, for tests to take away. */
   sparks = true;
   /** Holds the crank at a speed, for measuring; then `work` is what the gas gave less friction, J. */
@@ -273,6 +288,7 @@ export class GasEngine {
     readonly rate: number,
   ) {
     this.dt = 1 / rate;
+    this.drying = { share: this.dt / dries(Infinity) };
     this.period = sound.cycleRevolutions * TURN;
     this.twoStroke = sound.cycleRevolutions === 1;
     this.swept = sound.sweptVolume;
@@ -306,13 +322,14 @@ export class GasEngine {
       // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
-      const kelvin = (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
+      const kelvin = facts.cold ? AIR.kelvin : (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
       const blown = past(tube);
       if (blown) {
         this.lines.push({ line: made.down, stream: blown }, { line: made.up, stream: blown });
         return { ...made, stream: blown };
       }
       const stream = new (tried('waves') && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
+      if (facts.cold) stream.chill();
       this.streams.push(stream);
       if (tried('heat')) this.walls.push(new Wall(stream, tube, kelvin));
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
@@ -395,6 +412,8 @@ export class GasEngine {
       });
     this.pocket = new Space(volume);
     this.pocket.air = 0;
+    this.warmth = facts.cold ? new Warmth(this.swept * this.cylinders.length) : null;
+    this.temper(0);
   }
 
   get rpm(): number {
@@ -415,6 +434,24 @@ export class GasEngine {
     if (this.state !== 'stopped') return;
     this.state = 'cranking';
     this.since = 0;
+  }
+
+  /** `seconds` have passed: what the walls and the oil took in warms them. */
+  private temper(seconds: number): void {
+    const { warmth, rush } = this;
+    for (const wall of this.walls) wall.step(seconds, warmth ? rush : 1);
+    if (!warmth) return;
+    warmth.take(rush * this.heat);
+    this.heat = 0;
+    this.cylinderWall = AIR.kelvin + warmth.share * (TYPICAL.cylinderWall - AIR.kelvin);
+    this.rubs = warmth.rubs;
+    this.drying.share = this.dt / dries(warmth.kelvin);
+    if (this.facts.throttle.kind === 'injected') this.choke = 1 - warmth.share;
+  }
+
+  /** How far the throttle stands open at rest, of its area. */
+  private get idles(): number {
+    return this.facts.idle + this.choke * (this.facts.fast ?? 0);
   }
 
   private wrap(angle: number): number {
@@ -454,14 +491,14 @@ export class GasEngine {
   private plate(): number {
     const shut = Math.PI / 18;
     const turned = shut + this.throttle * (Math.PI / 2 - shut);
-    return Math.min(1, this.facts.idle + 1 - Math.cos(turned) / Math.cos(shut));
+    return Math.min(1, this.idles + 1 - Math.cos(turned) / Math.cos(shut));
   }
 
   /** The throat between the outside and a runner, m^2. */
   private throttleArea(cylinder: Cylinder): number {
     const { kind, bore } = this.facts.throttle;
     const whole = (Math.PI / 4) * bore * bore;
-    if (kind === 'slide') return whole * Math.min(1, this.facts.idle + segment(this.throttle));
+    if (kind === 'slide') return whole * Math.min(1, this.idles + segment(this.throttle));
     const plate = whole * this.plate();
     if (kind === 'injected') return plate;
     const slide = whole * segment(cylinder.slide);
@@ -516,7 +553,8 @@ export class GasEngine {
    * injector gives all the air that stays in, metered, the same.
    */
   private spray(cylinder: Cylinder, flow: number, into: Space): void {
-    const { idle, throttle, manifold } = this.facts;
+    const { throttle, manifold } = this.facts;
+    const { idles } = this;
     const { kind, bore, jet = 0 } = throttle;
     const { carb, runner } = cylinder;
     const { main, film } = carb!;
@@ -528,12 +566,14 @@ export class GasEngine {
       carb!.due = due - fuel;
     } else {
       const vacuum = kind === 'vacuum';
-      const rests = vacuum ? segment(LEAST_SLIDE) : idle;
-      const open = vacuum ? segment(cylinder.slide) : Math.min(1, idle + segment(this.throttle));
+      const rests = vacuum ? segment(LEAST_SLIDE) : idles;
+      const open = vacuum ? segment(cylinder.slide) : Math.min(1, idles + segment(this.throttle));
       const suction = (gamma / 2) * (flow / (TYPICAL.bore * open)) ** 2;
-      fuel = jetPasses(jet) * (open - rests) * main.step(suction) + rich * Math.max(0, flow) * (rests / open);
+      // The starting device's share is rich enough to make up for what a dry wall keeps: an estimate.
+      const richer = 1 + ((idles - this.facts.idle) / idles) * (1 / (1 - STAYS) - 1);
+      fuel = jetPasses(jet) * (open - rests) * main.step(suction) + richer * rich * Math.max(0, flow) * (rests / open);
     }
-    film.step(fuel * this.dt, into, runner, this.dt);
+    film.step(fuel * this.dt, into, runner, this.drying.share);
   }
 
   /** The share of its mixture that the throat's `suction` draws from the jet; with `carb`, the jet sprays by itself. */
@@ -665,7 +705,9 @@ export class GasEngine {
     const stirred = (still ? 2.28 : 6.18) * speed + flame.stir(gas, this.swept);
     const film = 129.8 * (gas.P * 1.01325 * stirred) ** 0.8 * this.bore ** -0.2 * kelvin ** -0.55;
     const walls = 2 * this.piston + Math.PI * this.bore * (gas.V / this.piston);
-    gas.warm((film * walls * (TYPICAL.cylinderWall - kelvin) * this.dt) / AIR.pressure);
+    const given = film * walls * (this.cylinderWall - kelvin) * this.dt;
+    this.heat -= given;
+    gas.warm(given / AIR.pressure);
   }
 
   /** One cylinder's sample, the crank having turned by `turned`. Returns the gas's work on its pistons, J. */
@@ -809,10 +851,11 @@ export class GasEngine {
       peak += cylinder.lastPeak / this.cylinders.length;
     }
     const pin = (omega * facts.stroke) / 2;
-    const bars = FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * pin + FRICTION[3] * pin * pin;
+    const bars = FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * this.rubs * pin + FRICTION[3] * pin * pin;
     const rubbing = (this.lossScale * bars * 1e5 * this.swept * this.cylinders.length) / (2 * TURN);
     this.gasWork += work;
     this.work += work - rubbing * turned;
+    this.heat += rubbing * turned;
     const drag = facts.clutchTorque * this.plates ** DRIVE.clutchPower;
     if (this.held !== null) this.rpm = this.held;
     else if (this.state === 'cranking') {
@@ -907,7 +950,7 @@ export class GasEngine {
     // Steel warms over seconds: a hundredth of one is no step that could be heard.
     this.sinceWalls += this.dt;
     if (this.sinceWalls > 0.01) {
-      for (const wall of this.walls) wall.step(this.sinceWalls);
+      this.temper(this.sinceWalls);
       this.sinceWalls = 0;
     }
     // What the tract has no room for goes out of its mouths.
