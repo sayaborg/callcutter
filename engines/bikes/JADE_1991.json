@@ -178,6 +178,45 @@
           790
         ]
       }
+    },
+    {
+      "id": "STOCK_3ROOMS",
+      "name": "純正 3室",
+      "sound": "JADE_1991_STOCK_3ROOMS",
+      "idle": 0.00123,
+      "lufs": [
+        -47.67,
+        -50.56,
+        -51.32,
+        -51.92
+      ],
+      "next": {
+        "idle": 0.00115,
+        "lufs": [
+          -48.72,
+          -49.95,
+          -50.65,
+          -52
+        ],
+        "walls": [
+          906,
+          901,
+          905,
+          900,
+          902,
+          900,
+          803,
+          768,
+          751,
+          741,
+          308,
+          308,
+          308,
+          308,
+          308,
+          308
+        ]
+      }
     }
   ],
   "note": "Published: 249 cc, 48.5 x 33.8 mm, compression 11.5, 40 PS at 14,000 rpm, 2.4 kgf m at 11,000, primary ratio 2.966, exhaust valve timing and lift. Read off a photograph of an early JADE's tachometer: the red zone, from about 16,000 (copies sold today show 13,000). Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.46, big ends 0.14, pins and journals 0.2, small ends 0.08, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.honda.co.jp/factbook/motor/JADE/19910300/008.html https://www.honda.co.jp/factbook/motor/JADE/19910300/004.html https://item.rakuten.co.jp/auc-pretty/c/0000000163/ https://item.rakuten.co.jp/auc-pretty/c/0000000164/ Carburettors: Keihin VP21 (Honda's table), a constant-vacuum type. lufs: tools/bike-loudness.mjs."

@@ -193,6 +193,55 @@
           755
         ]
       }
+    },
+    {
+      "id": "STOCK_3ROOMS",
+      "name": "純正 3室",
+      "sound": "CBX400F_1981_STOCK_3ROOMS",
+      "idle": 0.00204,
+      "lufs": [
+        -41.8,
+        -43.31,
+        -43.55,
+        -44.93
+      ],
+      "next": {
+        "idle": 0.0019,
+        "lufs": [
+          -41.85,
+          -42.51,
+          -42.89,
+          -44.59
+        ],
+        "walls": [
+          859,
+          854,
+          857,
+          856,
+          885,
+          881,
+          703,
+          703,
+          668,
+          703,
+          670,
+          294,
+          294,
+          294,
+          294,
+          294,
+          294,
+          668,
+          703,
+          670,
+          294,
+          294,
+          294,
+          294,
+          294,
+          294
+        ]
+      }
     }
   ],
   "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: every other point of the torque curve, the inertia (kg m^2, clutch pulled; summed from the parts) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: Keihin VE50A (https://global.honda/jp/news/1981/2811027.html), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs."
