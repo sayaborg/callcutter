@@ -68,7 +68,7 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke
 bikes' greatest torque comes to 0.82 to 1.07 of the published and their greatest power to 0.85 to 1.14, the Ape 50's to 1.25
-and 1.43, the Civic's power to 0.78, the KH250's and RZ250's to 0.45, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
+and 1.49, the Civic's power to 0.78, the KH250's and RZ250's to 0.45, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
 the published speed on most: low down these engines pull harder than real ones, which is one reason why they rev up so
 readily. The GT380's published jet is one of the two smallest beside those that `tools/jets.mjs` finds, so from 4,500 rpm on it
 runs at 0.75 to 0.8 of the fuel its air needs. No other guess at its inlet port or its crankcase mends that, and no jet is fitted to the power.
@@ -83,7 +83,8 @@ wool-lined tube is cut into two pieces a sample. Against the same engine at 96 k
 to 6 kHz.
 
 After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/walls.mjs` (how hot the tubes are that
-the page starts from), `tools/idle.mjs` (the idle screws), then `tools/peaks.mjs`.
+the page starts from), `tools/idle.mjs` (the idle screws), `tools/fast-idle.mjs`,
+then `tools/peaks.mjs`.
 
 An engine can start cold (`src/warmth.ts`), engine and exhaust at the air's 20 degrees, with the starting device pulled.
 Nothing sets the speed's course: it comes of

@@ -9,9 +9,11 @@ const RATE = 24000;
 const asked = process.argv.slice(2);
 const turns = (bike, pipe, fast) => {
   const engine = new GasEngine(pipe.sound, { ...gasFacts(bike, pipe), fast }, RATE);
-  engine.choke = 1;
   engine.start();
-  for (let n = 0; n < 2.5 * RATE; n++) engine.step();
+  // Pulled once it runs: a warm engine may drown in the device's fuel before it catches.
+  for (let n = 0; n < 1.5 * RATE; n++) engine.step();
+  engine.choke = 1;
+  for (let n = 0; n < 3 * RATE; n++) engine.step();
   let sum = 0;
   for (let n = 0; n < 2 * RATE; n++) {
     engine.step();

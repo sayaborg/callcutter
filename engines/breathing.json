@@ -274,7 +274,7 @@
     "bore": 0.042,
     "stroke": 0.0356,
     "inlet": {
-      "diameter": 0.02,
+      "diameter": 0.023,
       "open": 255.6,
       "centre": 456
     },
@@ -285,10 +285,10 @@
     },
     "spark": {
       "idle": 12,
-      "full": 30,
+      "full": 27,
       "rpm": 4000
     },
     "exhaustCentre": 260,
-    "note": "The valves' timing (inlet 1 after top to 11 after bottom, exhaust 15 before bottom to 5 before top, at 1 mm) is a magazine's, whose writer had it from the web; made into the angle from seat to seat with 5 mm of lift taken. From owners: the carburettor's bore, 14 mm, and its main jet, 60. Estimated: the valves' widths (the inlet's after a port of some 16 mm) and the spark. Lengths in m, angles in crank degrees. Sources: https://mr-bike.jp/mb/archives/24036 https://u-tan.blog/pb14cab-setting/ https://4-mini.net/custom/ape50 /engine-values/ape50-and-starting.json of the project's files."
+    "note": "The valves' timing (inlet 1 after top to 11 after bottom, exhaust 15 before bottom to 5 before top, at 1 mm) is a magazine's, whose writer had it from the web; made into the angle from seat to seat with 5 mm of lift taken. From owners: the carburettor's bore, 14 mm, and the spark's full advance, 27, one engine's, at a speed not told. The inlet valve, 23 mm, is a magazine's, from the web. The main jet, 60, is in Honda's parts list as a shop copied it (99101-ZH7-0600) and in Kitaco's. Not told anywhere: whether 14 mm is the venturi, and the needle's size. Estimated: the valves' lift, the spark at idle and where its advance ends. Lengths in m, angles in crank degrees. Sources: https://mr-bike.jp/mb/archives/24036 https://u-tan.blog/pb14cab-setting/ https://4-mini.net/custom/ape50 https://mr-bike.jp/mb/archives/13096 https://mini-bike.jp/?pid=51068103 https://minkara.carview.co.jp/userid/693680/car/3003306/6976406/note.aspx /engine-values/ape50-and-starting.json of the project's files."
   }
 }

@@ -7,7 +7,7 @@
   ],
   "exhaust": {
     "valve": {
-      "diameter": 0.017,
+      "diameter": 0.0191,
       "open": 0.355
     },
     "primaries": [
@@ -45,6 +45,6 @@
     ]
   },
   "metadata": {
-    "note": "Ape 50, stock: one header into a long silencer; its size is a rough measure of one photograph. The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. The exhaust valve, 17 mm, and its lift are estimates; its timing: engines/breathing.json. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "Ape 50, stock: one header into a long silencer; its size is a rough measure of one photograph. The silencer is written as two rooms joined by a narrow pipe; its inside was not seen. The exhaust valve, 19.06 mm, was measured by a magazine's writer (another column of the same writer says 19.6): https://mr-bike.jp/mb/archives/13096. Its lift is an estimate; its timing: engines/breathing.json. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

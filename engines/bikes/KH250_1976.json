@@ -62,10 +62,10 @@
     "high": 0.0111
   },
   "clutchTorque": 36,
-  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees, and the idle, 1,200 to 1,300, its middle taken (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees, and the idle, 1,200 to 1,300, its middle taken (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple",
   "fastIdle": {
     "rpm": 2500,
-    "opening": 0.00624,
+    "opening": 0.0193,
     "note": "Estimated, after the CB400T's: no published speed was found. `opening`: tools/fast-idle.mjs."
   },
   "pipes": [
