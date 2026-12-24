@@ -47,8 +47,8 @@ const data = ORDER.map((id) => {
     // One gain for the bike, its loudest pipe's: the pipes keep their differences.
     lufs: each((version) => loudest(bike.pipes.map((pipe) => played(pipe, version)))),
     pipes: bike.pipes.map((pipe) => {
-      const { id, name, sound, walls } = pipe;
-      return { id, name, sound, walls, idle: each((version) => played(pipe, version).idle) };
+      const { id, name, sound, walls, peak } = pipe;
+      return { id, name, sound, walls, peak, idle: each((version) => played(pipe, version).idle) };
     }),
   };
 });

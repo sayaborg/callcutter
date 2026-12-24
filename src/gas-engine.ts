@@ -56,7 +56,8 @@ export interface GasEngineFacts {
    * For K to judge, none in the standard. `waves`: the inlets are pipes (`Inlet`), not a column and a space each, and every
    * engine's first exhaust tube keeps its gas in order (`TubeGas`), not a two-stroke's alone. `heat`: every tube is as hot
    * as its gas and the air around make it (`Wall`), not all at `TYPICAL.pipeWall`. `carb`: the fuel is what
-   * a main and a pilot jet pass (`Jet`), not a mixture given beforehand, and some lies on the inlet's walls (`Film`). `crevice`: gas hides about the pistons' rings (`Crevice`).
+   * a main and a pilot jet pass (`Jet`), not a mixture given beforehand, and some lies on the inlet's walls (`Film`). `crevice`: gas hides about the
+   * pistons' rings (`Crevice`). `fine`: the tubes lose less of what is high to the coarseness of their samples.
    */
   readonly trials?: readonly Trial[] | undefined;
   /** For how many minutes it has stood since it ran, without end for a cold one: engine and exhaust have cooled, and warm as they run. */
@@ -316,8 +317,8 @@ export class GasEngine {
     const lines = (tube: { length: number; diameter: number; from?: number | null; to: number | null; wool?: number | undefined }) => {
       const { diameter, wool } = tube;
       const length = tube.length + added(tube.from ?? null, diameter) + added(tube.to, diameter);
-      const line = () => new GasLine({ length, diameter }, rate);
-      const made = wool ? new WoolTube({ length, diameter, wool }, rate) : { down: line(), up: line() };
+      const line = () => new GasLine({ length, diameter }, rate, tried('fine'));
+      const made = wool ? new WoolTube({ length, diameter, wool }, rate, tried('fine')) : { down: line(), up: line() };
       const wide = diameter - 2 * (wool ?? 0);
       // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
       const wet = (2 * TYPICAL.friction * tube.length) / wide;

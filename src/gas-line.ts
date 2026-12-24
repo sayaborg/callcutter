@@ -4,6 +4,14 @@ import { AIR } from './gas-law.js';
 const STEEPENING = (AIR.gamma + 1) / 2;
 
 /**
+ * What lies `x` of the way from `b` to `c`, on the cubic through them and the values before and after. A straight line there
+ * would weaken what is high: at 24 kHz a sound of 6 kHz by up to 3 dB each time it is read, where the cubic takes 1.
+ */
+export function between(a: number, b: number, c: number, d: number, x: number): number {
+  return b + x * (c - b) + x * (x - 1) * ((a - 2 * b + c) / 2 + ((x + 1) * (d - 3 * c + 3 * b - a)) / 6);
+}
+
+/**
  * One direction of one tube: its walls' loss, then a delay in which a value w (its pressure over rho c^2) travels at
  * c (1 + steepening w), later values overtaking earlier ones into shocks that keep the wave's area: Burgers' equation.
  *
@@ -34,7 +42,12 @@ export class GasLine {
   private readonly weights: Float64Array;
   private readonly states = new Float64Array(4);
 
-  constructor({ length, diameter }: { length: number; diameter: number }, rate: number) {
+  /** `fine`: what lies between two samples is read on a cubic, not on a straight line. */
+  constructor(
+    { length, diameter }: { length: number; diameter: number },
+    rate: number,
+    private readonly fine = false,
+  ) {
     this.N = Math.max(1, (length * rate) / ACOUSTICS.waveSpeed);
     this.k = STEEPENING * this.N;
     // Room for as long as a value can take to arrive in cold gas, a shock's included.
@@ -72,13 +85,25 @@ export class GasLine {
     if (here > 0 && best > earliest && best > 0) {
       const earlier = w[(best - 1) & mask]!;
       const before = sent[(best - 1) & mask]! - linear - k * earlier;
-      if (before < 0) return earlier + (before / (before - here)) * (value - earlier);
+      if (before < 0) return this.meets(best - 1, linear, before / (before - here));
     } else if (here < 0 && best < n - 1) {
       const later = w[(best + 1) & mask]!;
       const after = sent[(best + 1) & mask]! - linear - k * later;
-      if (after > 0) return value + (here / (here - after)) * (later - value);
+      if (after > 0) return this.meets(best, linear, here / (here - after));
     }
     return value;
+  }
+
+  /** The value `x` of the way from the one sent as `i` to the next. */
+  private meets(i: number, linear: number, x: number): number {
+    const { w, sent, mask, k, n } = this;
+    const value = (j: number) => w[j & mask]!;
+    const straight = value(i) + x * (value(i + 1) - value(i));
+    if (!this.fine || i < 1 || i + 2 >= n || i - 1 <= n - mask) return straight;
+    // The four must arrive in the order they were sent: beside a shock, some never do.
+    const due = (j: number) => sent[j & mask]! - linear - k * value(j);
+    if (due(i - 1) >= due(i) || due(i + 1) >= due(i + 2)) return straight;
+    return between(value(i - 1), value(i), value(i + 1), value(i + 2), x);
   }
 
   /** Sends a value in, and time on by a sample. */

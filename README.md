@@ -69,9 +69,18 @@ The standard sound, K's choice of 2026-12-24, has four things more. The page als
   where the flame cannot follow.
 
 After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/idle.mjs`, `tools/walls.mjs`, then
-`tools/idle.mjs` and `tools/bike-loudness.mjs`, each plain and with `--version=` each of the other versions.
+`tools/idle.mjs` and `tools/bike-loudness.mjs`, each plain and with `--version=` each of the other versions; last
+`tools/peaks.mjs`.
 The four jets in use were found before the crevices were in; with them `tools/jets.mjs` finds 111, 117, 113 and 95, within
 3 %. They stay as they were when K chose the sound.
+
+K has yet to judge two things. `fine` is the standard with less lost to its grid: at 24 kHz a value read between two samples on
+a straight line weakens what is high, so tubes read it on a cubic wherever no shock is near, and a wool-lined tube is cut
+into twice as many pieces. Against the same engine at 96 kHz the CBX400F's RPM pipe lacks 2 to 7 dB at 4 to 6 kHz with it, 5
+to 13 without; a stock pipe with wool gains nothing sure. And the page can leave the sound as strong and as weak as it is
+calculated (`plain`): else `src/engine-chain.ts`, SUPER OUTRIDE's, halves the decibels between an idle and an open throttle and
+bends the peaks. Plain, each pipe's greatest pressure (`peak`, `tools/peaks.mjs`) stands 3 dB below the top, so an idle lies 20
+to 45 dB under an open throttle.
 
 Any of the sounds can start cold (`src/warmth.ts`), engine and exhaust at the air's 20 degrees, with the starting device
 pulled. Nothing sets the speed's course: it comes of

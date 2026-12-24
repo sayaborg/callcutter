@@ -12,6 +12,8 @@ export { DRIVE, WARM };
 
 /** The loudness the bike's loudest pipe is brought to: louder than the free-rev page's -24, for a phone's speaker. */
 const DRIVE_LUFS = -14;
+/** Where the greatest pressure of a pipe stands in the output when the sound is left plain. */
+const LOUDEST = 0.7;
 
 /** A bike as the page carries it (`build-call.mjs`). */
 export interface CallBike {
@@ -30,6 +32,8 @@ export interface CallBike {
     readonly sound: VehicleEngineSound;
     /** By version, where the idle screw stands with this pipe on. */
     readonly idle: Readonly<Record<string, number>>;
+    /** The greatest pressure it gives in a call. */
+    readonly peak: number;
     /** How hot its tubes are where the version reckons it, K. */
     readonly walls: readonly number[];
   }[];
@@ -56,6 +60,8 @@ export interface CallMessage {
   readonly rush?: number;
   /** Whether the road's echo is heard. */
   readonly road?: boolean;
+  /** Whether the sound keeps its own strong and weak, with no compressor and no clip. */
+  readonly plain?: boolean;
 }
 
 /**
@@ -77,6 +83,7 @@ export class CallSim {
   private raiser!: RateRaiser;
   private raised = 0;
   private road = false;
+  private plain = false;
   private readonly ground: Ground;
   private stood = 0;
   private rush = 20;
@@ -147,6 +154,7 @@ export class CallSim {
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
     if (message.rush !== undefined) this.rush = engine.rush = message.rush;
     if (message.road !== undefined) this.road = message.road;
+    if (message.plain !== undefined) this.plain = message.plain;
     if (message.choke !== undefined) {
       engine.choke = message.choke;
       this.ridden = false;
@@ -175,7 +183,9 @@ export class CallSim {
       // The chain's ceiling is 2 and the output's own is 1: everything plays 6 dB down.
       const heard = raiser.ready[this.raised++]!;
       const echoed = this.ground.process(heard);
-      out[i] = 0.5 * chain.process(this.road ? echoed : heard);
+      const sound = this.road ? echoed : heard;
+      // Plain, the level is the recordist's: the loudest this pipe gets lies 3 dB below the output's top, for the echo's sake.
+      out[i] = this.plain ? (LOUDEST * sound) / this.pipe.peak : 0.5 * chain.process(sound);
     }
     this.ride(out.length / rate);
     const spent = (clock.now() - started) / 1000 / (out.length / rate);
