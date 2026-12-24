@@ -168,7 +168,7 @@
     "bore": 0.054,
     "stroke": 0.054,
     "inlet": {
-      "diameter": 0.027,
+      "diameter": 0.0297,
       "open": 120,
       "centre": 180
     },
@@ -186,7 +186,7 @@
       "full": 24,
       "rpm": 3000
     },
-    "note": "Published: the spark, 24 degrees. The bore is from the carburettor's type name, VM24SC. Estimated: the transfer ports (120 degrees, as wide as the exhaust's), the inlet's 148 degrees (the KH250's) and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files."
+    "note": "Published: the spark, 24 degrees. The bore is from the carburettor's type name, VM24SC. Scaled off the shop manual's small section by the bore, within a millimetre, if it is to scale: the two transfer ports, each some 26.5 mm wide as seen flat and 13.1 high, 694 mm2 together; with a 110 mm rod taken, their top gives 113 to 126 degrees, 120 taken. Estimated: the inlet's 148 degrees (the KH250's) and the crankcase's compression. Lengths in m, angles in crank degrees. Sources: https://www.manualslib.com/manual/4126618/Suzuki-Gt380.html?page=20 /carburettors/specs.json of the project's files."
   },
   "KH250_1976": {
     "bore": 0.045,
