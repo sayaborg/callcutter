@@ -1,3 +1,4 @@
+import { xorshift } from './xorshift.js';
 import type { VehicleEngineSound } from './vehicle-engine-sound.js';
 import { ACOUSTICS, GAS, openEndCutoffHz, wallLossPoles, wallLossWeights, woolShelf } from './exhaust-acoustics.js';
 
@@ -33,14 +34,6 @@ export function flowSize(K: number, size: number): number {
 /** The heads of a mouth, the law with no throat into the outside: out of the tube, and into it. */
 const MOUTH_OUT = endHead(1, 0, 1, true);
 const MOUTH_IN = endHead(1, 0, 1, false);
-
-/** One seeded xorshift32 step. */
-export function xorshift(seed: number): number {
-  seed ^= seed << 13;
-  seed ^= seed >>> 17;
-  seed ^= seed << 5;
-  return seed;
-}
 
 /**
  * The exhaust: tubes and the spaces their ends open into, cylinders, junctions and the outside. Engine RPM and opening

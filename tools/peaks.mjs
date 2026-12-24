@@ -1,9 +1,8 @@
-// Plays each bike's pipes with the standard sound, idling and at every throttle, and writes the greatest pressure each
-// gives into engines/bikes/, `peak`: what the page's level is set by where it leaves the sound as strong and as weak as it
-// is calculated.  node --import tsx tools/peaks.mjs [bike ...]
+// Plays each bike's pipes, idling and at every throttle, and writes the greatest pressure each gives into engines/bikes/,
+// `peak`: what the page sets a pipe's level by.  node --import tsx tools/peaks.mjs [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
-import { RateRaiser } from '../src/exhaust-rate.js';
 import { GasEngine } from '../src/gas-engine.js';
+import { Upsampler } from '../src/upsampler.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
@@ -15,14 +14,14 @@ for (const bike of await loadBikes()) {
   const peaks = [];
   for (const pipe of bike.pipes) {
     const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe), RATE);
-    const raiser = new RateRaiser(2);
+    const upsampler = new Upsampler(2);
     let most = 0;
     engine.start();
     for (const [seconds, throttle] of PLAY) {
       engine.throttle = throttle;
       for (let n = 0; n < seconds * RATE; n++) {
-        raiser.push(engine.step());
-        for (const x of raiser.ready) most = Math.max(most, Math.abs(x));
+        upsampler.push(engine.step());
+        for (const x of upsampler.ready) most = Math.max(most, Math.abs(x));
       }
     }
     console.log(bike.id, pipe.id, (20 * Math.log10(most)).toFixed(1));

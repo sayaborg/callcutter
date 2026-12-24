@@ -54,11 +54,8 @@ export class Inlet {
     return this.cells[this.cells.length - 1]!;
   }
 
-  /**
-   * One sample: the throttle passes `share` of the bore, and its jet gives each unit of air that goes in `jet(suction)`
-   * of fuel, the suction being the throat's own.
-   */
-  step(share: number, jet: (suction: number) => number): void {
+  /** One sample: the throttle passes `share` of the bore. */
+  step(share: number): void {
     const { cells, flows, from, each } = this;
     for (let i = 0; i < flows.length; i++) {
       const right = cells[i]!;
@@ -103,11 +100,6 @@ export class Inlet {
         let air = left ? left.air / left.M : 1;
         let fuel = left ? left.fuel / left.M : 0;
         if (!left && this.fog) ({ air, fuel } = this.fog.back(mass));
-        if (i === this.throttle) {
-          const mixed = Math.max(fuel, air * jet((gamma / 2) * (left ? T / left.P : 1) * (flow / share) ** 2));
-          const all = 1 + mixed - fuel;
-          [air, fuel] = [air / all, mixed / all];
-        }
         left?.lose(mass * T, T);
         right.gain(mass * T, T, air, fuel);
       } else {

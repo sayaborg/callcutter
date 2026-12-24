@@ -1,15 +1,13 @@
-import { xorshift } from './exhaust-waveguide.js';
+import { xorshift } from './xorshift.js';
 import { burnedShare, Flame, flameSpeed, HEAT, richness, STOICHIOMETRIC } from './flame.js';
 import { Film, Fog, Jet, jetPasses, STAYS } from './carburettor.js';
 import { Crevice } from './crevice.js';
 import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space, through } from './gas-law.js';
-import { GasTrain } from './gas-train.js';
 import { GasLine } from './gas-line.js';
 import { Inlet } from './inlet.js';
 import { camLift, CamValve } from './cam-valve.js';
 import { Stream } from './stream.js';
 import { TubeGas } from './tube-gas.js';
-import type { Trial } from './versions.js';
 import { Wall } from './wall.js';
 import { dries, Warmth } from './warmth.js';
 import { type Line, WoolTube } from './wool-tube.js';
@@ -38,7 +36,7 @@ export interface GasEngineFacts {
     /** `vacuum`: a butterfly and a slide the engine's draught lifts; `slide`: the cable lifts it; `injected`: a butterfly. */
     readonly kind: 'vacuum' | 'slide' | 'injected';
     readonly bore: number;
-    /** With `carb`: the main jet, m (`tools/jets.mjs`). */
+    /** A carburettor's main jet, m (`tools/jets.mjs`). */
     readonly jet?: number | undefined;
   };
   /** One throttle for every cylinder, into a plenum of `volume`; from there each breathes by a runner of its own. */
@@ -47,24 +45,16 @@ export interface GasEngineFacts {
   readonly exhaustCentre?: number | undefined;
   /** How far the idle screw holds the throttle open, of its whole area. */
   readonly idle: number;
-  /** Degrees before the top: at idle, and from `rpm` on. */
+  /** Degrees before the top: at idle, and from `rpm` on; between, a line from a fifth over the idle's speed. */
   readonly spark: { readonly idle: number; readonly full: number; readonly rpm: number };
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
   /** The red line, by which a four-stroke's valve springs were picked. */
   readonly redlineRpm: number;
-  /**
-   * For K to judge, none in the standard. `waves`: the inlets are pipes (`Inlet`), not a column and a space each, and every
-   * engine's first exhaust tube keeps its gas in order (`TubeGas`), not a two-stroke's alone. `heat`: every tube is as hot
-   * as its gas and the air around make it (`Wall`), not all at `TYPICAL.pipeWall`. `carb`: the fuel is what
-   * a main and a pilot jet pass (`Jet`), not a mixture given beforehand, and some lies on the inlet's walls (`Film`). `crevice`: gas hides about the
-   * pistons' rings (`Crevice`). `fine`: the tubes lose less of what is high to the coarseness of their samples.
-   */
-  readonly trials?: readonly Trial[] | undefined;
   /** For how many minutes it has stood since it ran, without end for a cold one: engine and exhaust have cooled, and warm as they run. */
   readonly stood?: number | undefined;
   /** What its starting device, pulled, adds to `idle`: a choke's fast idle cam, a starter circuit or an injected engine's air valve. */
   readonly fast?: number | undefined;
-  /** With `heat`: the tubes' steel, K, as minutes of calls leave it (`tools/walls.mjs`). */
+  /** The tubes' steel, primaries first, K, as minutes of calls leave it (`tools/walls.mjs`). */
   readonly walls?: readonly number[] | undefined;
   /** The milder cams below a speed, on an engine that has two of each; without `inlet` the exhaust's alone. */
   readonly lowCam?:
@@ -95,19 +85,21 @@ export const TYPICAL = Object.freeze({
   throw: 0.25,
   /** The middle of a four-stroke's exhaust opening, degrees after the firing top. */
   exhaustCentre: 252.5,
-  /** The mixture a carburettor is jetted for, and how high its jet stands over the fuel, as a pressure over outside's. */
+  /** The mixture an engine is jetted or metered for, over the one that burns whole. */
   mixture: 1.15,
-  fuelLift: (740 * 9.81 * 0.02) / AIR.pressure,
   /** A vacuum slide: the depression that floats it, and the vent its chamber breathes by over the diaphragm. */
   floats: 1500 / AIR.pressure,
   vent: (2 * 0.0025 ** 2) / 0.06 ** 2,
+  /** How much of its bore's height it leaves open at rest. */
+  rests: 0.1,
   /** Fanning's friction in a pipe. */
   friction: 0.006,
   /** A gas this hot lights a mixture it meets, K. */
   lights: 1000,
 });
 /**
- * Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square. It is a
+ * Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square, with the
+ * numbers x-engineer.org's page on mechanical efficiency gives them for a petrol engine. It is a
  * four-stroke's. A two-stroke's crank on rollers alone has less (Blair: 3150 Pa over the piston's mean m/s), but with
  * the clutch pulled that crank also drags the primary gears, the clutch's oil and the generator, of which no measured
  * values were found: by Blair's alone the revs take twice as long to fall. So it stands for the whole, an estimate.
@@ -123,10 +115,10 @@ export const portShare = (ratio: number): number => Math.min(0.467 + 0.15 * rati
  * middle of the 5 to 10 that measurements bracket (arXiv 1812.11063). Slower than that the friction follows the flow.
  */
 const EDDIES = 7.5;
-/** Lighthill's constant of a jet's noise: the power it radiates over rho U^8 D^2 / c^5. */
+/** Lighthill's constant of a jet's noise: the power it radiates over (rho^2 / rho0) U^8 D^2 / c0^5, the jet's rho and the air's. */
 const JET = 6e-5;
 
-/** Chosen by K's ear, none measured: the feel under the bars, and how long what lights in the pipe burns. */
+/** None measured: the first two by K's ear, the rest the bars' and the starter's feel. */
 export const DRIVE = Object.freeze({
   /** Every engine's estimated inertia is multiplied by this: by the estimate alone revs came and went too quickly. */
   weight: 2,
@@ -137,37 +129,34 @@ export const DRIVE = Object.freeze({
   crankSeconds: 0.45,
   /** The starter still helps this long after the first spark, should the engine fall below its speed. */
   catchSeconds: 1.5,
-  stallRpm: 250,
 });
-/** A vacuum slide at rest leaves this much of its bore's height open. */
-const LEAST_SLIDE = 0.1;
 const RADIANS = Math.PI / 30;
 const TURN = 2 * Math.PI;
 const { gamma } = AIR;
 
 interface Cylinder {
   readonly gas: Space;
+  readonly inlet: Inlet;
+  /** The inlet's last piece, which the engine empties. */
   readonly runner: Space;
-  readonly inlet: Inlet | null;
-  readonly carb: { readonly main: Jet; readonly film: Film; readonly fog: Fog; due: number } | null;
-  readonly crevice: Crevice | null;
+  readonly main: Jet;
+  readonly film: Film;
+  /** Fuel an injector has given to air that the engine then blew back. */
+  due: number;
+  readonly crevice: Crevice;
   readonly flame: Flame;
   /** Crank radians this cylinder is ahead of the engine. */
   readonly offset: number;
   readonly down: Line;
   readonly up: Line;
-  readonly stream: Stream;
+  readonly stream: TubeGas;
   readonly area: number;
   readonly junction: number;
   readonly crankcase: Space | null;
-  readonly train: GasTrain | TubeGas | null;
   /** The inlet's and the exhaust's, where they can leave their cams. */
   readonly valves: readonly [CamValve, CamValve] | null;
   slide: number;
-  /** The inlet's column of air, a Mach number. */
-  column: number;
   angle: number;
-  swept: number;
   peak: number;
   lastPeak: number;
   arriving: number;
@@ -260,8 +249,6 @@ export class GasEngine {
   private readonly plenum: Space | null;
   /** From the outside through the one throttle into the plenum. */
   private readonly trunk: Inlet | null = null;
-  /** So great that nothing changes it. */
-  private readonly outside = new Space(1e6);
   private readonly lines: { readonly line: Line; readonly stream: Stream }[] = [];
   private readonly dt: number;
   private readonly period: number;
@@ -274,7 +261,7 @@ export class GasEngine {
   private readonly streams: Stream[] = [];
   /** What lies unburned in the pipe, and the burning of it. */
   readonly pocket: Space;
-  /** With `heat`, the tubes' steel, as the tubes stand: primaries, then pipes. */
+  /** The tubes' steel, as the tubes stand: primaries, then pipes. */
   readonly walls: Wall[] = [];
   private sinceWalls = 0;
   /** How often the pipe has lit. */
@@ -300,7 +287,6 @@ export class GasEngine {
     this.bore = Math.sqrt((4 * this.piston) / Math.PI);
     this.low = facts.lowCam !== undefined;
     this.plenum = facts.manifold ? new Space(facts.manifold.volume) : null;
-    const tried = (trial: Trial) => facts.trials?.includes(trial) ?? false;
     const { primaries, pipes } = sound.exhaust;
     const tubes = [...primaries.map((one) => ({ ...one, from: null, wool: undefined })), ...pipes];
     const volume = tubes.reduce((sum, { length, diameter }) => sum + (Math.PI / 4) * diameter ** 2 * length, 0);
@@ -317,25 +303,23 @@ export class GasEngine {
     const lines = (tube: { length: number; diameter: number; from?: number | null; to: number | null; wool?: number | undefined }) => {
       const { diameter, wool } = tube;
       const length = tube.length + added(tube.from ?? null, diameter) + added(tube.to, diameter);
-      const line = () => new GasLine({ length, diameter }, rate, tried('fine'));
-      const made = wool ? new WoolTube({ length, diameter, wool }, rate, tried('fine')) : { down: line(), up: line() };
+      const line = () => new GasLine({ length, diameter }, rate);
+      const made = wool ? new WoolTube({ length, diameter, wool }, rate) : { down: line(), up: line() };
       const wide = diameter - 2 * (wool ?? 0);
       // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
-      const kelvin = (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
+      const kelvin = facts.walls?.[this.streams.length] ?? TYPICAL.pipeWall;
       const blown = past(tube);
       if (blown) {
         this.lines.push({ line: made.down, stream: blown }, { line: made.up, stream: blown });
         return { ...made, stream: blown };
       }
-      const stream = new (tried('waves') && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
+      const stream = new (tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
       this.streams.push(stream);
-      if (tried('heat')) {
-        const wall = new Wall(stream, tube, kelvin);
-        this.walls.push(wall);
-        if (facts.stood) wall.stand(facts.stood);
-      } else if (facts.stood) stream.rest(1);
+      const wall = new Wall(stream, tube, kelvin);
+      this.walls.push(wall);
+      if (facts.stood) wall.stand(facts.stood);
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
       return { ...made, stream };
     };
@@ -353,7 +337,7 @@ export class GasEngine {
     const primed = TYPICAL.mixture / STOICHIOMETRIC;
     const { bore } = facts.throttle;
     const { runner, column, friction } = TYPICAL;
-    if (this.plenum && tried('waves')) this.trunk = new Inlet(null, { bore, before: column - runner, behind: runner, friction }, this.plenum, rate);
+    if (this.plenum) this.trunk = new Inlet(null, { bore, before: column - runner, behind: runner, friction }, this.plenum, rate);
     const opens = this.middle() - (this.valve().open * this.period) / 2;
     this.cylinders = primaries.map((primary, i) => {
       const { down, up, stream } = lines(primary);
@@ -362,37 +346,33 @@ export class GasEngine {
       const angle = this.wrap(offset);
       const [V] = this.volume(angle);
       const { crankcase, manifold } = facts;
-      const carb = tried('carb') ? { main: new Jet(this.dt), film: new Film(), fog: new Fog(), due: 0 } : null;
-      const inlet = !tried('waves')
-        ? null
-        : manifold
-          ? new Inlet(this.plenum, { bore: manifold.diameter, before: 0, behind: manifold.length ?? column, friction }, null, rate, primed)
-          : new Inlet(null, { bore, before: column - runner, behind: runner, friction }, null, rate, primed, carb?.fog);
+      const inlet = manifold
+        ? new Inlet(this.plenum, { bore: manifold.diameter, before: 0, behind: manifold.length ?? column, friction }, null, rate, primed)
+        : new Inlet(null, { bore, before: column - runner, behind: runner, friction }, null, rate, primed, new Fog());
       return {
         gas: new RealSpace(V),
         inlet,
-        runner: inlet?.end ?? new Space((Math.PI / 4) * (facts.manifold?.diameter ?? facts.throttle.bore) ** 2 * TYPICAL.runner, primed),
-        carb,
-        crevice: tried('crevice') ? new Crevice(TYPICAL.crevice * this.clearance, TYPICAL.cylinderWall / AIR.kelvin) : null,
+        runner: inlet.end,
+        main: new Jet(this.dt),
+        film: new Film(),
+        due: 0,
+        crevice: new Crevice(TYPICAL.crevice * this.clearance),
         flame: new Flame(() => (this.seed = xorshift(this.seed)) / 2147483648),
         offset,
         down,
         up,
-        stream,
+        stream: stream as TubeGas,
         area: (Math.PI / 4) * primary.diameter ** 2,
         junction: primary.to,
         crankcase: crankcase ? new Space(this.swept / (crankcase.compression - 1) + this.swept - (V - this.clearance), primed) : null,
-        train: stream instanceof TubeGas ? stream : this.twoStroke ? new GasTrain((Math.PI / 4) * primary.diameter ** 2 * primary.length) : null,
         valves: this.twoStroke
           ? null
           : [
               new CamValve(facts.redlineRpm * RADIANS, (facts.inlet.open * Math.PI) / 180),
               new CamValve(facts.redlineRpm * RADIANS, sound.exhaust.valve.open * this.period),
             ],
-        slide: LEAST_SLIDE,
-        column: 0,
+        slide: TYPICAL.rests,
         angle,
-        swept: V,
         peak: 1,
         lastPeak: 1,
         arriving: 0,
@@ -510,47 +490,6 @@ export class GasEngine {
   }
 
   /**
-   * The throttle: the column of air from the bell to the runner, which has weight and so goes on when the draught
-   * ends. What drives it is spent on speeding it up and on the throat: the law of a tube's end, no faster than choked.
-   * With a manifold the column is a runner's, from the plenum, and its throat is the whole of it.
-   */
-  private breathe(cylinder: Cylinder): void {
-    if (cylinder.inlet) {
-      this.draw(cylinder, cylinder.inlet);
-      return;
-    }
-    const { runner } = cylinder;
-    const { plenum } = this;
-    const { kind } = this.facts.throttle;
-    const bore = this.facts.manifold?.diameter ?? this.facts.throttle.bore;
-    const whole = (Math.PI / 4) * bore * bore;
-    const share = Math.min(1, plenum ? 1 : (TYPICAL.bore * this.throttleArea(cylinder)) / whole);
-    const each = whole * AIR.sound * this.dt;
-    const weighs = (gamma * TYPICAL.column) / (AIR.sound * this.dt);
-    const from = plenum ?? this.outside;
-    const drop = from.P - runner.P;
-    const m = endFlow(drop + weighs * cylinder.column, weighs + (gamma * each) / runner.V, gamma / (share * share));
-    const T = runner.T;
-    const most = CHOKED * share * (m > 0 ? 1 : runner.P * Math.sqrt(T));
-    cylinder.column = Math.max(-most, Math.min(most, m));
-    const q = cylinder.column * each;
-    // The jet stands in the throat, whose stream draws the fuel up to it and through it, both by Bernoulli.
-    const suction = (gamma / 2) * (cylinder.column / share) ** 2;
-    if (q < 0) {
-      if (plenum) plenum.gain(-q, T, runner.air / runner.M, runner.fuel / runner.M);
-      runner.lose(-q, T);
-      return;
-    }
-    const lifted = this.lifted(cylinder, suction);
-    const air = from.air / from.M;
-    const fuel = Math.max(from.fuel / from.M, (air * TYPICAL.mixture * lifted) / STOICHIOMETRIC);
-    const all = 1 + fuel - from.fuel / from.M;
-    runner.gain(q, from.T, air / all, fuel / all);
-    if (plenum) plenum.lose(q, from.T);
-    if (kind === 'vacuum') this.lift(cylinder, cylinder.column);
-  }
-
-  /**
    * The fuel falls `into` the inlet, whichever way the throat's `flow` goes, over the outside's sound speed. The main jet
    * stands under the slide, whose needle shuts it when the slide rests and bares as much of it as the slide does of the
    * bore. What the slide leaves open at rest is the pilot's, screwed to give the air that goes in there its mixture. An
@@ -560,17 +499,16 @@ export class GasEngine {
     const { throttle, manifold } = this.facts;
     const { idles } = this;
     const { kind, bore, jet = 0 } = throttle;
-    const { carb, runner } = cylinder;
-    const { main, film } = carb!;
+    const { main, film, runner } = cylinder;
     const rich = ((Math.PI / 4) * (manifold?.diameter ?? bore) ** 2 * AIR.sound * TYPICAL.mixture) / STOICHIOMETRIC;
     let fuel: number;
     if (kind === 'injected') {
-      const due = carb!.due + rich * flow;
+      const due = cylinder.due + rich * flow;
       fuel = Math.max(0, due);
-      carb!.due = due - fuel;
+      cylinder.due = due - fuel;
     } else {
       const vacuum = kind === 'vacuum';
-      const rests = vacuum ? segment(LEAST_SLIDE) : idles;
+      const rests = vacuum ? segment(TYPICAL.rests) : idles;
       const open = vacuum ? segment(cylinder.slide) : Math.min(1, idles + segment(this.throttle));
       const suction = (gamma / 2) * (flow / (TYPICAL.bore * open)) ** 2;
       // The starting device's share is rich enough to make up for what a dry wall keeps: an estimate.
@@ -580,23 +518,13 @@ export class GasEngine {
     film.step(fuel * this.dt, into, runner, this.drying.share);
   }
 
-  /** The share of its mixture that the throat's `suction` draws from the jet; with `carb`, the jet sprays by itself. */
-  private lifted({ carb }: Cylinder, suction: number): number {
-    if (carb) return 0;
-    if (this.facts.throttle.kind === 'injected') return 1;
-    return Math.sqrt(Math.max(0, 1 - TYPICAL.fuelLift / Math.max(suction, 1e-9)));
-  }
-
-  /** A sample of the inlet as a pipe. The jet stands in the throat, whose stream draws the fuel up to it and through it. */
-  private draw(cylinder: Cylinder, inlet: Inlet): void {
+  /** A sample of an inlet, and of the fuel it is given; the trunk before a plenum gets none. */
+  private breathe(cylinder: Cylinder, inlet: Inlet): void {
     const { kind, bore } = this.facts.throttle;
-    const share = Math.min(1, (TYPICAL.bore * this.throttleArea(cylinder)) / ((Math.PI / 4) * bore * bore));
-    const rich = TYPICAL.mixture / STOICHIOMETRIC;
-    inlet.step(share, (suction) => rich * this.lifted(cylinder, suction));
-    if (cylinder.carb && inlet !== this.trunk) {
-      const at = Math.max(0, inlet.throttle);
-      this.spray(cylinder, inlet.flows[at]!, inlet.cells[at]!);
-    }
+    inlet.step(Math.min(1, (TYPICAL.bore * this.throttleArea(cylinder)) / ((Math.PI / 4) * bore * bore)));
+    if (inlet === this.trunk) return;
+    const at = Math.max(0, inlet.throttle);
+    this.spray(cylinder, inlet.flows[at]!, inlet.cells[at]!);
     if (kind === 'vacuum') this.lift(cylinder, inlet.flows[inlet.throttle]!);
   }
 
@@ -607,7 +535,7 @@ export class GasEngine {
     const speed = flow / (TYPICAL.bore * segment(cylinder.slide));
     const over = (gamma * speed * speed) / 2 - TYPICAL.floats;
     const vent = AIR.sound * Math.sqrt((2 * Math.abs(over)) / gamma) * Math.sign(over);
-    cylinder.slide = Math.max(LEAST_SLIDE, Math.min(1, cylinder.slide + (vent * TYPICAL.vent * this.dt) / this.facts.throttle.bore));
+    cylinder.slide = Math.max(TYPICAL.rests, Math.min(1, cylinder.slide + (vent * TYPICAL.vent * this.dt) / this.facts.throttle.bore));
   }
 
   /** Gas between two spaces by a throat of `area`: a port, or a valve, a reed among them. */
@@ -642,8 +570,7 @@ export class GasEngine {
     const each = stream.c * area * this.dt;
     const throat = CHOKED * share * area * this.dt * AIR.sound;
     const out = gas.P >= behind;
-    const { train } = cylinder;
-    const T = out ? gas.T : (train?.topT(stream.T) ?? stream.T);
+    const T = out ? gas.T : stream.topT(stream.T);
     const C = throat * Math.sqrt(T);
     const b = criticalRatio(out ? headIntoTube(share) : headOutOfTube(share));
     const give = gas.gamma / gas.V;
@@ -667,22 +594,11 @@ export class GasEngine {
     cylinder.leaving = w + m;
     if (out) {
       q = Math.min(q, 0.5 * gas.M * T);
-      const { air: fresh, fuel: rich } = gas;
-      const air = fresh / gas.M;
-      const fuel = rich / gas.M;
+      const { air, fuel, M } = gas;
       gas.lose(q, T);
-      if (train) train.push(q, T, air, fuel, pocket);
-      else {
-        pocket.M += q / T;
-        pocket.air += (q / T) * air;
-        pocket.fuel += (q / T) * fuel;
-      }
+      stream.push(q, T, air / M, fuel / M, pocket);
       if (T * AIR.kelvin > TYPICAL.lights && this.flashAge === Infinity) this.light(cylinder);
-    } else if (train) train.draw(-q, gas, pocket, stream.T);
-    else {
-      gas.gain(-q, T, pocket.air / pocket.M, pocket.fuel / pocket.M);
-      pocket.shed(-q / T);
-    }
+    } else stream.draw(-q, gas, pocket, stream.T);
     stream.gain(q, q / T);
   }
 
@@ -757,7 +673,7 @@ export class GasEngine {
     }
 
     // Breathing, from the throttle to the tube.
-    this.breathe(cylinder);
+    this.breathe(cylinder, cylinder.inlet);
     const inlet = (this.low && facts.lowCam?.inlet) || facts.inlet;
     const inletArea = (Math.PI / 4) * inlet.diameter ** 2;
     const lifted = this.aperture(angle, (inlet.centre * Math.PI) / 180, (inlet.open * Math.PI) / 180, down);
@@ -766,7 +682,7 @@ export class GasEngine {
       const { open } = facts.crankcase;
       const throttle = (Math.PI / 4) * facts.throttle.bore ** 2;
       if (open === null) {
-        if (runner.P > crankcase.P) this.pass(runner, crankcase, throttle);
+        this.pass(runner, crankcase, throttle, false, true);
       } else {
         // The skirt uncovers the inlet as it rises.
         const [, whole] = this.volume(0);
@@ -776,7 +692,7 @@ export class GasEngine {
       this.pass(crankcase, gas, inletArea * opens, true);
     } else this.pass(runner, gas, inletArea * opens);
     this.exhale(cylinder, exhaust);
-    cylinder.crevice?.step(gas);
+    cylinder.crevice.step(gas, this.cylinderWall / AIR.kelvin);
     this.cool(cylinder, exhaust === 0 && opens === 0);
     return work * AIR.pressure;
   }
@@ -844,10 +760,7 @@ export class GasEngine {
     if (limiter && this.cutLeft <= 0 && this.rpm >= limiter.rpm) this.cutLeft = limiter.cutSeconds;
     this.cut = this.cutLeft > 0;
     for (const cylinder of this.cylinders) cylinder.arriving = cylinder.up.read();
-    // A throttle's own share of its bore passes, where `pass` counts a valve's.
-    if (this.trunk) this.draw(this.cylinders[0]!, this.trunk);
-    else if (this.plenum)
-      this.pass(this.outside, this.plenum, (this.throttleArea(this.cylinders[0]!) * TYPICAL.bore) / TYPICAL.valve);
+    if (this.trunk) this.breathe(this.cylinders[0]!, this.trunk);
     let work = 0;
     let peak = 0;
     for (const cylinder of this.cylinders) {
@@ -873,11 +786,8 @@ export class GasEngine {
       // Work over the sample is the change of the crank's energy.
       const lost = (rubbing + drag) * turned;
       this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * (work - lost)) / (facts.inertia * this.weight)));
-      if (this.rpm < DRIVE.stallRpm) {
-        if (this.state === 'running') this.state = 'stopped';
-        this.omega *= 1 - Math.min(1, 20 * dt);
-        if (this.rpm < 5) this.omega = 0;
-      }
+      // The last of its swing did not carry it over the next squeeze.
+      if (this.omega === 0) this.state = 'stopped';
     }
 
     // The pipe's gas.
@@ -901,22 +811,25 @@ export class GasEngine {
       if (pipe.to !== null) continue;
       const w = pipe.down.read();
       const { stream } = pipe;
-      // The outside pushes back as a mouth's radiation does: one pole at ka = 1, by the bilinear rule, so that what is
-      // not radiated comes back whole. P = rest + give m.
-      const t = (stream.c * dt) / pipe.diameter;
+      // Outside there is cold air, which the gas must push as fast as it comes, however thin it is itself: `u` is its
+      // speed over that air's sound. The air pushes back as a mouth's radiation does, by one pole at ka = 1 and the
+      // bilinear rule, so that what is not radiated comes back whole: P = give (u + rest).
+      const thin = stream.c / AIR.sound;
+      const t = (AIR.sound * dt) / pipe.diameter;
       const give = 1 / (1 + 2 * t);
-      const d = 2 * w - this.drag(pipe.rub, pipe.flow, pipe.stream) - give * pipe.rest;
-      const m = Math.max(-sonic(w, -1), Math.min(sonic(w, 1), endFlow(d, 1 + give, d > 0 ? 0 : 1)));
+      const d = 2 * w - this.drag(pipe.rub, pipe.flow, stream) - give * pipe.rest;
+      const m = Math.max(-sonic(w, -1), Math.min(sonic(w, 1), endFlow(d, 1 + give * thin, d > 0 ? 0 : 1)));
       pipe.flow = m;
-      const P = give * (m + pipe.rest);
-      pipe.rest = -m + (1 - 2 * t) * P;
+      const u = thin * m;
+      const P = give * (u + pipe.rest);
+      pipe.rest = -u + (1 - 2 * t) * P;
       pipe.up.write(w - m);
       stream.moved += Math.abs(m) * stream.c * dt * (Math.PI / 4) * pipe.diameter ** 2;
-      // A jet's own noise, by Lighthill's eighth power, its middle at St = 0.2.
+      // A jet's own noise, by Lighthill's eighth power, its middle at St = 0.2; thin gas has the less of it.
       this.seed = xorshift(this.seed);
-      const fast = Math.min(1, (TURN * 0.2 * Math.abs(m) * stream.c * dt) / pipe.diameter);
+      const fast = Math.min(1, (TURN * 0.2 * Math.abs(u) * AIR.sound * dt) / pipe.diameter);
       pipe.noise += fast * (this.seed / 2147483648 - pipe.noise);
-      const loud = 4 * Math.sqrt(JET / (2 * TURN)) * m ** 4 * Math.sqrt((3 * (2 - fast)) / Math.max(fast, 1e-6));
+      const loud = 4 * Math.sqrt(JET / (2 * TURN)) * (u * m) ** 2 * Math.sqrt((3 * (2 - fast)) / Math.max(fast, 1e-6));
       heard += pipe.diameter * (P + loud * pipe.noise);
     }
     for (const cylinder of this.cylinders) cylinder.down.write(cylinder.leaving);
@@ -949,7 +862,7 @@ export class GasEngine {
       if (!(stream instanceof TubeGas)) held += stream.volume / stream.T;
     }
     for (const { stream, junction } of this.cylinders)
-      if (stream instanceof TubeGas) stream.fill(pocket, this.junctions[junction]!.ends.find(({ far }) => !far)!.stream.T);
+      stream.fill(pocket, this.junctions[junction]!.ends.find(({ far }) => !far)!.stream.T);
     for (const { line, stream } of this.lines) line.tune(stream.c);
     // Steel warms over seconds: a hundredth of one is no step that could be heard.
     this.sinceWalls += this.dt;

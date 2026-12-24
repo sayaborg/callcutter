@@ -1,6 +1,5 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { compileEngineSound } from '../src/engine-sound.js';
-import { VERSIONS } from '../src/versions.js';
 import { compileVehicleEngineSound } from '../src/vehicle-engine-sound.js';
 
 const ENGINES = new URL('../engines/', import.meta.url);
@@ -34,10 +33,5 @@ export async function loadBikes() {
   );
 }
 
-/** The facts with the idle screw where `pipe` needs it; `version` is one of `VERSIONS`. */
-export const gasFacts = ({ facts }, pipe, version = '') => ({
-  ...facts,
-  trials: VERSIONS[version],
-  idle: (version ? pipe.versions?.[version] : pipe)?.idle,
-  walls: pipe.walls,
-});
+/** The facts with `pipe` on: where the idle screw needs to stand, and how hot its steel is. */
+export const gasFacts = ({ facts }, { idle, walls }) => ({ ...facts, idle, walls });

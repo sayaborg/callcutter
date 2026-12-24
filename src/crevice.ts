@@ -11,23 +11,22 @@ export class Crevice {
   private M: number;
   private air = 0;
   private fuel = 0;
-  private readonly room: number;
-  /** Of a volume `V`, at the walls' temperature `T`. */
-  constructor(V: number, private readonly T: number) {
-    this.room = V / T;
-    this.M = this.room;
+  /** Of a volume `V`, full of the outside's air. */
+  constructor(private readonly V: number) {
+    this.M = V;
   }
-  step(gas: Space): void {
-    const comes = gas.P * this.room - this.M;
+  /** A sample beside `gas`, its walls at `T`. */
+  step(gas: Space, T: number): void {
+    const comes = (gas.P * this.V) / T - this.M;
     if (comes === 0) return;
     const { M, air: ofAir, fuel: ofFuel } = comes > 0 ? gas : { M: this.M, air: this.air, fuel: this.fuel };
     const air = (ofAir / M) * comes;
     const fuel = (ofFuel / M) * comes;
     if (comes > 0) {
-      const { T } = gas;
-      gas.lose(comes * T, T);
+      const { T: hot } = gas;
+      gas.lose(comes * hot, hot);
     } else {
-      gas.gain(-comes * this.T, this.T, air / comes, fuel / comes);
+      gas.gain(-comes * T, T, air / comes, fuel / comes);
       if (gas.T * AIR.kelvin > OXIDIZES) {
         const burns = Math.min(-air, -fuel * STOICHIOMETRIC);
         gas.burn(HEAT * burns, burns, burns / STOICHIOMETRIC);

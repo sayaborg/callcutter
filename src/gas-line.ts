@@ -42,11 +42,9 @@ export class GasLine {
   private readonly weights: Float64Array;
   private readonly states = new Float64Array(4);
 
-  /** `fine`: what lies between two samples is read on a cubic, not on a straight line. */
   constructor(
     { length, diameter }: { length: number; diameter: number },
     rate: number,
-    private readonly fine = false,
   ) {
     this.N = Math.max(1, (length * rate) / ACOUSTICS.waveSpeed);
     this.k = STEEPENING * this.N;
@@ -99,7 +97,7 @@ export class GasLine {
     const { w, sent, mask, k, n } = this;
     const value = (j: number) => w[j & mask]!;
     const straight = value(i) + x * (value(i + 1) - value(i));
-    if (!this.fine || i < 1 || i + 2 >= n || i - 1 <= n - mask) return straight;
+    if (i < 1 || i + 2 >= n || i - 1 <= n - mask) return straight;
     // The four must arrive in the order they were sent: beside a shock, some never do.
     const due = (j: number) => sent[j & mask]! - linear - k * value(j);
     if (due(i - 1) >= due(i) || due(i + 1) >= due(i + 2)) return straight;

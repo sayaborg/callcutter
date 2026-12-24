@@ -1,6 +1,6 @@
 // Holds each engine at one speed after another with the throttle open, as a dynamometer does, and prints its torque and
 // power beside the published peaks (engines/bikes/). It writes nothing.
-//  node --import tsx tools/dyno.mjs [--version=ID] [--pipe=ID] [bike ...]
+//  node --import tsx tools/dyno.mjs [--pipe=ID] [bike ...]
 import { GasEngine } from '../src/gas-engine.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
@@ -8,7 +8,6 @@ const RATE = 24000;
 /** The metric horsepower the makers publish, W. */
 const PS = 735.5;
 const wanted = process.argv.find((word) => word.startsWith('--pipe='))?.slice(7) ?? 'STOCK';
-const version = process.argv.find((word) => word.startsWith('--version='))?.slice(10) ?? '';
 const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 
 /** The torque at the crank held at `rpm`, N m. */
@@ -38,7 +37,7 @@ for (const bike of await loadBikes()) {
     const rpm = Math.round((redlineRpm * step) / 20);
     points.push({
       rpm,
-      torqueNewtonMeters: torque(pipe.sound, gasFacts(bike, pipe, version), rpm),
+      torqueNewtonMeters: torque(pipe.sound, gasFacts(bike, pipe), rpm),
     });
   }
   const best = {

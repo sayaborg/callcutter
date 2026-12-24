@@ -9,6 +9,7 @@ export interface Line {
   tune(c: number): void;
 }
 
+/** Pieces to a sample's way: for the layer's sake, whose springs are at the cuts. */
 const FINE = 2;
 /**
  * A pierced pipe in a layer of glass wool: a plane wave runs along the core, and all along it the gas pushes into the
@@ -19,8 +20,8 @@ const FINE = 2;
  * waves slow, weaken and return as it makes them.
  *
  * Its clock is the way sound has gone, as a `GasLine`'s is: the pieces are always as many, each a tick long, and the ticks
- * come faster as the gas warms. What enters and leaves between two ticks lies on the line between theirs. If
- * `fine`, there are `FINE` times as many pieces, for the layer's sake, and what enters lies on a cubic.
+ * come faster as the gas warms. What enters between two samples lies on a cubic, what leaves between two ticks
+ * on the line between theirs.
  */
 export class WoolTube {
   readonly down: Line;
@@ -43,8 +44,6 @@ export class WoolTube {
   /** What has come out at each end, by its tick; and what went in last. */
   private readonly downs = new Float64Array(32);
   private readonly ups = new Float64Array(32);
-  /** Ticks to a sample, in gas of the reference sound speed. */
-  private readonly fast: number;
   private inDown = 0;
   /** The last four samples that came in at each end, the latest last. */
   private readonly inDowns = new Float64Array(4);
@@ -53,18 +52,16 @@ export class WoolTube {
   constructor(
     { length, diameter, wool }: { length: number; diameter: number; wool: number },
     rate: number,
-    private readonly fine = false,
   ) {
     this.length = length;
     this.core = diameter / 2 - wool;
     // The layer is a ring: more gas stands behind each piece of the core than behind a flat wall.
     const depth = wool * (1 + wool / (2 * this.core));
     this.resistance = (WOOL.resistivity * wool) / 3;
-    this.fast = fine ? FINE : 1;
-    // A tick is known when the sample after it has come, or for a cubic the one after that, and until it is read the clock
+    // A tick is known when two samples after it have come, and until it is read the clock
     // may go on by twice its usual pace: that much of the way is spent waiting.
-    const whole = (this.fast * length * rate) / ACOUSTICS.waveSpeed;
-    const waits = 1 + (fine ? 3 : 2) * this.fast;
+    const whole = (FINE * length * rate) / ACOUSTICS.waveSpeed;
+    const waits = 1 + 3 * FINE;
     const pieces = Math.max(2, Math.floor(whole) + 1 - waits);
     this.due = Math.max(waits, whole - pieces + 1);
     this.f = new Float64Array(pieces);
@@ -80,7 +77,7 @@ export class WoolTube {
   }
 
   private tune(c: number): void {
-    this.pace = this.fast * Math.min(2, c / ACOUSTICS.waveSpeed);
+    this.pace = FINE * Math.min(2, c / ACOUSTICS.waveSpeed);
     const cuts = this.f.length - 1;
     const G = ((2 * this.length) / (cuts * this.core)) * ((AIR.gamma * AIR.pressure) / (c * this.resistance));
     this.takes = G / (1 + (G / 2) * (1 + this.fills));
@@ -97,12 +94,12 @@ export class WoolTube {
 
   /** A sample passes, and with it the ticks that fall within it. */
   private pass(down: number, up: number): void {
-    const { inDowns, inUps, pace, now, fine } = this;
+    const { inDowns, inUps, pace, now } = this;
     inDowns.copyWithin(0, 1);
     inUps.copyWithin(0, 1);
     inDowns[3] = down;
     inUps[3] = up;
-    const lies = ([a, b, c, d]: Float64Array, x: number): number => (fine ? between(a!, b!, c!, d!, x) : c! + x * (d! - c!));
+    const lies = ([a, b, c, d]: Float64Array, x: number): number => between(a!, b!, c!, d!, x);
     while (this.ticks + 1 <= now) {
       this.ticks++;
       const share = 1 - (now - this.ticks) / pace;

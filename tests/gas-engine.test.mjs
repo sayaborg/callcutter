@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { flameSpeed, HEAT } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
-import { GasTrain } from '../src/gas-train.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
 import { Film, Fog, Jet } from '../src/carburettor.js';
 import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
 import { Ground } from '../src/ground.js';
-import { VERSIONS } from '../src/versions.js';
 import { Inlet } from '../src/inlet.js';
 import { TubeGas } from '../src/tube-gas.js';
+import { Upsampler } from '../src/upsampler.js';
 import { GasLine } from '../src/gas-line.js';
 import { Stream } from '../src/stream.js';
 import { Wall } from '../src/wall.js';
@@ -132,36 +131,16 @@ test('fresh gas scavenges a cylinder as the measured law of whole mixing has it 
   }
 });
 
-test("a port draws back what it let out last, and a tube's train loses nothing", () => {
-  const train = new GasTrain(1);
-  const rest = new Space(1);
-  const cylinder = new Space(1);
-  const mass = rest.M + cylinder.M;
-  const fresh = rest.air + cylinder.air;
-  for (let n = 0; n < 300; n++) train.push(0.01, 3, 0, 0, rest);
-  for (let n = 0; n < 20; n++) train.push(0.01, 1.5, 0.9, 0.1, rest);
-  const { air } = cylinder;
-  train.draw(0.15, cylinder, rest, 2);
-  assert.ok(Math.abs(cylinder.air - air - (0.15 / 1.5) * 0.9) < 1e-9);
-  train.draw(2, cylinder, rest, 2);
-  const sent = 3 / 3 + 0.2 / 1.5;
-  assert.ok(Math.abs(rest.M + cylinder.M - mass - sent) < 1e-9);
-  assert.ok(Math.abs(rest.air + cylinder.air - fresh - (0.2 / 1.5) * 0.9) < 1e-9);
-});
-
-// On their jets they give less, 0.43 to 0.6: README.
-const well = { trials: VERSIONS.heat };
-test('the two-strokes, every gulp of air given its mixture, give most of their published greatest torque, and idle and come back from blips', async () => {
+test('the two-strokes give the share of their published greatest torque that the README tells of, and idle and come back from blips', async () => {
   for (const [id, least] of [
-    // At four times the rate the waves lose less, and all three give 0.65 to 0.7.
-    ['GT380_1972', 0.6],
-    ['KH250_1976', 0.65],
-    ['RZ250_1980', 0.55],
+    ['GT380_1972', 0.4],
+    ['KH250_1976', 0.55],
+    ['RZ250_1980', 0.5],
   ]) {
     const { torqueCurve, idleRpm } = bikes.find((one) => one.id === id).engine;
     const most = Math.max(...torqueCurve.map(({ torqueNewtonMeters }) => torqueNewtonMeters));
     let best = 0;
-    for (const rpm of [5000, 5500, 6000, 6500, 7000, 7500]) best = Math.max(best, torque(mount(id, 'CHAMBER', RATE, well), rpm, 1));
+    for (const rpm of [5000, 5500, 6000, 6500, 7000, 7500]) best = Math.max(best, torque(mount(id, 'CHAMBER'), rpm, 1));
     assert.ok(best > least * most && best < 1.15 * most, `${id}: ${best} of ${most}`);
     const engine = mount(id, 'KING');
     engine.start();
@@ -410,7 +389,7 @@ test("an inlet pipe rings at a quarter wave, its mouth's end counted, and loses 
   inlet.end.P *= 1.001;
   const heard = [];
   for (let n = 0; n < rate / 4; n++) {
-    inlet.step(1, () => 0);
+    inlet.step(1);
     heard.push(inlet.end.P - 1);
   }
   const level = (hz) => {
@@ -438,7 +417,7 @@ test('between two shut ends an inlet pipe keeps its mass and its energy, hot gas
   const sum = (of) => all.reduce((total, space) => total + of(space), 0);
   const mass = sum(({ M }) => M);
   const energy = sum(({ P, V }) => P * V);
-  for (let n = 0; n < 24000; n++) inlet.step(1, () => 0);
+  for (let n = 0; n < 24000; n++) inlet.step(1);
   assert.ok(Math.abs(sum(({ M }) => M) / mass - 1) < 1e-9);
   assert.ok(Math.abs(sum(({ P, V }) => P * V) / energy - 1) < 1e-9);
   assert.ok(all.every(({ P }) => Math.abs(P - plenum.P) < 0.01));
@@ -599,6 +578,22 @@ test("cold oil rubs as its viscosity's root has it, and a cold inlet dries slowl
   assert.equal(warmth.share, 1);
   assert.ok(Math.abs(warmth.rubs - 1) < 1e-12);
   assert.ok(dries(303) === 1.4 && dries(293) > 1.4 && dries(363) === 0.39);
+});
+
+test('raised to the output\'s rate a tone stays what it was, with nothing beside it', () => {
+  for (const divisor of [2, 4]) {
+    const upsampler = new Upsampler(divisor);
+    const w = 0.8 * Math.PI;
+    const heard = [];
+    for (let n = 0; n < 400; n++) {
+      upsampler.push(Math.cos(w * n));
+      heard.push(...upsampler.ready);
+    }
+    // Of a tone of its pitch, and of no other, x[n - 1] + x[n + 1] = 2 cos(w) x[n].
+    for (let n = 200; n < heard.length - 1; n++)
+      assert.ok(Math.abs(heard[n - 1] + heard[n + 1] - 2 * Math.cos(w / divisor) * heard[n]) < 1e-3);
+    assert.ok(Math.max(...heard.slice(-200)) > 0.99);
+  }
 });
 
 test("the road gives a click back once, a millisecond later and weaker", () => {
