@@ -94,8 +94,8 @@ export const TYPICAL = Object.freeze({
   rests: 0.1,
   /** Fanning's friction in a pipe. */
   friction: 0.006,
-  /** What the rings' gaps leave open, m^2. */
-  leaks: 1e-7,
+  /** What the rings' gaps leave open, over the piston. */
+  leaks: 4e-5,
   /** A gas this hot lights a mixture it meets, K. */
   lights: 1000,
 });
@@ -120,6 +120,8 @@ const EDDIES = 7.5;
 /** Lighthill's constant of a jet's noise: the power it radiates over (rho^2 / rho0) U^8 D^2 / c0^5, the jet's rho and the air's. */
 const JET = 6e-5;
 
+/** The rider lets the starter's button go once the engine turns itself this much faster than its motor can. */
+const AWAY = 1.5;
 /** What turns a standing engine. No maker gives any of it: typical values. */
 export const STARTS = Object.freeze({
   /** An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank; its most, W to each m^3 swept. */
@@ -454,8 +456,8 @@ export class GasEngine {
     if (this.starter && this.key) {
       const { freeRpm, power } = STARTS.electric;
       const free = freeRpm * RADIANS;
-      if (omega >= free) this.starter = !this.caught;
-      else torque += ((4 * power * this.swept * this.cylinders.length) / free) * (1 - omega / free);
+      if (omega >= AWAY * free) this.starter = false;
+      else if (omega < free) torque += ((4 * power * this.swept * this.cylinders.length) / free) * (1 - omega / free);
     }
     if (this.pedal > 0) {
       const { push, fastest, way, turns } = STARTS.kick;
@@ -739,7 +741,7 @@ export class GasEngine {
       this.pass(crankcase, gas, inletArea * opens, true);
     } else this.pass(runner, gas, inletArea * opens);
     this.exhale(cylinder, exhaust);
-    this.pass(gas, crankcase ?? this.outside, TYPICAL.leaks);
+    this.pass(gas, crankcase ?? this.outside, TYPICAL.leaks * this.piston);
     cylinder.crevice.step(gas, this.cylinderWall / AIR.kelvin);
     this.cool(cylinder, exhaust === 0 && opens === 0);
     return work * AIR.pressure;

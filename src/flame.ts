@@ -3,6 +3,16 @@ import { AIR, type Space } from './gas-law.js';
 /** Petrol: the air it needs, and the heat a unit of outside air gives burning with it, over the outside's pressure. */
 export const STOICHIOMETRIC = 14.6;
 export const HEAT = (AIR.density * 44e6) / STOICHIOMETRIC / AIR.pressure;
+/**
+ * What each measure of fuel past that costs. It burns too, with oxygen taken from the rest, whose carbon and hydrogen then
+ * leave as CO and H2: some 540 kJ to the mole of oxygen they lack (566 and 484), 3.9 MJ to a kg of air for the 3.0 it brings.
+ */
+const EXCESS = (540e3 * 0.2095) / 0.02896 / (44e6 / STOICHIOMETRIC) - 1;
+/** The heat of `air` burning with `fuel`, over the outside's pressure. The CO and the hydrogen left stay counted as petrol. */
+export const heatOf = (air: number, fuel: number): number => {
+  const wants = fuel * STOICHIOMETRIC;
+  return HEAT * Math.max(0, Math.min(air, wants) - EXCESS * Math.max(0, wants - air));
+};
 
 /**
  * Petrol's laminar flame speed, m/s: Rhodes and Keck 1985 (SAE 850047), their dilution by burned gas as a mole fraction
@@ -117,7 +127,7 @@ export class Flame {
     this.burnt += step;
     const share = step / this.charge;
     const air = share * Math.min(this.air, this.fuel * STOICHIOMETRIC);
-    gas.burn(HEAT * air, air, share * Math.min(this.fuel, this.air / STOICHIOMETRIC));
+    gas.burn(heatOf(share * this.air, share * this.fuel), air, share * Math.min(this.fuel, this.air / STOICHIOMETRIC));
     if (this.burnt >= 0.999 * this.charge) this.burning = false;
   }
 }

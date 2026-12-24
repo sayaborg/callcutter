@@ -54,6 +54,7 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   (`src/flame.ts`), in gas that takes more heat the hotter it is (`src/real-space.ts`, Klein and Eriksson's); 3.5 % of the
   cylinder's least volume lies in the piston's crevices (`src/crevice.ts`; measured on a car engine), where the flame cannot
   follow;
+- a mixture too rich gives less heat, for the carbon and hydrogen its air cannot burn leave as CO and H2 (`heatOf`);
 - Woschni's heat loss, and Chen and Flynn's friction, which for the two-strokes is an estimate;
 - valves that leave their cams when they are turned too fast (`src/cam-valve.ts`), which ends a four-stroke's revs at about
   1.3 times its red line. An engine stalls when its last swing does not carry it over the next squeeze. It is started by what turns its crank: an
@@ -63,8 +64,8 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke
-bikes' greatest torque comes to 0.83 to 1.10 of the published and their greatest power to 0.86 to 1.17, the Civic's power to
-0.79, the KH250's and RZ250's to 0.46, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
+bikes' greatest torque comes to 0.82 to 1.07 of the published and their greatest power to 0.85 to 1.14, the Ape 50's to 1.25
+and 1.43, the Civic's power to 0.78, the KH250's and RZ250's to 0.45, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
 the published speed on most: low down these engines pull harder than real ones, which is one reason why they rev up so
 readily. The GT380's published jet is one of the two smallest beside those that `tools/jets.mjs` finds, so from 4,500 rpm on it
 runs at 0.75 to 0.8 of the fuel its air needs. No other guess at its inlet port or its crankcase mends that, and no jet is fitted to the power.

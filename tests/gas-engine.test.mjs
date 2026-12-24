@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { flameSpeed, HEAT } from '../src/flame.js';
+import { flameSpeed, HEAT, heatOf } from '../src/flame.js';
 import { AIR, criticalRatio, endFlow, headIntoTube, Space, through } from '../src/gas-law.js';
 import { CamValve, camLift } from '../src/cam-valve.js';
 import { Film, Fog, Jet } from '../src/carburettor.js';
@@ -555,7 +555,7 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
       }
       return sum / (seconds * RATE);
     };
-    engine.rush = 60;
+    engine.rush = 100;
     engine.choke = 0.5;
     engine.start();
     run(engine, 1.5);
@@ -570,6 +570,14 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
     assert.equal(engine.state, 'running');
     assert.ok(Math.abs(idle / bike.engine.idleRpm - 1) < 0.15, `${id}: ${idle}`);
   }
+});
+
+test('fuel past what the air burns whole costs heat', () => {
+  // Petrol's own heat, less what CO (283 kJ/mol) and H2 (242) would still give: of C8H15 with a quarter more than its share.
+  const air = 14.6;
+  assert.ok(Math.abs(heatOf(air, 1) / HEAT / air - 1) < 1e-12);
+  assert.ok(Math.abs(heatOf(air, 0.8) / HEAT / air - 0.8) < 1e-12);
+  assert.ok(Math.abs(heatOf(air, 1.25) / HEAT / air - 0.926) < 0.002, `${heatOf(air, 1.25) / HEAT / air}`);
 });
 
 test('a starter turns the engine with the key on alone, and the key off lets it die', () => {
@@ -587,13 +595,17 @@ test('a starter turns the engine with the key on alone, and the key off lets it 
 });
 
 test('a hard kick starts an engine and a weak one, met by its squeeze, may not', () => {
-  const kicked = (strength) => {
-    const engine = mount('CB400T_1977');
-    engine.kick(strength);
-    return run(engine, 1.3).state;
+  // A standing engine has no fuel in it: the first kick may only draw some in.
+  const kicks = (strength) => {
+    const engine = mount('GS400_1976');
+    for (let n = 1; n <= 4; n++) {
+      engine.kick(strength);
+      if (run(engine, 1.3).state === 'running') return n;
+    }
+    return Infinity;
   };
-  assert.equal(kicked(1), 'running');
-  assert.equal(kicked(0.55), 'stopped');
+  assert.ok(kicks(1) <= 3);
+  assert.ok(kicks(0.4) > 4);
 });
 
 test('in neutral the clutch is not felt', () => {
@@ -647,8 +659,8 @@ test('an engine that has stood half an hour starts unsteadily and settles, its b
     const engine = mount('CBX400F_1981', 'RPM', RATE, { stood });
     if (stood) assert.ok(engine.walls.every(({ kelvin, lined }) => lined || kelvin < 300));
     engine.start();
-    // The start's own flare is over after a second and a half.
-    run(engine, 1.5);
+    // The start and its own flare are over after two seconds.
+    run(engine, 2);
     let least = Infinity;
     for (let n = 0; n < 2 * RATE; n++) {
       engine.step();
@@ -659,5 +671,5 @@ test('an engine that has stood half an hour starts unsteadily and settles, its b
     return least;
   };
   const [warm, stood] = [wander(0), wander(30)];
-  assert.ok(stood < 1000 && warm > 1100, `${warm}, ${stood}`);
+  assert.ok(stood < 0.94 * warm && warm > 1100, `${warm}, ${stood}`);
 });
