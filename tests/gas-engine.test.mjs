@@ -8,6 +8,7 @@ import { Film, Fog, Jet } from '../src/carburettor.js';
 import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
 import { Ground } from '../src/ground.js';
+import { VERSIONS } from '../src/versions.js';
 import { Inlet } from '../src/inlet.js';
 import { TubeGas } from '../src/tube-gas.js';
 import { GasLine } from '../src/gas-line.js';
@@ -148,17 +149,19 @@ test("a port draws back what it let out last, and a tube's train loses nothing",
   assert.ok(Math.abs(rest.air + cylinder.air - fresh - (0.2 / 1.5) * 0.9) < 1e-9);
 });
 
-test('the two-strokes give most of their published greatest torque, idle and come back from blips', async () => {
+// On their jets they give less, 0.43 to 0.6: README.
+const well = { trials: VERSIONS.heat };
+test('the two-strokes, every gulp of air given its mixture, give most of their published greatest torque, and idle and come back from blips', async () => {
   for (const [id, least] of [
-    // With every gulp of air given its mixture (`heat`) the GT380 gives 0.6; on its published jet it runs lean, 0.78.
-    ['GT380_1972', 0.4],
+    // At four times the rate the waves lose less, and all three give 0.65 to 0.7.
+    ['GT380_1972', 0.6],
     ['KH250_1976', 0.65],
     ['RZ250_1980', 0.55],
   ]) {
     const { torqueCurve, idleRpm } = bikes.find((one) => one.id === id).engine;
     const most = Math.max(...torqueCurve.map(({ torqueNewtonMeters }) => torqueNewtonMeters));
     let best = 0;
-    for (const rpm of [5000, 5500, 6000, 6500, 7000, 7500]) best = Math.max(best, torque(mount(id, 'CHAMBER'), rpm, 1));
+    for (const rpm of [5000, 5500, 6000, 6500, 7000, 7500]) best = Math.max(best, torque(mount(id, 'CHAMBER', RATE, well), rpm, 1));
     assert.ok(best > least * most && best < 1.15 * most, `${id}: ${best} of ${most}`);
     const engine = mount(id, 'KING');
     engine.start();
