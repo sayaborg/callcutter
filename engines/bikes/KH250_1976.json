@@ -47,6 +47,15 @@
       }
     ]
   },
+  "start": {
+    "electric": null,
+    "kick": {
+      "turns": null,
+      "lever": null,
+      "clutch": true
+    },
+    "note": "Kick alone, through the first gear and the clutch (Kawasaki's manual): it needs neutral and the clutch let in. The crank turns 0.1587 times the kick gear's teeth for each turn of the pedal's shaft; the teeth were not found."
+  },
   "inertia": {
     "value": 0.0067,
     "low": 0.0042,

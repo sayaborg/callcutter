@@ -19,6 +19,14 @@
       }
     ]
   },
+  "start": {
+    "electric": null,
+    "kick": {
+      "turns": null,
+      "lever": null
+    },
+    "note": "Kick alone. How often a stroke of the kick turns the crank and its lever's length were not found."
+  },
   "inertia": {
     "value": 0.0096,
     "low": 0.0061,

@@ -19,6 +19,13 @@
       }
     ]
   },
+  "start": {
+    "electric": {
+      "crankRpm": null
+    },
+    "kick": null,
+    "note": "Electric alone, on owners' word. How fast the starter turns the engine was not found."
+  },
   "inertia": {
     "value": 0.0031,
     "low": 0.002,

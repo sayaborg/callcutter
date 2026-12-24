@@ -59,6 +59,13 @@
       }
     ]
   },
+  "start": {
+    "electric": {
+      "crankRpm": null
+    },
+    "kick": null,
+    "note": "Electric, as cars are; no page was read for it. How fast the starter turns the engine was not found."
+  },
   "inertia": {
     "value": 0.1222,
     "low": 0.077,

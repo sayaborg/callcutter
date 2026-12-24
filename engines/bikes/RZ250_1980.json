@@ -19,6 +19,15 @@
       }
     ]
   },
+  "start": {
+    "electric": null,
+    "kick": {
+      "turns": null,
+      "lever": null,
+      "primary": true
+    },
+    "note": "Kick alone, on the primary gears: it works in gear too, the clutch pulled. How often a stroke of the kick turns the crank and its lever's length were not found."
+  },
   "inertia": {
     "value": 0.0062,
     "low": 0.0039,

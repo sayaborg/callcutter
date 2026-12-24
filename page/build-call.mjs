@@ -39,6 +39,7 @@ const data = ORDER.map((id) => {
     name: bike.name,
     kind: bike.kind,
     cooling: bike.cooling,
+    start: bike.start,
     facts: bike.facts,
     pipes: bike.pipes.map(({ id, name, sound, idle, walls, peak }) => ({ id, name, sound, idle, walls, peak })),
   };

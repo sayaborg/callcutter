@@ -22,7 +22,10 @@ npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
 `page/call-index.html` is the first prototype of the simulator: twelve motorcycles and a car (the Civic Type R), each with
-its pipes, played on two bars, the throttle and the half clutch. An engine dragged too slow by its clutch stalls. The ZX-25R
+its pipes, played on two bars, the throttle and the half clutch. The way to a
+call is a rider's: key on, the starter's button held or the kick (each vehicle has what the real one has, `start`), the clutch
+pulled, into second. A kick is as strong as its press is short, all of a foot's strength at 0.08 s. An engine dragged too slow
+by its clutch stalls. The ZX-25R
 and the Civic have their rev limiters; the others are given none.
 
 Its engine (`src/gas-engine.ts`) is one calculation of its gas, from the carburettors' mouths to the tail pipes. Nobody

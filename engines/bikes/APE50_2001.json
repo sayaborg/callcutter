@@ -19,6 +19,14 @@
       }
     ]
   },
+  "start": {
+    "electric": null,
+    "kick": {
+      "turns": null,
+      "lever": null
+    },
+    "note": "Kick alone (Honda). How often a stroke of the kick turns the crank and its lever's length were not found."
+  },
   "inertia": {
     "value": 0.0027,
     "low": 0.0017,
@@ -82,7 +90,7 @@
         342,
         674
       ],
-      "peak": 0.0000712
+      "peak": 7.12e-05
     }
   ]
 }

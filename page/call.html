@@ -26,20 +26,22 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
 .pipes input { position: absolute; opacity: 0; pointer-events: none; }
 .pipes label:has(:checked) { background: var(--white); color: var(--red); }
 .pipes label:focus-within, button:focus-visible, #bike:focus-visible, summary:focus-visible, .bar:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
-.dial { grid-area: dial; display: grid; grid-template: "heat rpm" 26px "face face" minmax(0, 1fr) "below below" 52px / 1fr 1fr; row-gap: 3px; min-height: 0; }
+.dial { grid-area: dial; display: grid; grid-template: "heat side rpm" 30px "face face face" minmax(0, 1fr) "below below below" 52px / auto minmax(0, 1fr) auto; gap: 3px 8px; min-height: 0; }
 .dial svg { grid-area: face; width: 100%; height: 100%; display: block; }
 .dial text { text-anchor: middle; }
 #rpm { grid-area: rpm; justify-self: end; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #rpm::after { content: " r/min"; font-size: 14px; }
-#starts { grid-area: below; place-self: center; display: flex; gap: 6px; }
-#starts button { border: 0; border-radius: 26px; min-height: 46px; padding: 0 9px; font: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
-#starts #start { padding: 0 14px; font-size: 15px; background: var(--blue); }
-#starts .stood { background: var(--deep); }
+#steps { grid-area: below; place-self: center; display: flex; gap: 6px; max-width: 100%; }
+#steps button { border: 0; border-radius: 12px; min-height: 46px; padding: 0 9px; font: inherit; font-weight: 700; font-size: 14px; line-height: 1.2; word-break: keep-all; color: var(--white); background: var(--deep); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#steps button[aria-pressed=true] { background: var(--white); color: var(--red); }
+#steps button.next { background: var(--blue); box-shadow: 0 0 0 2px var(--white); }
+#steps button:active { transform: translateY(2px); }
+#steps [hidden], #stood[hidden], #warm[hidden] { display: none; }
 #heat { grid-area: heat; display: flex; align-items: baseline; gap: 6px; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #heat span { font: 700 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
-#warm { grid-area: below; place-self: center; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-#warm input { width: 120px; height: 44px; accent-color: var(--white); }
-#starts[hidden], #warm[hidden] { display: none; }
+#stood { grid-area: side; place-self: center; min-height: 30px; max-width: 100%; font-size: 13px; font-weight: 700; }
+#warm { grid-area: side; place-self: center; display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 13px; font-weight: 700; white-space: nowrap; }
+#warm input { width: 90px; min-width: 40px; height: 30px; accent-color: var(--white); }
 .bar { position: relative; overflow: hidden; border-radius: 14px; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
 .bar i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; background: var(--white); }
 .bar b, .bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; mix-blend-mode: difference; }
@@ -55,8 +57,8 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
   header { justify-content: center; }
   .pipes { position: relative; flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
   .pipes label { flex: none; min-height: 40px; }
-  #starts { gap: 4px; }
-  #starts #start, #starts button { padding: 0 7px; font-size: 12px; }
+  #steps { gap: 4px; }
+  #steps button { padding: 0 5px; font-size: 13px; }
 }
 aside { background: var(--white); color: var(--ink); }
 aside div { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -65,6 +67,7 @@ aside label { display: flex; justify-content: space-between; gap: 12px; margin-t
 aside output { font: 600 19px/1.3 var(--num); }
 input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--red); }
 aside button { font: inherit; font-weight: 700; min-height: 44px; padding: 0 18px; border: 2px solid var(--red); border-radius: 22px; background: none; color: var(--red); cursor: pointer; }
+#hurried:empty { display: none; }
 select { font: inherit; min-height: 44px; padding: 0 8px; color: var(--ink); background: #fff; border: 1px solid #b9a9a6; border-radius: 8px; }
 aside p { margin: 14px 0 0; font-size: 15px; }
 #error:empty { display: none; }
@@ -80,8 +83,9 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <svg id="dial" role="img" aria-label="メーター"></svg>
     <output id="rpm">0</output>
     <div id="heat"><span id="cooling"></span><output id="warmth"></output></div>
-    <div id="starts"><button type="button" id="start">エンジンをかける</button><button type="button" class="stood" id="restart">30分置いてから</button><button type="button" class="stood" id="coldstart">冷えた状態から</button></div>
-    <div id="warm" hidden><output id="hurried"></output><label for="choke">チョーク</label><input type="range" id="choke" min="0" max="100" step="5"></div>
+    <select id="stood" aria-label="始動前のエンジン"><option value="">エンジンはそのまま</option><option value="0">暖まっている</option><option value="30">30分置いた後</option><option value="Infinity">冷えている</option></select>
+    <div id="steps" role="group" aria-label="始動とギア"><button type="button" id="key">キー</button><button type="button" id="starter">セル</button><button type="button" id="kick">キック</button><button type="button" id="lever">クラッチ</button><button type="button" id="gear">ギア</button></div>
+    <div id="warm" hidden><label for="choke">チョーク</label><input type="range" id="choke" min="0" max="100" step="5"><output id="hurried"></output></div>
   </section>
   <div class="bar" id="clutch" tabindex="0" role="slider" aria-label="半クラ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>半クラ</span></div>
   <div class="bar" id="throttle" tabindex="0" role="slider" aria-label="アクセル" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>アクセル</span></div>
@@ -101,7 +105,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <label>計算の負荷<output id="load">—</output></label>
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
-  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。エンジン始動は Enter。車両や管を替えると、エンジンはかけ直しになります。</p>
+  <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。Enter を押すたびに、キーオン、始動、クラッチを切る、2速に入れる、の順に進みます（セルはかかるまで押し続け、キックは1回ずつ）。キックは、短く鋭く押すほど強く踏み、弱いとかからないことがあります。クラッチのつながったまま2速に入れるとエンストします。後ろのブレーキをかけている想定なので、車体は動きません。車両や管を替えると、エンジンはかけ直しになります。</p>
   <p>音の強弱は計算したままなので、アイドリングは小さく鳴ります。3m離れて立ち、道路に返る音も一緒に聴く位置です。</p>
   <p>「純正」の消音器の中身は、RZ250（図面から）のほかは推定です。「純正 ウール入り」は、聴いて選んだ中身で、実車の再現ではありません。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
@@ -129,8 +133,8 @@ class CallCutter extends AudioWorkletProcessor {
 registerProcessor('callcutter', CallCutter);
 `;
 const $ = (id) => document.getElementById(id);
-const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, rush: 20 };
-let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0, warmth: null, choke: 0 }, ran = false;
+const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, divisor: 2, weight: CC.DRIVE.weight, lossScale: 1, rush: 20, key: false, gear: 0, stood: 0 };
+let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0, warmth: null, choke: 0 };
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
 // The vehicle's own instruments.
@@ -144,66 +148,122 @@ const drawDial = () => {
 const draw = () => {
   // An engine started warm stays so.
   const kelvin = shown.warmth ?? CC.WARM;
-  // Till the page has a key and gears: on while it is open, in neutral before the start and in second for the call.
   const running = shown.state === 'running';
-  dial.show($('dial'), { key: true, running, rpm: shown.rpm, kelvin, gear: running ? 2 : 0 });
+  dial.show($('dial'), { key: sent.key, running, rpm: shown.rpm, kelvin, gear: sent.gear });
   $('rpm').textContent = Math.round(shown.rpm / 10) * 10;
   $('load').textContent = Math.round(100 * shown.load) + '%';
-  if (shown.state === 'running') ran = true;
-  $('starts').hidden = shown.state !== 'stopped' || starting;
+  $('stood').hidden = sent.key || shown.state !== 'stopped';
+  if (running) $('stood').value = ''; // What was chosen has worn off.
   $('cooling').textContent = bike.cooling === 'water' ? '水温' : 'エンジン温度';
   $('warmth').textContent = Math.round(kelvin - 273) + '℃';
-  $('warm').hidden = shown.warmth === null || shown.state === 'stopped';
+  $('warm').hidden = shown.warmth === null || !sent.key;
   if (shown.warmth !== null) {
     // An injected engine lets its own air valve go.
     $('choke').disabled = bike.facts.throttle.kind === 'injected';
-    $('hurried').textContent = +$('rush').value > 1 ? '暖機' + $('rush').value + '倍速' : '';
+    $('hurried').textContent = +$('rush').value > 1 ? '暖機' + $('rush').value + '倍' : '';
     if (document.activeElement !== $('choke')) $('choke').value = 100 * shown.choke;
   }
-  $('start').textContent = ran ? 'エンスト！ かけ直す' : 'エンジンをかける';
+  drawSteps();
   requestAnimationFrame(draw);
 };
 
-/** `stood`: for how many minutes, or as it is. */
-async function start(stood) {
+/** The sound, from the first press on: a phone lets it start only within one. */
+async function listen() {
+  if (context) { context.resume(); return; }
   if (starting) return;
   starting = true;
   $('error').textContent = '';
   try {
-    if (!context) {
-      context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-      // Asked for within the press itself: a phone lets sound start only there.
-      context.resume();
-      try {
-        const url = URL.createObjectURL(new Blob([$('kernel').textContent + WORKLET], { type: 'text/javascript' }));
-        await context.audioWorklet.addModule(url);
-        const node = new AudioWorkletNode(context, 'callcutter', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { bikes: BIKES } });
-        node.port.onmessage = (event) => { shown = event.data; starting = false; };
-        post = (message) => node.port.postMessage(message);
-        node.connect(context.destination);
-      } catch {
-        // No worklet here: compute on the page's own thread.
-        const sim = new CC.CallSim(BIKES, context.sampleRate);
-        const node = context.createScriptProcessor(512, 0, 1);
-        node.onaudioprocess = (event) => { sim.process(event.outputBuffer.getChannelData(0)); shown = sim.shown; };
-        post = (message) => sim.receive(message);
-        node.connect(context.destination);
-        window.keepNode = node; // Some browsers drop a script node nothing refers to.
-      }
-      post(sent);
-    }
+    context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+    // Asked for within the press itself.
     context.resume();
-    post({ start: true, stood });
-    setTimeout(() => { starting = false; }, 300);
+    try {
+      const url = URL.createObjectURL(new Blob([$('kernel').textContent + WORKLET], { type: 'text/javascript' }));
+      await context.audioWorklet.addModule(url);
+      const node = new AudioWorkletNode(context, 'callcutter', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { bikes: BIKES } });
+      node.port.onmessage = (event) => { shown = event.data; };
+      post = (message) => node.port.postMessage(message);
+      node.connect(context.destination);
+    } catch {
+      // No worklet here: compute on the page's own thread.
+      const sim = new CC.CallSim(BIKES, context.sampleRate);
+      const node = context.createScriptProcessor(512, 0, 1);
+      node.onaudioprocess = (event) => { sim.process(event.outputBuffer.getChannelData(0)); shown = sim.shown; };
+      post = (message) => sim.receive(message);
+      node.connect(context.destination);
+      window.keepNode = node; // Some browsers drop a script node nothing refers to.
+    }
+    post(sent);
   } catch (error) {
     $('error').textContent = '音を始められませんでした（' + (error && error.message ? error.message : error) + '）。ページを開き直してください。';
     context = post = null;
-    starting = false;
   }
+  starting = false;
 }
-$('start').addEventListener('click', () => start());
-$('coldstart').addEventListener('click', () => start(Infinity));
-$('restart').addEventListener('click', () => start(30));
+
+// From the key to the call: key on, start, pull the clutch, into second. Any of them can be done at any time, as on the
+// vehicle: into gear with the clutch let in, the engine stalls.
+let pulled = false;
+/** The clutch as the engine meets it: the bar while the hand holds the lever, let in otherwise. */
+const hold = (lever) => { pulled = lever; bars.clutch(lever ? 0 : 1); };
+/** Whether the kick turns the crank: most go through the gearbox, so only in neutral; the KH250's through the clutch too. */
+const kicks = () => {
+  const { kick } = bike.start;
+  if (kick.primary) return sent.gear === 0 || pulled;
+  return sent.gear === 0 && !(kick.clutch && pulled);
+};
+/** A press this short, s, is a kick with all a rider's strength; one twice as long moves the lever half as fast. */
+const SHARP = 0.08;
+let foot = null, kicked = { at: -Infinity, strength: 0 };
+const kick = (strength) => {
+  if (!post || !kicks()) return;
+  kicked = { at: performance.now(), strength };
+  post({ kick: strength }); // One message a stroke, kept out of what a fresh engine is told.
+};
+/** The foot goes down with the press, and the lever as fast as the press was short. */
+const press = () => { listen(); foot = performance.now(); };
+const release = () => {
+  if (foot === null) return;
+  kick(Math.min(1, (1000 * SHARP) / Math.max(1, performance.now() - foot)));
+  foot = null;
+};
+const crank = (on) => { if (sent.starter !== on) set({ starter: on }); };
+const next = () => {
+  if (!sent.key) return 'key';
+  if (shown.state !== 'running') return bike.start.electric ? 'starter' : kicks() ? 'kick' : sent.gear ? 'gear' : 'lever';
+  return !pulled ? 'lever' : sent.gear ? '' : 'gear';
+};
+const say = (id, words, pressed) => {
+  const button = $(id);
+  if (button.textContent !== words) button.textContent = words;
+  button.setAttribute('aria-pressed', pressed);
+  button.classList.toggle('next', next() === id);
+};
+const drawSteps = () => {
+  say('key', sent.key ? 'キー オン' : 'キー オフ', sent.key);
+  say('starter', 'セル', !!sent.starter);
+  say('kick', performance.now() - kicked.at < 1500 ? 'キック ' + Math.round(100 * kicked.strength) + '%' : 'キック', foot !== null);
+  say('lever', pulled ? 'クラッチ 切れている' : 'クラッチ を切る', pulled);
+  $('clutch').querySelector('span').textContent = pulled ? '半クラ' : 'つながっている';
+  say('gear', sent.gear ? sent.gear + '速' : '2速に 入れる', sent.gear > 0);
+};
+const drawDevices = () => { $('starter').hidden = !bike.start.electric; $('kick').hidden = !bike.start.kick; };
+const DO = {
+  key: () => { listen(); set({ key: !sent.key }); if (!sent.key) crank(false); },
+  starter: () => { listen(); crank(true); },
+  kick: press,
+  lever: () => hold(!pulled),
+  gear: () => set({ gear: sent.gear ? 0 : 2 }),
+};
+for (const id of Object.keys(DO)) {
+  $(id).addEventListener('pointerdown', (event) => { event.preventDefault(); $(id).setPointerCapture(event.pointerId); DO[id](); });
+  // A press by a keyboard or a screen reader has no pointer; the starter then turns for a second and a half.
+  $(id).addEventListener('click', (event) => { if (event.detail) return; DO[id](); if (id === 'starter') setTimeout(() => crank(false), 1500); if (id === 'kick') { foot = null; kick(1); } });
+}
+for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) $('starter').addEventListener(end, () => crank(false));
+$('kick').addEventListener('pointerup', release);
+$('kick').addEventListener('pointercancel', () => { foot = null; });
+$('stood').addEventListener('change', (event) => { if (event.target.value) { listen(); set({ stood: +event.target.value }); } event.target.blur(); });
 $('choke').addEventListener('input', () => { if (post) post({ choke: +$('choke').value / 100 }); });
 for (const end of ['pointerup', 'change']) $('choke').addEventListener(end, () => $('choke').blur());
 $('rush').addEventListener('change', () => set({ rush: +$('rush').value }));
@@ -224,7 +284,7 @@ for (const name of ['clutch', 'throttle']) {
   let finger = null;
   // The bar's ends are reached a little inside its edges.
   const follow = (event) => { const r = bar.getBoundingClientRect(); move(((r.bottom - event.clientY) / r.height - 0.03) / 0.92); };
-  bar.addEventListener('pointerdown', (event) => { if (finger !== null) return; event.preventDefault(); finger = event.pointerId; bar.setPointerCapture(finger); follow(event); });
+  bar.addEventListener('pointerdown', (event) => { if (finger !== null) return; if (name === 'clutch') pulled = true; event.preventDefault(); finger = event.pointerId; bar.setPointerCapture(finger); follow(event); });
   bar.addEventListener('pointermove', (event) => { if (event.pointerId === finger) follow(event); });
   for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(end, (event) => { if (event.pointerId === finger) { finger = null; move(0); } });
   bar.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -237,22 +297,28 @@ const held = { throttle: [], clutch: [] };
 const typing = (event) => /^(INPUT|SELECT)$/.test(event.target.tagName) && event.target.type !== 'radio';
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || typing(event)) return;
-  if (event.code === 'Enter' && shown.state === 'stopped') { event.preventDefault(); start(false); return; }
+  if (event.code === 'Enter' && !event.target.closest('button')) {
+    event.preventDefault();
+    if (!event.repeat && next()) DO[next()]();
+    return;
+  }
   const key = KEYS[event.code];
   if (!key) return;
   event.preventDefault();
   if (event.repeat) return;
+  if (key[0] === 'clutch') pulled = true;
   held[key[0]].push(event.code);
   bars[key[0]](key[1]);
 });
 addEventListener('keyup', (event) => {
+  if (event.code === 'Enter') { crank(false); release(); }
   const key = KEYS[event.code];
   if (!key || !held[key[0]].includes(event.code)) return;
   event.preventDefault();
   const down = (held[key[0]] = held[key[0]].filter((code) => code !== event.code));
   bars[key[0]](down.length ? KEYS[down[down.length - 1]][1] : 0);
 });
-addEventListener('blur', () => { for (const name in held) { held[name] = []; bars[name](0); } });
+addEventListener('blur', () => { crank(false); foot = null; for (const name in held) { held[name] = []; bars[name](name === 'clutch' && !pulled ? 1 : 0); } });
 document.addEventListener('visibilitychange', () => { if (context) document.hidden ? context.suspend() : context.resume(); });
 
 const drawPipes = () => { $('pipes').innerHTML = bike.pipes.map(({ id, name }, i) => '<label><input type="radio" name="pipe" id="pipe-' + id + '" value="' + id + '"' + (i ? '' : ' checked') + '>' + name + '</label>').join(''); };
@@ -262,6 +328,8 @@ $('bike').addEventListener('change', (event) => {
   bike = BIKES.find(({ id }) => id === event.target.value);
   drawDial();
   drawPipes();
+  drawDevices();
+  if (!bike.start.electric) crank(false);
   set({ bike: bike.id, pipe: bike.pipes[0].id });
   event.target.blur();
 });
@@ -286,6 +354,8 @@ $('loss').addEventListener('input', tune);
 $('reset').addEventListener('click', reset);
 $('divisor').addEventListener('change', () => set({ divisor: +$('divisor').value }));
 reset();
+hold(false);
+drawDevices();
 drawDial();
 draw();
 }

@@ -19,6 +19,16 @@
       }
     ]
   },
+  "start": {
+    "electric": {
+      "crankRpm": null
+    },
+    "kick": {
+      "turns": null,
+      "lever": null
+    },
+    "note": "Both. How fast the starter turns the engine was not found. How often a stroke of the kick turns the crank and its lever's length were not found."
+  },
   "inertia": {
     "value": 0.0111,
     "low": 0.007,
