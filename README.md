@@ -44,8 +44,9 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 Values that could be measured and were not are in `TYPICAL`; three were chosen by K's ear and are in `DRIVE`. No torque is
 fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke bikes' greatest torque comes to
 0.83 to 1.10 of the published and their greatest power to 0.86 to 1.17, the Civic's power to 0.79, the KH250's and RZ250's
-to 0.46. The GT380's comes to 0.29 only: on its published jet it runs lean, 0.78 of the fuel its air needs at 5,600 rpm, for a reason
-not found. `tools/idle.mjs` turns the idle screws.
+to 0.46. The GT380's comes to 0.29 only. Its published jet is one of the two smallest beside those that `tools/jets.mjs` finds, so
+from 4,500 rpm on it runs at 0.75 to 0.8 of the fuel its air needs; given its mixture it would come to 0.44. No other guess
+at its inlet port or its crankcase mends that, and no jet is fitted to the power. `tools/idle.mjs` turns the idle screws.
 
 The standard sound, K's choice of 2026-12-24, has four things more. The page also keeps the two standards before it
 (`src/versions.ts`): `heat` has the first two of them, `before` none.
