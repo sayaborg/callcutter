@@ -57,7 +57,7 @@ writeFileSync(
   readFileSync(here('call.html'), 'utf8')
     .replace('__FONTS__', () => fonts)
     .replace('__BUNDLE__', () => bundle('call.ts', 'CC'))
-    .replace('__DIALS__', () => bundle('dials.ts', 'DIALS'))
+    .replace('__DIALS__', () => bundle('clusters.ts', 'DIALS'))
     .replace('__BIKES__', () => JSON.stringify(data)),
 );
 for (const { name, pipes } of data) console.log(`${name}: ${pipes.map((pipe) => pipe.name).join(', ')}`);

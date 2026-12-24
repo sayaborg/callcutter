@@ -26,20 +26,19 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
 .pipes input { position: absolute; opacity: 0; pointer-events: none; }
 .pipes label:has(:checked) { background: var(--white); color: var(--red); }
 .pipes label:focus-within, button:focus-visible, #bike:focus-visible, summary:focus-visible, .bar:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
-.dial { grid-area: dial; position: relative; display: grid; place-items: center; min-height: 0; }
-.dial svg { width: 100%; height: 100%; display: block; }
+.dial { grid-area: dial; display: grid; grid-template: "heat rpm" 26px "face face" minmax(0, 1fr) "below below" 52px / 1fr 1fr; row-gap: 3px; min-height: 0; }
+.dial svg { grid-area: face; width: 100%; height: 100%; display: block; }
 .dial text { text-anchor: middle; }
-#rpm { position: absolute; right: 0; bottom: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
+#rpm { grid-area: rpm; justify-self: end; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #rpm::after { content: " r/min"; font-size: 14px; }
-#starts { position: absolute; bottom: 4px; display: grid; grid-template-columns: auto auto; gap: 8px; }
-#starts #start { grid-column: 1 / -1; }
-#starts button { border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
-#starts .stood { min-height: 44px; padding: 0 10px; font-size: 14px; background: var(--deep); }
-#heat { position: absolute; top: 0; left: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
-#heat span { display: block; margin-bottom: 4px; font: 700 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
-#warm { position: absolute; bottom: 0; left: 0; display: grid; grid-template-columns: auto 90px; align-items: center; column-gap: 8px; font-size: 13px; font-weight: 700; }
-#warm output { grid-column: 1 / -1; }
-#warm input { height: 32px; accent-color: var(--white); }
+#starts { grid-area: below; place-self: center; display: flex; gap: 6px; }
+#starts button { border: 0; border-radius: 26px; min-height: 46px; padding: 0 9px; font: inherit; font-weight: 700; font-size: 13px; white-space: nowrap; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
+#starts #start { padding: 0 14px; font-size: 15px; background: var(--blue); }
+#starts .stood { background: var(--deep); }
+#heat { grid-area: heat; display: flex; align-items: baseline; gap: 6px; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
+#heat span { font: 700 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
+#warm { grid-area: below; place-self: center; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+#warm input { width: 120px; height: 44px; accent-color: var(--white); }
 #starts[hidden], #warm[hidden] { display: none; }
 .bar { position: relative; overflow: hidden; border-radius: 14px; background: var(--deep); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: ns-resize; }
 .bar i { position: absolute; inset: 0; transform: scaleY(0); transform-origin: bottom; background: var(--white); }
@@ -54,6 +53,8 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
 @media (orientation: landscape) and (max-height: 620px) {
   main { max-width: none; min-height: 280px; grid-template: "clutch head throttle" auto "clutch dial throttle" minmax(0, 1fr) / 1fr minmax(300px, 1.3fr) 1fr; }
   header { justify-content: center; }
+  .pipes { position: relative; flex-wrap: nowrap; justify-content: flex-start; max-width: 100%; overflow-x: auto; border-radius: 22px; scrollbar-width: none; }
+  .pipes label { flex: none; min-height: 40px; }
 }
 aside { background: var(--white); color: var(--ink); }
 aside div { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -74,8 +75,8 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="fine">高い音も正確に</label><label><input type="radio" name="sound" value="heat">管の熱まで</label><label><input type="radio" name="sound" value="before">燃焼まで</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
-  <section class="dial" aria-label="回転計">
-    <svg id="dial" viewBox="0 4 300 228" role="img" aria-label="回転計"></svg>
+  <section class="dial" aria-label="メーター">
+    <svg id="dial" role="img" aria-label="メーター"></svg>
     <output id="rpm">0</output>
     <div id="heat"><span id="cooling"></span><output id="warmth"></output></div>
     <div id="starts"><button type="button" id="start">エンジンをかける</button><button type="button" class="stood" id="restart">30分置いてから</button><button type="button" class="stood" id="coldstart">冷えた状態から</button></div>
@@ -131,23 +132,26 @@ const sent = { throttle: 0, clutch: 0, bike: bike.id, pipe: bike.pipes[0].id, di
 let context = null, post = null, starting = false, shown = { rpm: 0, state: 'stopped', load: 0, warmth: null, choke: 0 }, ran = false;
 const set = (message) => { Object.assign(sent, message); if (post) post(message); };
 
-// The vehicle's own tachometer.
+// The vehicle's own instruments.
 let dial;
 const drawDial = () => {
   dial = DIALS.dialOf(bike.id);
+  $('dial').setAttribute('viewBox', dial.viewBox);
   $('dial').innerHTML = dial.svg;
-  $('dial').setAttribute('aria-label', '回転計 ' + dial.model);
+  $('dial').setAttribute('aria-label', 'メーター ' + dial.model);
 };
 const draw = () => {
-  $('needle').setAttribute('transform', 'rotate(' + dial.turn(shown.rpm).toFixed(1) + ' 150 118)');
-  if ($('clock')) $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }).slice(0, -3);
+  // An engine started warm stays so.
+  const kelvin = shown.warmth ?? CC.WARM;
+  // Till the page has a key and gears: on while it is open, in neutral before the start and in second for the call.
+  const running = shown.state === 'running';
+  dial.show($('dial'), { key: true, running, rpm: shown.rpm, kelvin, gear: running ? 2 : 0 });
   $('rpm').textContent = Math.round(shown.rpm / 10) * 10;
   $('load').textContent = Math.round(100 * shown.load) + '%';
   if (shown.state === 'running') ran = true;
   $('starts').hidden = shown.state !== 'stopped' || starting;
   $('cooling').textContent = bike.cooling === 'water' ? '水温' : 'エンジン温度';
-  // An engine started warm stays so.
-  $('warmth').textContent = Math.round((shown.warmth ?? CC.WARM) - 273) + '℃';
+  $('warmth').textContent = Math.round(kelvin - 273) + '℃';
   $('warm').hidden = shown.warmth === null || shown.state === 'stopped';
   if (shown.warmth !== null) {
     // An injected engine lets its own air valve go.

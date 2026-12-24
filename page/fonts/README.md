@@ -1,4 +1,4 @@
-The dials' lettering, each cut down to the characters on the dials. All are under the SIL Open Font License 1.1, from the
+The dials' lettering, each cut down to ASCII and ×. All are under the SIL Open Font License 1.1, from the
 `@fontsource` packages; the real dials' own lettering is not sold as a font, so these are the nearest found by eye.
 
 | File | Font | Stands for |
@@ -10,4 +10,4 @@ The dials' lettering, each cut down to the characters on the dials. All are unde
 | dial-square | Michroma 400 | the Eurostile and Microgramma on XJR400, JADE, Civic, drawn narrower and bolder |
 | dial-tech | Aldrich 400 | ZX-25R's slanted square figures |
 
-To cut one again: `python3 -m fontTools.subset FONT.woff2 --text='…' --flavor=woff2 --output-file=dial-NAME.woff2`.
+To cut one again: `python3 -m fontTools.subset FONT.woff2 --text='…' --layout-features=kern --flavor=woff2 --output-file=dial-NAME.woff2`.
