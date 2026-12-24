@@ -567,7 +567,7 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
     ['KH250_1976', 'CHAMBER'],
   ]) {
     const { bike } = find(id);
-    const engine = mount(id, pipe, RATE, { cold: true });
+    const engine = mount(id, pipe, RATE, { stood: Infinity });
     const mean = (seconds) => {
       let sum = 0;
       for (let n = 0; n < seconds * RATE; n++) {
@@ -609,4 +609,25 @@ test("the road gives a click back once, a millisecond later and weaker", () => {
   assert.ok(found[1] > 38 && found[1] < 50, `${found}`);
   assert.ok(heard[found[1]] / heard[0] > 0.8 && heard[found[1]] / heard[0] < 0.95);
   assert.ok(Math.abs(heard.reduce((sum, y) => sum + y * y, 0) - 1) < 1e-12);
+});
+
+test('an engine that has stood half an hour starts unsteadily and settles, its bare pipes as cold as the air', () => {
+  assert.ok(Math.abs(new Warmth(4e-4, 30).share - Math.exp(-1)) < 1e-12);
+  const wander = (stood) => {
+    const engine = mount('CBX400F_1981', 'RPM', RATE, { stood });
+    if (stood) assert.ok(engine.walls.every(({ kelvin, lined }) => lined || kelvin < 300));
+    engine.start();
+    // The start's own flare is over after a second and a half.
+    run(engine, 1.5);
+    let least = Infinity;
+    for (let n = 0; n < 2 * RATE; n++) {
+      engine.step();
+      least = Math.min(least, engine.rpm);
+    }
+    assert.equal(run(engine, 3).state, 'running');
+    assert.ok(Math.abs(engine.rpm / 1200 - 1) < 0.15, `${engine.rpm}`);
+    return least;
+  };
+  const [warm, stood] = [wander(0), wander(30)];
+  assert.ok(stood < 1000 && warm > 1100, `${warm}, ${stood}`);
 });

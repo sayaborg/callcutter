@@ -38,6 +38,15 @@ export class Wall {
     return this.lining > 0;
   }
 
+  /** The engine stands for `minutes`, and nothing warms the steel. */
+  stand(minutes: number): void {
+    this.stream.given = 0;
+    // Ten hours are a night: as cold as the air.
+    if (minutes > 600) this.kelvin = AIR.kelvin;
+    else for (let second = 0; second < 60 * minutes; second += 5) this.step(5);
+    this.stream.rest(this.kelvin / AIR.kelvin);
+  }
+
   /** `seconds` pass, `rush` times over for its own warmth. */
   step(seconds: number, rush = 1): void {
     const { stream, area, lining, kelvin } = this;

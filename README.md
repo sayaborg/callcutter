@@ -85,7 +85,13 @@ pulled. Nothing sets the speed's course: it comes of
   page hurries that heat, 20 times unless asked otherwise, and says so.
 The page always shows that temperature, the metal's and the oil's together, as the water's on the engines that have water
 (`cooling`). An engine that stalls is started again as warm as it was, or as cold.
-Left out: that cold petrol hardly evaporates, the starter's own slower turning when cold, and what the air carries off.
+An engine can also have stood for some minutes (`stood`): the metal and the oil lose their warmth to 1 / e in 30, an estimate,
+the exhaust's steel by its own law (`src/wall.ts`): bare tubes in minutes, wool-lined ones slower. The page's 「30分置いてから」 starts it so, at some 46
+degrees and without the lever, and it wanders before it settles: with the CBX400F's RPM pipe from 1,260 to 950 and back in
+the first two seconds, by 6 % of its idle, then by 2 %. The page's plain start is that of an engine that has just been
+revved for minutes, pipes glowing. All that `before` wandered came of mixing the tube's gas whole, which no pipe does.
+Left out: that cold petrol hardly evaporates, the starter's own slower turning when cold, and, while it runs, what the air
+carries off the engine.
 
 The page can add the road's one echo (`src/ground.ts`), for an ear 1.5 m up and 3 m away: places chosen, not measured.
 

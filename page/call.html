@@ -31,9 +31,10 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; jus
 .dial text { text-anchor: middle; }
 #rpm { position: absolute; right: 0; bottom: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #rpm::after { content: " r/min"; font-size: 14px; }
-#starts { position: absolute; bottom: 4px; display: grid; gap: 8px; }
+#starts { position: absolute; bottom: 4px; display: grid; grid-template-columns: auto auto; gap: 8px; }
+#starts #start { grid-column: 1 / -1; }
 #starts button { border: 0; border-radius: 30px; min-height: 60px; padding: 0 28px; font: inherit; font-weight: 700; font-size: 18px; color: var(--white); background: var(--blue); cursor: pointer; box-shadow: 0 4px 0 #0d1f55; }
-#starts #coldstart { min-height: 44px; font-size: 15px; background: var(--deep); }
+#starts .stood { min-height: 44px; padding: 0 10px; font-size: 14px; background: var(--deep); }
 #heat { position: absolute; top: 0; left: 0; font: 600 26px/1 var(--num); font-variant-numeric: tabular-nums; }
 #heat span { display: block; margin-bottom: 4px; font: 700 13px/1 "Zen Kaku Gothic New", "Hiragino Sans", sans-serif; }
 #warm { position: absolute; bottom: 0; left: 0; display: grid; grid-template-columns: auto 90px; align-items: center; column-gap: 8px; font-size: 13px; font-weight: 700; }
@@ -77,7 +78,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <svg id="dial" viewBox="0 4 300 228" role="img" aria-label="回転計"></svg>
     <output id="rpm">0</output>
     <div id="heat"><span id="cooling"></span><output id="warmth"></output></div>
-    <div id="starts"><button type="button" id="start">エンジンをかける</button><button type="button" id="coldstart">冷えたエンジンをかける</button></div>
+    <div id="starts"><button type="button" id="start">エンジンをかける</button><button type="button" class="stood" id="restart">30分置いてから</button><button type="button" class="stood" id="coldstart">冷えた状態から</button></div>
     <div id="warm" hidden><output id="hurried"></output><label for="choke">チョーク</label><input type="range" id="choke" min="0" max="100" step="5"></div>
   </section>
   <div class="bar" id="clutch" tabindex="0" role="slider" aria-label="半クラ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b>0</b><span>半クラ</span></div>
@@ -94,7 +95,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <label for="divisor">音の細かさ
       <select id="divisor"><option value="1">48 kHz</option><option value="2" selected>24 kHz</option><option value="4">12 kHz（軽い）</option></select></label>
     <label for="road">地面の反射（3m離れて、立って聴く位置）<input type="checkbox" id="road"></label>
-    <label for="rush">冷えた始動の、暖まる速さ
+    <label for="rush">置いた後や冷えた始動の、暖まる速さ
       <select id="rush"><option value="1">実際の速さ（10分以上）</option><option value="5">5倍速</option><option value="20" selected>20倍速</option></select></label>
     <label>計算の負荷<output id="load">—</output></label>
     <p><button type="button" id="reset">調整を元に戻す</button></p>
@@ -157,7 +158,8 @@ const draw = () => {
   requestAnimationFrame(draw);
 };
 
-async function start(cold) {
+/** `stood`: for how many minutes, or as it is. */
+async function start(stood) {
   if (starting) return;
   starting = true;
   $('error').textContent = '';
@@ -185,7 +187,7 @@ async function start(cold) {
       post(sent);
     }
     context.resume();
-    post({ start: true, cold });
+    post({ start: true, stood });
     setTimeout(() => { starting = false; }, 300);
   } catch (error) {
     $('error').textContent = '音を始められませんでした（' + (error && error.message ? error.message : error) + '）。ページを開き直してください。';
@@ -193,8 +195,9 @@ async function start(cold) {
     starting = false;
   }
 }
-$('start').addEventListener('click', () => start(false));
-$('coldstart').addEventListener('click', () => start(true));
+$('start').addEventListener('click', () => start());
+$('coldstart').addEventListener('click', () => start(Infinity));
+$('restart').addEventListener('click', () => start(30));
 $('choke').addEventListener('input', () => { if (post) post({ choke: +$('choke').value / 100 }); });
 for (const end of ['pointerup', 'change']) $('choke').addEventListener(end, () => $('choke').blur());
 $('road').addEventListener('change', () => set({ road: $('road').checked }));

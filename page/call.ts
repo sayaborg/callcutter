@@ -48,8 +48,8 @@ export interface CallMessage {
   /** One of `VERSIONS`. */
   readonly version?: string;
   readonly start?: boolean;
-  /** With `start`: the engine has stood overnight, its starting device pulled. */
-  readonly cold?: boolean;
+  /** With `start`: the minutes the engine has stood, without end for a cold one, its starting device pulled. */
+  readonly stood?: number;
   /** The starting device's lever, 0 to 1; from then on the page's rider leaves it alone. */
   readonly choke?: number;
   /** How many times too fast a cold engine warms. */
@@ -78,7 +78,7 @@ export class CallSim {
   private raised = 0;
   private road = false;
   private readonly ground: Ground;
-  private cold = false;
+  private stood = 0;
   private rush = 20;
   private ridden = true;
   private seconds = 0;
@@ -97,12 +97,13 @@ export class CallSim {
   private build(): void {
     const { bike, pipe, divisor, rate, version } = this;
     const last = this.engine as GasEngine | undefined;
-    const { cold } = this;
-    const facts = { ...bike.facts, cold, trials: VERSIONS[version], idle: pipe.idle[version]!, walls: pipe.walls };
+    const { stood } = this;
+    const facts = { ...bike.facts, stood, trials: VERSIONS[version], idle: pipe.idle[version]!, walls: pipe.walls };
     this.engine = new GasEngine(pipe.sound, facts, rate / divisor);
     this.engine.rush = this.rush;
-    this.engine.choke = cold ? 1 : 0;
-    this.ridden = true;
+    // Within the hour it starts without the lever.
+    this.engine.choke = stood > 60 ? 1 : 0;
+    this.ridden = stood > 60;
     this.seconds = 0;
     this.raiser = new RateRaiser(divisor);
     this.raised = divisor;
@@ -136,7 +137,7 @@ export class CallSim {
     const divisor = message.divisor ?? this.divisor;
     const version = message.version ?? this.version;
     if (pipe !== this.pipe || divisor !== this.divisor || version !== this.version) {
-      Object.assign(this, { bike, pipe, divisor, version, cold: false });
+      Object.assign(this, { bike, pipe, divisor, version, stood: 0 });
       this.build();
     }
     const { engine } = this;
@@ -151,9 +152,9 @@ export class CallSim {
       this.ridden = false;
     }
     if (message.start) {
-      // Without `cold`, an engine that stalled is started again as warm as it was.
-      if (message.cold) {
-        this.cold = true;
+      // Without `stood`, an engine that stalled is started again as warm as it was.
+      if (message.stood) {
+        this.stood = message.stood;
         engine.state = 'stopped';
         this.build();
       }

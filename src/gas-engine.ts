@@ -59,8 +59,8 @@ export interface GasEngineFacts {
    * a main and a pilot jet pass (`Jet`), not a mixture given beforehand, and some lies on the inlet's walls (`Film`). `crevice`: gas hides about the pistons' rings (`Crevice`).
    */
   readonly trials?: readonly Trial[] | undefined;
-  /** It has stood overnight: engine and exhaust start as cold as the air, and warm as they run. */
-  readonly cold?: boolean | undefined;
+  /** For how many minutes it has stood since it ran, without end for a cold one: engine and exhaust have cooled, and warm as they run. */
+  readonly stood?: number | undefined;
   /** What its starting device, pulled, adds to `idle`: a choke's fast idle cam, a starter circuit or an injected engine's air valve. */
   readonly fast?: number | undefined;
   /** With `heat`: the tubes' steel, K, as minutes of calls leave it (`tools/walls.mjs`). */
@@ -234,7 +234,7 @@ export class GasEngine {
   choke = 0;
   /** Heat makes this many times the warmth it should: for those who cannot wait minutes. The sound's own time is not touched. */
   rush = 1;
-  /** Of an engine that started cold. */
+  /** Of an engine that had stood. */
   readonly warmth: Warmth | null;
   private cylinderWall: number = TYPICAL.cylinderWall;
   private rubs = 1;
@@ -322,16 +322,19 @@ export class GasEngine {
       // Reynolds: heat and momentum reach a wall by the same eddies, St = f / 2.
       const wet = (2 * TYPICAL.friction * tube.length) / wide;
       const room = (Math.PI / 4) * wide ** 2 * tube.length;
-      const kelvin = facts.cold ? AIR.kelvin : (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
+      const kelvin = (tried('heat') && facts.walls?.[this.streams.length]) || TYPICAL.pipeWall;
       const blown = past(tube);
       if (blown) {
         this.lines.push({ line: made.down, stream: blown }, { line: made.up, stream: blown });
         return { ...made, stream: blown };
       }
       const stream = new (tried('waves') && tube.from === undefined ? TubeGas : Stream)(room, wet, kelvin / AIR.kelvin);
-      if (facts.cold) stream.chill();
       this.streams.push(stream);
-      if (tried('heat')) this.walls.push(new Wall(stream, tube, kelvin));
+      if (tried('heat')) {
+        const wall = new Wall(stream, tube, kelvin);
+        this.walls.push(wall);
+        if (facts.stood) wall.stand(facts.stood);
+      } else if (facts.stood) stream.rest(1);
       this.lines.push({ line: made.down, stream }, { line: made.up, stream });
       return { ...made, stream };
     };
@@ -412,7 +415,7 @@ export class GasEngine {
       });
     this.pocket = new Space(volume);
     this.pocket.air = 0;
-    this.warmth = facts.cold ? new Warmth(this.swept * this.cylinders.length) : null;
+    this.warmth = facts.stood ? new Warmth(this.swept * this.cylinders.length, facts.stood) : null;
     this.temper(0);
   }
 
