@@ -59,7 +59,7 @@
         "diameter": 0.075,
         "from": 3,
         "to": 4,
-        "wool": 0.012
+        "wool": 0.0133
       },
       {
         "length": 0.03,
@@ -70,6 +70,6 @@
     ]
   },
   "metadata": {
-    "note": "ZX-25R, a 4-2-1 race system after OVER's. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Published (OVER): headers 28.6 to 35 mm (31.8 taken), tail 50.8 mm outside, a megaphone silencer 365 mm long, written as a straight core in 12 mm of wool. Valve size published. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "ZX-25R, a 4-2-1 race system after OVER's. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Published (OVER): headers 28.6 to 35 mm (31.8 taken), tail 50.8 mm outside, a megaphone silencer 365 mm long, written as a straight core in 13 mm of wool. Valve size published. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

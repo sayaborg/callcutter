@@ -1,0 +1,44 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.017,
+      "open": 0.355
+    },
+    "primaries": [
+      {
+        "length": 0.48,
+        "diameter": 0.0326,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.05,
+        "diameter": 0.039,
+        "from": 0,
+        "to": 1
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.0517,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.69,
+        "diameter": 0.0581,
+        "from": 2,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "Ape 50, PRETTY's short pipe, one header widening into an open tail. Published: the header, 35 mm, and the tail, 60.5 mm outside (the seller's page writes them with a pi; read as diameters). Lengths are scaled from an auction photograph, within about 10 %; the cone is written as two steps; its inside is not told and is taken as empty. Source: https://prettyracing.com/?pid=119145245 The exhaust valve, 17 mm, and its lift are estimates; its timing: engines/breathing.json. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

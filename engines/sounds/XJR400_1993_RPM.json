@@ -59,7 +59,7 @@
         "diameter": 0.0906,
         "from": 3,
         "to": 4,
-        "wool": 0.018
+        "wool": 0.0211
       },
       {
         "length": 0.04,
@@ -70,6 +70,6 @@
     ]
   },
   "metadata": {
-    "note": "XJR400, RPM 4-2-1 (published), today's road-legal one. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is the service manual's 260 degrees. Published: the silencer, 93 x 390 mm outside. Headers 35 mm and tail 50.8 mm outside taken; a straight core in 18 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+    "note": "XJR400, RPM 4-2-1 (published), today's road-legal one. Even 180-degree firing, order 1-2-4-3 taken; 1 and 4 join, 2 and 3 join (taken). Valve size is an estimate (the CB900F's scaled by the bore); its opening is the service manual's 260 degrees. Published: the silencer, 93 x 390 mm outside. Headers 35 mm and tail 50.8 mm outside taken; a straight core in 21 mm of wool. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
   }
 }

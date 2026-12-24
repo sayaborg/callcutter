@@ -7,8 +7,8 @@ its exhaust are computed, not recorded.
 
 **Status: the kernel's package.** This repository holds the exhaust kernel, its engines and everything known about
 them, cut loose from the game it was made for ([SUPER OUTRIDE](https://github.com/sayaborg/superoutride), main
-`45f943c`, 2026-11-24). The game went on with a lighter kernel; this one was kept whole for this simulator, which is
-still to be built. What plays today is a free-rev page: one engine, its throttle under a finger.
+`45f943c`, 2026-11-24). The game went on with a lighter kernel; this one was kept whole for this simulator. Two pages play:
+a free-rev page of one engine, its throttle under a finger, and the call prototype.
 
 ## Run
 
@@ -21,7 +21,7 @@ npm run page    # builds page/index.html, one file, and plays it once in Node
 npm run call    # builds page/call-index.html, one file: the call prototype
 ```
 
-`page/call-index.html` is the first prototype of the simulator: eleven motorcycles and a car (the Civic Type R), each with
+`page/call-index.html` is the first prototype of the simulator: twelve motorcycles and a car (the Civic Type R), each with
 its pipes, played on two bars, the throttle and the half clutch. An engine dragged too slow by its clutch stalls. The ZX-25R
 and the Civic have their rev limiters; the others are given none.
 
@@ -47,7 +47,7 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   fuel's own weight counted; the pilot gives the shut throttle's air its mixture; what the engine blows back hangs before the
   mouth and is drawn in again; and 30 % of the fuel settles on the inlet's walls and dries in 0.39 s (Aquino's numbers,
   measured on a warm car engine with a long manifold: on these short inlets they are an estimate). So a throttle thrown open
-  meets a thin mixture first, and one shut a rich one. Six engines have their own published main jets; for the other four
+  meets a thin mixture first, and one shut a rich one. Seven engines have their own published main jets; for the other four
   `tools/jets.mjs` finds the jet that gives the mixture carburettors are jetted for. For the six it finds 0.92 to 1.17 of the
   published. Injected engines get the film alone;
 - Rhodes and Keck's flame speed in Blizard and Keck's turbulent flame, no two of whose cycles meet the same eddies
