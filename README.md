@@ -43,10 +43,12 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 
 Values that could be measured and were not are in `TYPICAL`; three were chosen by K's ear and are in `DRIVE`. No torque is
 fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke bikes' greatest torque comes to
-0.93 to 1.11 of the published and their greatest power to 1.03 to 1.27, the Civic's power to 0.83, the two-strokes' to 0.45
-to 0.6. `tools/idle.mjs` turns the idle screws.
+0.83 to 1.10 of the published and their greatest power to 0.86 to 1.17, the Civic's power to 0.79, the KH250's and RZ250's
+to 0.46. The GT380's comes to 0.29 only: on its published jet it runs lean, 0.78 of the fuel its air needs at 5,600 rpm, for a reason
+not found. `tools/idle.mjs` turns the idle screws.
 
-The standard sound, K's choice of 2026-12-24, has two things more, which the page's `before` leaves out (`src/versions.ts`):
+The standard sound, K's choice of 2026-12-24, has four things more. The page also keeps the two standards before it
+(`src/versions.ts`): `heat` has the first two of them, `before` none.
 - its inlets are pipes as the exhaust's are (`src/inlet.ts`: pieces that hold gas, and the gas's momentum between them), not
   heard, since K turned their sound down; and every engine's first exhaust tube keeps its gas in order (`src/tube-gas.ts`),
   so a cylinder that misfired draws its own unburned charge back;
@@ -54,9 +56,7 @@ The standard sound, K's choice of 2026-12-24, has two things more, which the pag
   After minutes of calls a four-stroke's headers stand near 850 K, a two-stroke's near 630 to 710. The steel's thickness, the
   still air's 10 W/(m^2 K) and the wool's conductivity are typical values, and a tube inside a silencer is counted as if it
   stood in the open. `tools/walls.mjs` finds the temperatures that the page starts from.
-
-On top of it the page can play what K has yet to judge, each alone or both (`all`):
-- `carb`: the fuel comes as a carburettor gives it (`src/carburettor.ts`), where the standard gives every gulp of air one
+- the fuel comes as a carburettor gives it (`src/carburettor.ts`), where `heat` gives every gulp of air one
   mixture. The main jet passes what the draught at its slide sucks through its hole, the fuel's own weight counted; the
   pilot gives the shut throttle's air its mixture; what the engine blows back hangs before the mouth and is drawn in again;
   and 30 % of the fuel settles on the inlet's walls and dries in 0.39 s (Aquino's numbers, measured on a warm car engine with
@@ -64,11 +64,13 @@ On top of it the page can play what K has yet to judge, each alone or both (`all
   shut a rich one. Six engines have their own published main jets; for the other four `tools/jets.mjs` finds the jet
   that gives the mixture carburettors are jetted for. For the six it finds 0.92 to 1.17 of the published. Left out: the jets' air bleeds, the needles' tapers and the
   accelerator pumps. The injected engines get the film alone;
-- `crevice`: 3.5 % of the cylinder's least volume lies in the piston's crevices (`src/crevice.ts`; measured on a car engine),
+- 3.5 % of the cylinder's least volume lies in the piston's crevices (`src/crevice.ts`; measured on a car engine),
   where the flame cannot follow.
 
 After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/idle.mjs`, `tools/walls.mjs`, then
 `tools/idle.mjs` and `tools/bike-loudness.mjs`, each plain and with `--version=` each of the other versions.
+The four jets in use were found before the crevices were in; with them `tools/jets.mjs` finds 111, 117, 113 and 95, within
+3 %. They stay as they were when K chose the sound.
 
 Any of the sounds can start cold (`src/warmth.ts`), engine and exhaust at the air's 20 degrees, with the starting device
 pulled. Nothing sets the speed's course: it comes of

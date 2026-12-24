@@ -68,7 +68,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
 <main>
   <header>
     <h1><select id="bike" aria-label="車両"></select></h1>
-    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="carb">キャブも計算</label><label><input type="radio" name="sound" value="crevice">すき間のガスも計算</label><label><input type="radio" name="sound" value="all">両方</label><label><input type="radio" name="sound" value="before">前の標準</label></fieldset>
+    <fieldset class="pipes" id="sound" aria-label="音の計算"><label><input type="radio" name="sound" value="" checked>標準の音</label><label><input type="radio" name="sound" value="heat">管の熱まで</label><label><input type="radio" name="sound" value="before">燃焼まで</label></fieldset>
     <fieldset class="pipes" id="pipes" aria-label="管"></fieldset>
   </header>
   <section class="dial" aria-label="回転計">
@@ -254,7 +254,7 @@ $('bike').addEventListener('change', (event) => {
 drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
 // The version B goes to and from.
-let other = 'carb';
+let other = 'heat';
 const choose = () => {
   const version = document.querySelector('#sound input:checked').value;
   other = version || other;

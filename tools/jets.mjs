@@ -4,7 +4,6 @@
 //  node --import tsx tools/jets.mjs [bike ...]
 import { readFile, writeFile } from 'node:fs/promises';
 import { GasEngine, TYPICAL } from '../src/gas-engine.js';
-import { VERSIONS } from '../src/versions.js';
 import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
@@ -16,7 +15,7 @@ const written = JSON.parse(await readFile(file, 'utf8'));
 /** The fuel over the air's need that burns in the first cylinder with this `jet`. */
 const richness = (bike, pipe, jet) => {
   const facts = gasFacts(bike, pipe);
-  const engine = new GasEngine(pipe.sound, { ...facts, trials: VERSIONS.carb, throttle: { ...facts.throttle, jet } }, RATE);
+  const engine = new GasEngine(pipe.sound, { ...facts, throttle: { ...facts.throttle, jet } }, RATE);
   Object.assign(engine, { state: 'running', held: 0.75 * bike.engine.redlineRpm, throttle: 1 });
   // The film takes a second or two to settle.
   for (let n = 0; n < 2 * RATE; n++) engine.step();
