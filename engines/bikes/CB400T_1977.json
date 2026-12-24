@@ -2,6 +2,7 @@
   "name": "HAWK II (CB400T)",
   "year": 1977,
   "kind": "4ストローク 2気筒",
+  "cooling": "air",
   "engine": {
     "displacementCc": 395,
     "cycle": 2,

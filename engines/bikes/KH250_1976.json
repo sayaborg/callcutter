@@ -2,6 +2,7 @@
   "name": "KH250",
   "year": 1976,
   "kind": "2ストローク",
+  "cooling": "air",
   "engine": {
     "displacementCc": 249,
     "cycle": 1,

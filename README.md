@@ -82,6 +82,8 @@ pulled. Nothing sets the speed's course: it comes of
 - the cylinder's walls and, with `carb`, the inlet's film, which dries slowly while it is cold;
 - the heat that the gas and the friction give, into some 20 kg of metal to 400 cc, an estimate: 10 to 15 minutes in all. The
   page hurries that heat, 20 times unless asked otherwise, and says so.
+The page always shows that temperature, the metal's and the oil's together, as the water's on the engines that have water
+(`cooling`). An engine that stalls is started again as warm as it was, or as cold.
 Left out: that cold petrol hardly evaporates, the starter's own slower turning when cold, and what the air carries off.
 
 The page can add the road's one echo (`src/ground.ts`), for an ear 1.5 m up and 3 m away: places chosen, not measured.

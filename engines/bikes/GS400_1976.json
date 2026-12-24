@@ -2,6 +2,7 @@
   "name": "GS400",
   "year": 1976,
   "kind": "4ストローク 2気筒",
+  "cooling": "air",
   "engine": {
     "displacementCc": 398,
     "cycle": 2,

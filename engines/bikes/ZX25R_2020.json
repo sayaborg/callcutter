@@ -2,6 +2,7 @@
   "name": "ZX-25R",
   "year": 2020,
   "kind": "4ストローク 4気筒",
+  "cooling": "water",
   "engine": {
     "displacementCc": 249.8,
     "cycle": 2,

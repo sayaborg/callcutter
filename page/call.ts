@@ -6,8 +6,9 @@ import { DRIVE, GasEngine, type GasEngineFacts } from '../src/gas-engine.js';
 import { Ground } from '../src/ground.js';
 import type { VehicleEngineSound } from '../src/vehicle-engine-sound.js';
 import { VERSIONS } from '../src/versions.js';
+import { WARM } from '../src/warmth.js';
 
-export { DRIVE };
+export { DRIVE, WARM };
 
 /** The loudness the bike's loudest pipe is brought to: louder than the free-rev page's -24, for a phone's speaker. */
 const DRIVE_LUFS = -14;
@@ -150,8 +151,9 @@ export class CallSim {
       this.ridden = false;
     }
     if (message.start) {
-      if (message.cold || this.cold) {
-        this.cold = message.cold ?? false;
+      // Without `cold`, an engine that stalled is started again as warm as it was.
+      if (message.cold) {
+        this.cold = true;
         engine.state = 'stopped';
         this.build();
       }
