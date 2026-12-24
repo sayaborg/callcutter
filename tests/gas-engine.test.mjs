@@ -34,7 +34,7 @@ const run = (engine, seconds) => {
 };
 /** The torque it gives held at `rpm` with the throttle at `throttle`, N m. */
 const torque = (engine, rpm, throttle) => {
-  Object.assign(engine, { state: 'running', held: rpm, throttle });
+  Object.assign(engine, { held: rpm, throttle });
   run(engine, 0.4);
   engine.work = 0;
   const cycles = Math.round((0.4 * rpm) / 120);
@@ -327,7 +327,7 @@ test('where gas of two temperatures meets, a wave returns as their impedances ha
 
 test('the gas cools from the ports to the mouth, and what heat the walls do not take leaves with it', async () => {
   const engine = mount('CIVIC_TYPE_R_1997');
-  Object.assign(engine, { state: 'running', held: 5000, throttle: 1 });
+  Object.assign(engine, { held: 5000, throttle: 1 });
   run(engine, 2);
   const mouth = engine.pipes.find(({ to }) => to === null).stream;
   const { stream } = engine.first;
@@ -570,6 +570,40 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
     assert.equal(engine.state, 'running');
     assert.ok(Math.abs(idle / bike.engine.idleRpm - 1) < 0.15, `${id}: ${idle}`);
   }
+});
+
+test('a starter turns the engine with the key on alone, and the key off lets it die', () => {
+  for (const id of ['CBX400F_1981', 'CIVIC_TYPE_R_1997']) {
+    const engine = mount(id);
+    engine.key = false;
+    engine.starter = true;
+    assert.equal(run(engine, 0.5).state, 'stopped');
+    engine.key = true;
+    assert.equal(run(engine, 1.5).state, 'running', id);
+    assert.equal(engine.starter, false);
+    engine.key = false;
+    assert.equal(run(engine, 2).state, 'stopped');
+  }
+});
+
+test('a hard kick starts an engine and a weak one, met by its squeeze, may not', () => {
+  const kicked = (strength) => {
+    const engine = mount('CB400T_1977');
+    engine.kick(strength);
+    return run(engine, 1.3).state;
+  };
+  assert.equal(kicked(1), 'running');
+  assert.equal(kicked(0.55), 'stopped');
+});
+
+test('in neutral the clutch is not felt', () => {
+  const engine = mount('CBX400F_1981');
+  engine.gear = 0;
+  engine.start();
+  engine.clutch = 1;
+  assert.equal(run(engine, 2.5).state, 'running');
+  engine.gear = 1;
+  assert.equal(run(engine, 1).state, 'stopped');
 });
 
 test("cold oil rubs as its viscosity's root has it, and a cold inlet dries slowly", () => {

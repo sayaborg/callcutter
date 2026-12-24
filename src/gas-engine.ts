@@ -94,6 +94,8 @@ export const TYPICAL = Object.freeze({
   rests: 0.1,
   /** Fanning's friction in a pipe. */
   friction: 0.006,
+  /** What the rings' gaps leave open, m^2. */
+  leaks: 1e-7,
   /** A gas this hot lights a mixture it meets, K. */
   lights: 1000,
 });
@@ -118,6 +120,17 @@ const EDDIES = 7.5;
 /** Lighthill's constant of a jet's noise: the power it radiates over (rho^2 / rho0) U^8 D^2 / c0^5, the jet's rho and the air's. */
 const JET = 6e-5;
 
+/** What turns a standing engine. No maker gives any of it: typical values. */
+export const STARTS = Object.freeze({
+  /** An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank; its most, W to each m^3 swept. */
+  electric: { freeRpm: 450, power: 1e6 },
+  /**
+   * A kick: the foot's push on the pedal, N, which falls in a line to none at `fastest`, m/s; the pedal's way, m; and how often
+   * the crank turns the while.
+   */
+  kick: { push: 700, fastest: 3, way: 0.3, turns: 1.5 },
+});
+
 /** None measured: the first two by K's ear, the rest the bars' and the starter's feel. */
 export const DRIVE = Object.freeze({
   /** Every engine's estimated inertia is multiplied by this: by the estimate alone revs came and went too quickly. */
@@ -125,10 +138,6 @@ export const DRIVE = Object.freeze({
   afterfireSeconds: 0.0015,
   clutchPower: 1.7,
   clutchSeconds: 0.02,
-  crankRpm: 320,
-  crankSeconds: 0.45,
-  /** The starter still helps this long after the first spark, should the engine fall below its speed. */
-  catchSeconds: 1.5,
 });
 const RADIANS = Math.PI / 30;
 const TURN = 2 * Math.PI;
@@ -218,7 +227,12 @@ export class GasEngine {
   clutch = 0;
   weight: number = DRIVE.weight;
   lossScale = 1;
-  state: 'stopped' | 'cranking' | 'running' = 'stopped';
+  /** The key: without it no spark, and no electric starter. An injected engine gets no fuel either. */
+  key = true;
+  /** The clutch is felt only in a gear, whichever: the wheel stands. */
+  gear = 1;
+  /** The starter's button. Its freewheel lets go of an engine that has got away. */
+  starter = false;
   cut = false;
   /** How far the starting device is pulled, 0 to 1. An injected engine lets it go by itself as it warms. */
   choke = 0;
@@ -230,8 +244,6 @@ export class GasEngine {
   private rubs = 1;
   private readonly drying: { share: number };
   private heat = 0;
-  /** The spark, for tests to take away. */
-  sparks = true;
   /** Holds the crank at a speed, for measuring; then `work` is what the gas gave less friction, J. */
   held: number | null = null;
   work = 0;
@@ -239,7 +251,11 @@ export class GasEngine {
   gasWork = 0;
   private omega = 0;
   private plates = 0;
-  private since = 0;
+  /** How hard the foot is on the pedal, 0 to 1, and how far the pedal has still to go, m. */
+  private foot = 0;
+  private pedal = 0;
+  /** Whether a charge has lit since the crank last stood. */
+  private caught = false;
   private cutLeft = 0;
   private low: boolean;
   private seed = 123456789;
@@ -249,6 +265,8 @@ export class GasEngine {
   private readonly plenum: Space | null;
   /** From the outside through the one throttle into the plenum. */
   private readonly trunk: Inlet | null = null;
+  /** So great that nothing changes it. */
+  private readonly outside = new Space(1e6);
   private readonly lines: { readonly line: Line; readonly stream: Stream }[] = [];
   private readonly dt: number;
   private readonly period: number;
@@ -333,8 +351,7 @@ export class GasEngine {
       const area = diameter ** 2;
       this.junctions[at]!.ends.push({ area, stream, far, wide: area, read, write, head: 0, rub, arriving: 0, push: 0, flow: 0 });
     };
-    // Primed, as a choke or a few kicks leave it.
-    const primed = TYPICAL.mixture / STOICHIOMETRIC;
+    // It has stood: there is air in it, and no fuel.
     const { bore } = facts.throttle;
     const { runner, column, friction } = TYPICAL;
     if (this.plenum) this.trunk = new Inlet(null, { bore, before: column - runner, behind: runner, friction }, this.plenum, rate);
@@ -347,8 +364,8 @@ export class GasEngine {
       const [V] = this.volume(angle);
       const { crankcase, manifold } = facts;
       const inlet = manifold
-        ? new Inlet(this.plenum, { bore: manifold.diameter, before: 0, behind: manifold.length ?? column, friction }, null, rate, primed)
-        : new Inlet(null, { bore, before: column - runner, behind: runner, friction }, null, rate, primed, new Fog());
+        ? new Inlet(this.plenum, { bore: manifold.diameter, before: 0, behind: manifold.length ?? column, friction }, null, rate)
+        : new Inlet(null, { bore, before: column - runner, behind: runner, friction }, null, rate, new Fog());
       return {
         gas: new RealSpace(V),
         inlet,
@@ -364,7 +381,7 @@ export class GasEngine {
         stream: stream as TubeGas,
         area: (Math.PI / 4) * primary.diameter ** 2,
         junction: primary.to,
-        crankcase: crankcase ? new Space(this.swept / (crankcase.compression - 1) + this.swept - (V - this.clearance), primed) : null,
+        crankcase: crankcase ? new Space(this.swept / (crankcase.compression - 1) + this.swept - (V - this.clearance)) : null,
         valves: this.twoStroke
           ? null
           : [
@@ -414,10 +431,39 @@ export class GasEngine {
     return this.cylinders[0]!;
   }
 
+  get state(): 'stopped' | 'cranking' | 'running' {
+    return this.omega === 0 ? 'stopped' : this.caught ? 'running' : 'cranking';
+  }
+
+  /** Holds the starter's button until the engine has got away from it. */
   start(): void {
-    if (this.state !== 'stopped') return;
-    this.state = 'cranking';
-    this.since = 0;
+    this.starter = true;
+  }
+
+  /** One kick, `strength` 0 to 1; none while the pedal is on its way. */
+  kick(strength = 1): void {
+    if (this.pedal > 0) return;
+    this.foot = strength;
+    this.pedal = STARTS.kick.way;
+  }
+
+  /** What the starter and the foot turn the crank with, N m. */
+  private turning(): number {
+    const { omega, dt } = this;
+    let torque = 0;
+    if (this.starter && this.key) {
+      const { freeRpm, power } = STARTS.electric;
+      const free = freeRpm * RADIANS;
+      if (omega >= free) this.starter = !this.caught;
+      else torque += ((4 * power * this.swept * this.cylinders.length) / free) * (1 - omega / free);
+    }
+    if (this.pedal > 0) {
+      const { push, fastest, way, turns } = STARTS.kick;
+      const arm = way / (TURN * turns);
+      torque += Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
+      this.pedal -= Math.max(omega * arm, 1e-3 * fastest) * dt;
+    }
+    return torque;
   }
 
   /** `seconds` have passed: what the walls and the oil took in warms them. */
@@ -504,7 +550,7 @@ export class GasEngine {
     let fuel: number;
     if (kind === 'injected') {
       const due = cylinder.due + rich * flow;
-      fuel = Math.max(0, due);
+      fuel = this.key ? Math.max(0, due) : 0;
       cylinder.due = due - fuel;
     } else {
       const vacuum = kind === 'vacuum';
@@ -651,10 +697,11 @@ export class GasEngine {
     const { idle, full, rpm } = facts.spark;
     const over = Math.max(0, Math.min(1, (this.rpm - 1.2 * facts.idleRpm) / (rpm - 1.2 * facts.idleRpm)));
     const spark = this.period - ((idle + (full - idle) * over) * Math.PI) / 180;
-    if (before < spark && (angle >= spark || angle < before) && this.sparks && this.state === 'running' && !this.cut) {
+    if (before < spark && (angle >= spark || angle < before) && this.key && !this.cut) {
       const speed = (facts.stroke * this.omega) / Math.PI;
       // The turbulence goes with the piston's mean speed, its eddies a fifth as tall as the chamber.
       flame.spark(gas, TYPICAL.turbulence * speed, 0.2 * (V / this.piston));
+      if (flame.burning) this.caught = true;
     }
     const middle = this.middle();
     const valve = this.valve();
@@ -692,6 +739,7 @@ export class GasEngine {
       this.pass(crankcase, gas, inletArea * opens, true);
     } else this.pass(runner, gas, inletArea * opens);
     this.exhale(cylinder, exhaust);
+    this.pass(gas, crankcase ?? this.outside, TYPICAL.leaks);
     cylinder.crevice.step(gas, this.cylinderWall / AIR.kelvin);
     this.cool(cylinder, exhaust === 0 && opens === 0);
     return work * AIR.pressure;
@@ -749,7 +797,6 @@ export class GasEngine {
   /** One sample of everything: what is heard. */
   step(): number {
     const { dt, omega } = this;
-    this.since += dt;
     const { facts } = this;
     const turned = omega * dt;
 
@@ -773,21 +820,16 @@ export class GasEngine {
     this.gasWork += work;
     this.work += work - rubbing * turned;
     this.heat += rubbing * turned;
-    const drag = facts.clutchTorque * this.plates ** DRIVE.clutchPower;
+    const drag = this.gear === 0 ? 0 : facts.clutchTorque * this.plates ** DRIVE.clutchPower;
     if (this.held !== null) this.rpm = this.held;
-    else if (this.state === 'cranking') {
-      this.rpm += (1 - Math.exp(-dt / 0.06)) * (DRIVE.crankRpm - this.rpm);
-      if (this.since >= DRIVE.crankSeconds) {
-        this.state = 'running';
-        this.since = 0;
-      }
-    } else if (this.state === 'running' && this.since < DRIVE.catchSeconds && this.rpm < DRIVE.crankRpm) this.rpm = DRIVE.crankRpm;
     else {
+      const turns = this.turning();
+      // From a stand only what turns it counts: the gas has leaked to rest.
+      const angle = Math.max(turned, turns > 0 ? 1e-6 : 0);
       // Work over the sample is the change of the crank's energy.
-      const lost = (rubbing + drag) * turned;
-      this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * (work - lost)) / (facts.inertia * this.weight)));
-      // The last of its swing did not carry it over the next squeeze.
-      if (this.omega === 0) this.state = 'stopped';
+      const gives = work + (turns - rubbing - drag) * angle;
+      this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * gives) / (facts.inertia * this.weight)));
+      if (this.omega === 0) this.caught = false;
     }
 
     // The pipe's gas.

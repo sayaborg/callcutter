@@ -41,8 +41,17 @@ export interface CallMessage {
   readonly divisor?: RateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
+  /** The key: off, the engine dies. */
+  readonly key?: boolean;
+  /** The electric starter's button, as long as it is held. */
+  readonly starter?: boolean;
+  /** One stroke of the kick, by how hard the foot is, 0 to 1. */
+  readonly kick?: number;
+  /** 0 is neutral. */
+  readonly gear?: number;
+  /** Turns the key and holds the starter's button until the engine runs. */
   readonly start?: boolean;
-  /** With `start`: the minutes the engine has stood, without end for a cold one, its starting device pulled. */
+  /** Stops the engine for so many minutes: without end for a cold one, its starting device pulled. */
   readonly stood?: number;
   /** The starting device's lever, 0 to 1; from then on the page's rider leaves it alone. */
   readonly choke?: number;
@@ -82,8 +91,8 @@ export class CallSim {
     this.build();
   }
 
-  /** Bolts the pipe on: the engine starts anew, if the last one ran, the bars and the tuning as they stand. */
-  private build(): void {
+  /** Bolts the pipe on, the bars, the key and the tuning as they stand; the engine starts anew if `runs`. */
+  private build(runs = false): void {
     const { bike, pipe, divisor, rate, stood } = this;
     const last = this.engine as GasEngine | undefined;
     const { sound, idle, walls } = pipe;
@@ -96,16 +105,16 @@ export class CallSim {
     this.upsampler = new Upsampler(divisor);
     this.raised = divisor;
     if (!last) return;
-    const { throttle, clutch, weight, lossScale } = last;
-    Object.assign(this.engine, { throttle, clutch, weight, lossScale });
-    if (last.state !== 'stopped') this.engine.start();
+    const { throttle, clutch, key, gear, weight, lossScale } = last;
+    Object.assign(this.engine, { throttle, clutch, key, gear, weight, lossScale });
+    if (runs) this.engine.start();
   }
 
   /** What the page shows. */
-  get shown(): { rpm: number; state: GasEngine['state']; load: number; warmth: number | null; choke: number } {
+  get shown(): { rpm: number; state: GasEngine['state']; key: boolean; load: number; warmth: number | null; choke: number } {
     const { engine, load } = this;
-    const { rpm, state, warmth, choke } = engine;
-    return { rpm, state, load, warmth: warmth && warmth.kelvin, choke };
+    const { rpm, state, key, warmth, choke } = engine;
+    return { rpm, state, key, load, warmth: warmth && warmth.kelvin, choke };
   }
 
   /** The rider's hand on the lever, `passed` seconds on; an injected engine needs none. */
@@ -123,8 +132,9 @@ export class CallSim {
     const pipe = bike.pipes.find(({ id }) => id === message.pipe) ?? (bike === this.bike ? this.pipe : bike.pipes[0]!);
     const divisor = message.divisor ?? this.divisor;
     if (pipe !== this.pipe || divisor !== this.divisor) {
-      Object.assign(this, { bike, pipe, divisor, stood: 0 });
-      this.build();
+      const runs = this.engine.state !== 'stopped';
+      Object.assign(this, { bike, pipe, divisor, stood: runs ? 0 : this.stood });
+      this.build(runs);
     }
     const { engine } = this;
     if (message.throttle !== undefined) engine.throttle = message.throttle;
@@ -136,13 +146,17 @@ export class CallSim {
       engine.choke = message.choke;
       this.ridden = false;
     }
+    if (message.stood !== undefined) {
+      this.stood = message.stood;
+      this.build();
+    }
+    if (message.key !== undefined) this.engine.key = message.key;
+    if (message.gear !== undefined) this.engine.gear = message.gear;
+    if (message.starter !== undefined) this.engine.starter = message.starter;
+    if (message.kick) this.engine.kick(message.kick);
+    // Without `stood`, an engine that stalled is started again as warm as it was.
     if (message.start) {
-      // Without `stood`, an engine that stalled is started again as warm as it was.
-      if (message.stood) {
-        this.stood = message.stood;
-        engine.state = 'stopped';
-        this.build();
-      }
+      this.engine.key = true;
       this.engine.start();
     }
   }

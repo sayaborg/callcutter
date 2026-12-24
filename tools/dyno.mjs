@@ -13,7 +13,7 @@ const asked = process.argv.slice(2).filter((word) => !word.startsWith('--'));
 /** The torque at the crank held at `rpm`, N m. */
 const torque = (sound, facts, rpm) => {
   const engine = new GasEngine(sound, facts, RATE);
-  Object.assign(engine, { state: 'running', held: rpm, throttle: 1 });
+  Object.assign(engine, { held: rpm, throttle: 1 });
   for (let n = 0; n < 0.4 * RATE; n++) engine.step();
   engine.work = 0;
   // Whole cycles of a four-stroke, about 0.4 s of them.

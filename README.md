@@ -56,7 +56,10 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   follow;
 - Woschni's heat loss, and Chen and Flynn's friction, which for the two-strokes is an estimate;
 - valves that leave their cams when they are turned too fast (`src/cam-valve.ts`), which ends a four-stroke's revs at about
-  1.3 times its red line. An engine stalls when its last swing does not carry it over the next squeeze.
+  1.3 times its red line. An engine stalls when its last swing does not carry it over the next squeeze. It is started by what turns its crank: an
+  electric motor whose pull falls with its speed, or a foot of so much push and speed on a kick's pedal (`STARTS`, typical values:
+  no maker gives them). Whether a kick starts it follows from the foot, from where the crank stood and from the engine's warmth;
+  no chance is in it. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke

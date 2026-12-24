@@ -32,14 +32,13 @@ export class Inlet {
     { bore, before, behind, friction }: { bore: number; before: number; behind: number; friction: number },
     into: Space | null,
     rate: number,
-    fuel = 0,
     private readonly fog: Fog | null = null,
   ) {
     const step = AIR.sound / rate;
     const count = Math.max(2, Math.floor((before + behind) / (PIECE * step)));
     const dx = (before + behind) / count;
     const area = (Math.PI / 4) * bore * bore;
-    this.cells = Array.from({ length: count }, () => new Space(area * dx, fuel));
+    this.cells = Array.from({ length: count }, () => new Space(area * dx));
     if (into) this.cells.push(into);
     this.flows = new Float64Array(this.cells.length);
     this.throttle = before > 0 ? Math.max(1, Math.round(before / dx)) : -1;

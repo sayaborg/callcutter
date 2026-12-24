@@ -16,7 +16,7 @@ const written = JSON.parse(await readFile(file, 'utf8'));
 const richness = (bike, pipe, jet) => {
   const facts = gasFacts(bike, pipe);
   const engine = new GasEngine(pipe.sound, { ...facts, throttle: { ...facts.throttle, jet } }, RATE);
-  Object.assign(engine, { state: 'running', held: 0.75 * bike.engine.redlineRpm, throttle: 1 });
+  Object.assign(engine, { held: 0.75 * bike.engine.redlineRpm, throttle: 1 });
   // The film takes a second or two to settle.
   for (let n = 0; n < 2 * RATE; n++) engine.step();
   // The mixture is taken as each spark finds it.
