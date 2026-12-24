@@ -2,6 +2,7 @@
   "name": "XJR400",
   "year": 1993,
   "kind": "4ストローク 4気筒",
+  "cooling": "air",
   "engine": {
     "displacementCc": 399,
     "cycle": 2,

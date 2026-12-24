@@ -2,6 +2,7 @@
   "name": "GT380",
   "year": 1972,
   "kind": "2ストローク",
+  "cooling": "air",
   "engine": {
     "displacementCc": 371,
     "cycle": 1,

@@ -1,7 +1,7 @@
 import { AIR } from './gas-law.js';
 
 /** The oil of a warmed engine, K: where the friction's rule was measured. */
-const WARM = 363;
+export const WARM = 363;
 /** What an engine's head, cylinders and oil hold, J/K for each m^3 it sweeps: some 20 kg of metal and 3 l of oil to 400 cc, an estimate. */
 const HOLDS = 5.8e7;
 /** 10W-40's viscosity at 313 and 373 K, cSt (Kamil et al.); between and beyond, the straight line of ASTM D341. */

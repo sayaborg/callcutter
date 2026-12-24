@@ -2,6 +2,7 @@
   "name": "RZ250",
   "year": 1980,
   "kind": "2ストローク",
+  "cooling": "water",
   "engine": {
     "displacementCc": 247,
     "cycle": 1,

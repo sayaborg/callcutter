@@ -2,6 +2,7 @@
   "name": "CBX400F",
   "year": 1981,
   "kind": "4ストローク 4気筒",
+  "cooling": "air",
   "engine": {
     "displacementCc": 399,
     "compressionRatio": 9.8,

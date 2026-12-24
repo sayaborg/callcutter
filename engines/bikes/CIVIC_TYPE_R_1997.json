@@ -2,6 +2,7 @@
   "name": "シビック TYPE R",
   "year": 1997,
   "kind": "車 4気筒",
+  "cooling": "water",
   "engine": {
     "displacementCc": 1595,
     "cycle": 2,

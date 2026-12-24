@@ -2,6 +2,7 @@
   "name": "JADE",
   "year": 1991,
   "kind": "4ストローク 4気筒",
+  "cooling": "water",
   "engine": {
     "displacementCc": 249,
     "cycle": 2,
