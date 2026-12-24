@@ -564,7 +564,8 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
     const warm = mean(2);
     assert.ok(engine.warmth.share > 0.5 && (id === 'KH250_1976' || warm > 1.1 * cold), `${id}: ${cold}, ${warm}`);
     engine.choke = 0;
-    run(engine, 4);
+    // Not yet quite warm, a two-stroke idles low.
+    run(engine, 9);
     const idle = mean(3);
     assert.equal(engine.state, 'running');
     assert.ok(Math.abs(idle / bike.engine.idleRpm - 1) < 0.15, `${id}: ${idle}`);
