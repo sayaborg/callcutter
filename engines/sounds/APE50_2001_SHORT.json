@@ -1,0 +1,32 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.017,
+      "open": 0.355
+    },
+    "primaries": [
+      {
+        "length": 0.48,
+        "diameter": 0.0291,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.6,
+        "diameter": 0.0476,
+        "from": 0,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "Ape 50, a short pipe of the MAD MAX kind, its inner baffle taken out. Published: the header, 31.5 mm, and the tail, 50 mm outside. Lengths are guessed after PRETTY's. Source: https://www.monotaro.com/g/01270204/ The exhaust valve, 17 mm, and its lift are estimates; its timing: engines/breathing.json. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

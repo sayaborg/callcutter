@@ -63,7 +63,7 @@
   },
   "BALIUS_1991": {
     "bore": 0.049,
-    "stroke": 0.033100000000000004,
+    "stroke": 0.0331,
     "inlet": {
       "diameter": 0.026,
       "open": 302,
@@ -238,7 +238,7 @@
   },
   "CIVIC_TYPE_R_1997": {
     "bore": 0.081,
-    "stroke": 0.07740000000000001,
+    "stroke": 0.0774,
     "inlet": {
       "diameter": 0.0467,
       "open": 283,
@@ -269,5 +269,26 @@
       }
     },
     "note": "Published: the inlet valves, 33 mm, their timing, the spark at idle, and the throttle, one of 60 mm for all. Estimated: the full advance. Lengths in m, angles in crank degrees. Sources: /carburettors/specs.json of the project's files. The low cams are the B16A's, a relative (its two lobes' timing and lift from a copy of Honda's 1990 supplement, taken as counted at 1 mm; each lobe opens its valve as far as its lift does, a valve being whole open at a quarter of its width), the change at 6,000 rpm as an owner has it. Estimated: the plenum, as great as the engine, and the runners' width; their length, the head's ports with it, is read off a drawing, within 20 %."
+  },
+  "APE50_2001": {
+    "bore": 0.042,
+    "stroke": 0.0356,
+    "inlet": {
+      "diameter": 0.02,
+      "open": 255.6,
+      "centre": 456
+    },
+    "throttle": {
+      "kind": "slide",
+      "bore": 0.014,
+      "jet": 0.0006
+    },
+    "spark": {
+      "idle": 12,
+      "full": 30,
+      "rpm": 4000
+    },
+    "exhaustCentre": 260,
+    "note": "The valves' timing (inlet 1 after top to 11 after bottom, exhaust 15 before bottom to 5 before top, at 1 mm) is a magazine's, whose writer had it from the web; made into the angle from seat to seat with 5 mm of lift taken. From owners: the carburettor's bore, 14 mm, and its main jet, 60. Estimated: the valves' widths (the inlet's after a port of some 16 mm) and the spark. Lengths in m, angles in crank degrees. Sources: https://mr-bike.jp/mb/archives/24036 https://u-tan.blog/pb14cab-setting/ https://4-mini.net/custom/ape50 /engine-values/ape50-and-starting.json of the project's files."
   }
 }

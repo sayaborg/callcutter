@@ -5,15 +5,10 @@
   "cooling": "water",
   "engine": {
     "displacementCc": 249.8,
-    "cycle": 2,
     "compressionRatio": 11.5,
     "idleRpm": 1500,
     "redlineRpm": 17000,
     "torqueCurve": [
-      {
-        "rpm": 1000,
-        "torqueNewtonMeters": 8
-      },
       {
         "rpm": 4000,
         "torqueNewtonMeters": 12.3
@@ -37,14 +32,6 @@
       {
         "rpm": 17000,
         "torqueNewtonMeters": 17.9
-      },
-      {
-        "rpm": 18000,
-        "torqueNewtonMeters": 15
-      },
-      {
-        "rpm": 20000,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -58,7 +45,7 @@
     "rpm": 18000,
     "cutSeconds": 0.06
   },
-  "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000, the limiter at 18,000 and the idle, 1,500. The torque from 4,000 to 17,000 rpm is read off Kawasaki's graph, whose axes have no numbers: scaled by the published peaks. The valve timing was not found: that of its 400 cc sister, the ZX-4RR (55 before to 25 after, at 0.3 mm of lift), is taken. The opening in the sound files is the angle from seat to seat that makes the kernel's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: the torque outside that and how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.scribd.com/document/714540028/ https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html https://www.roadracingworld.com/news/2023-kawasaki-ninja-zx-4rr-intro-from-the-august-2023-issue-with-video/ lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000, the limiter at 18,000 and the idle, 1,500. The torque from 4,000 to 17,000 rpm is read off Kawasaki's graph, whose axes have no numbers: scaled by the published peaks. The valve timing was not found: that of its 400 cc sister, the ZX-4RR (55 before to 25 after, at 0.3 mm of lift), is taken. The opening in the sound files is the angle from seat to seat that makes the calculation's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.scribd.com/document/714540028/ https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html https://www.roadracingworld.com/news/2023-kawasaki-ninja-zx-4rr-intro-from-the-august-2023-issue-with-video/ lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 3000,
     "opening": 0.00117,
@@ -71,17 +58,17 @@
       "sound": "ZX25R_2020_FULL",
       "idle": 0.00111,
       "walls": [
-        843,
-        849,
-        849,
+        846,
+        844,
+        846,
         845,
-        903,
-        900,
-        752,
-        1042,
-        732
+        905,
+        899,
+        745,
+        1057,
+        729
       ],
-      "peak": 0.0045
+      "peak": 0.00386
     },
     {
       "id": "STRAIGHT",

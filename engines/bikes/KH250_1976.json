@@ -1,19 +1,14 @@
 {
   "name": "KH250",
   "year": 1976,
-  "kind": "2ストローク",
+  "kind": "2ストローク 3気筒",
   "cooling": "air",
   "engine": {
     "displacementCc": 249,
-    "cycle": 1,
     "compressionRatio": 7.5,
     "idleRpm": 1250,
     "redlineRpm": 8500,
     "torqueCurve": [
-      {
-        "rpm": 1000,
-        "torqueNewtonMeters": 8
-      },
       {
         "rpm": 3000,
         "torqueNewtonMeters": 11.7
@@ -49,10 +44,6 @@
       {
         "rpm": 9500,
         "torqueNewtonMeters": 12.2
-      },
-      {
-        "rpm": 10500,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -62,7 +53,7 @@
     "high": 0.0111
   },
   "clutchTorque": 36,
-  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees, and the idle, 1,200 to 1,300, its middle taken (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. Estimated: the torque outside the graph. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 249 cc, 45 x 52.3 mm, compression 7.5, 28 PS at 7,500 rpm, 2.7 kgf m at 7,000, primary ratio 2.22, and the exhaust port open from 83 before bottom dead centre to 83 after, 166 degrees, and the idle, 1,200 to 1,300, its middle taken (Kawasaki's shop manual). The torque from 3,000 to 9,500 rpm is read off the manual's power graph, roughly. Read off photographs of three tachometers: the red zone, from 8,500. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 3.81, rotor 1.38, clutch basket 0.82, big ends 0.31, pins and journals 0.2, small ends 0.15; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://kawatriple.com/smanual/smanual.pdf https://motorcyclespecs.co.za/model/kawasaki/kawasaki_kh250%2076.htm https://en.wikipedia.org/wiki/Kawasaki_triple lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 2500,
     "opening": 0.00624,
@@ -170,6 +161,42 @@
         636
       ],
       "peak": 0.00164
+    },
+    {
+      "id": "STOCK_PLATES",
+      "name": "純正 仕切り板",
+      "sound": "KH250_1976_STOCK_PLATES",
+      "idle": 0.00354,
+      "walls": [
+        581,
+        580,
+        580,
+        445,
+        628,
+        432,
+        610,
+        414,
+        584,
+        402,
+        622,
+        444,
+        628,
+        432,
+        610,
+        420,
+        584,
+        409,
+        621,
+        448,
+        627,
+        437,
+        610,
+        420,
+        584,
+        409,
+        621
+      ],
+      "peak": 0.000502
     },
     {
       "id": "KING",

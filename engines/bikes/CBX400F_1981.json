@@ -10,40 +10,12 @@
     "redlineRpm": 11500,
     "torqueCurve": [
       {
-        "rpm": 1000,
-        "torqueNewtonMeters": 17
-      },
-      {
-        "rpm": 3000,
-        "torqueNewtonMeters": 23
-      },
-      {
-        "rpm": 5000,
-        "torqueNewtonMeters": 26
-      },
-      {
-        "rpm": 7000,
-        "torqueNewtonMeters": 30
-      },
-      {
         "rpm": 9000,
         "torqueNewtonMeters": 33.3
       },
       {
         "rpm": 11000,
         "torqueNewtonMeters": 30.6
-      },
-      {
-        "rpm": 11500,
-        "torqueNewtonMeters": 29
-      },
-      {
-        "rpm": 12500,
-        "torqueNewtonMeters": 20
-      },
-      {
-        "rpm": 14000,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -53,7 +25,7 @@
     "high": 0.0095
   },
   "clutchTorque": 45,
-  "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: every other point of the torque curve, the inertia (kg m^2, clutch pulled; summed from the parts) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: Keihin VE50A (https://global.honda/jp/news/1981/2811027.html), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs.",
+  "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: the inertia (kg m^2, clutch pulled; summed from the parts) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: Keihin VE50A (https://global.honda/jp/news/1981/2811027.html), a constant-vacuum type, as its name has it. lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 3000,
     "opening": 0.00283,
@@ -144,29 +116,6 @@
         758
       ],
       "peak": 0.00115
-    },
-    {
-      "id": "STOCK_3ROOMS",
-      "name": "純正 3室",
-      "sound": "CBX400F_1981_STOCK_3ROOMS",
-      "idle": 0.00184,
-      "walls": [
-        803,
-        797,
-        797,
-        800,
-        815,
-        813,
-        661,
-        661,
-        646,
-        650,
-        634,
-        646,
-        650,
-        634
-      ],
-      "peak": 0.00166
     }
   ]
 }

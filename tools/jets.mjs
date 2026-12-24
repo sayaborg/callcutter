@@ -8,7 +8,7 @@ import { gasFacts, loadBikes } from '../tests/bikes.mjs';
 
 const RATE = 24000;
 /** From the makers' or dealers' lists; the RZ250's, 190, is of the kind numbered by flow. */
-const PUBLISHED = { CBX400F_1981: 88, XJR400_1993: 90, JADE_1991: 95, BALIUS_1991: 98, GT380_1972: 80, KH250_1976: 75 };
+const PUBLISHED = { CBX400F_1981: 88, XJR400_1993: 90, JADE_1991: 95, BALIUS_1991: 98, GT380_1972: 80, KH250_1976: 75, APE50_2001: 60 };
 const file = new URL('../engines/breathing.json', import.meta.url);
 const asked = process.argv.slice(2);
 const written = JSON.parse(await readFile(file, 'utf8'));
@@ -32,12 +32,12 @@ const richness = (bike, pipe, jet) => {
 for (const bike of await loadBikes()) {
   if ((asked.length && !asked.includes(bike.id)) || bike.facts.throttle.kind === 'injected') continue;
   const pipe = bike.pipes.find(({ id }) => id === 'STOCK');
-  let low = 0.0004;
+  let low = 0.0003;
   let high = 0.003;
   for (let round = 0; round < 10; round++) {
     const middle = Math.sqrt(low * high);
     const rich = richness(bike, pipe, middle);
-    if (rich > TYPICAL.mixture || (rich === 0 && middle > 0.0014)) high = middle;
+    if (rich > TYPICAL.mixture || (rich === 0 && middle > bike.facts.throttle.bore / 25)) high = middle;
     else low = middle;
   }
   written[bike.id].throttle.jet = PUBLISHED[bike.id] ? PUBLISHED[bike.id] / 1e5 : +high.toPrecision(3);

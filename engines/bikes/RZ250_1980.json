@@ -1,31 +1,14 @@
 {
   "name": "RZ250",
   "year": 1980,
-  "kind": "2ストローク",
+  "kind": "2ストローク 2気筒",
   "cooling": "water",
   "engine": {
     "displacementCc": 247,
-    "cycle": 1,
     "compressionRatio": 6.2,
     "idleRpm": 1200,
     "redlineRpm": 9500,
     "torqueCurve": [
-      {
-        "rpm": 1000,
-        "torqueNewtonMeters": 8
-      },
-      {
-        "rpm": 3000,
-        "torqueNewtonMeters": 13
-      },
-      {
-        "rpm": 5000,
-        "torqueNewtonMeters": 18
-      },
-      {
-        "rpm": 6500,
-        "torqueNewtonMeters": 25
-      },
       {
         "rpm": 8000,
         "torqueNewtonMeters": 29.4
@@ -33,18 +16,6 @@
       {
         "rpm": 8500,
         "torqueNewtonMeters": 28.9
-      },
-      {
-        "rpm": 9500,
-        "torqueNewtonMeters": 19
-      },
-      {
-        "rpm": 10500,
-        "torqueNewtonMeters": 7
-      },
-      {
-        "rpm": 11500,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -54,7 +25,7 @@
     "high": 0.0103
   },
   "clutchTorque": 40,
-  "note": "Published: 247 cc, 54 x 54 mm, compression 6.2, 3.0 kgf m at 8,000, primary ratio 2.869, 35 PS. The speed of the 35 PS is given as 8,000 by Yamaha and as 8,500 elsewhere; 8,500 is used, since 35 PS at 8,000 would need more than the published torque. Read off a photograph of the tachometer: the red zone, from about 9,500. The exhaust port's opening, 184 degrees, is worked out from Yamaha's drawing for the RD250LC, its top 29.5 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 4, rotor 0.91, clutch basket 0.62, big ends 0.29, pins and journals 0.2, small ends 0.16; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.rd350lc.net/LC250to350conversion.pdf https://motorcyclespecs.co.za/model/yamaha/yamaha_rz250%2080.htm https://young-machine.com/2025/12/04/695348/ lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 247 cc, 54 x 54 mm, compression 6.2, 3.0 kgf m at 8,000, primary ratio 2.869, 35 PS. The speed of the 35 PS is given as 8,000 by Yamaha and as 8,500 elsewhere; 8,500 is used, since 35 PS at 8,000 would need more than the published torque. Read off a photograph of the tachometer: the red zone, from about 9,500. The exhaust port's opening, 184 degrees, is worked out from Yamaha's drawing for the RD250LC, its top 29.5 mm below the cylinder's, with a 110 mm rod taken. Estimated: the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 4, rotor 0.91, clutch basket 0.62, big ends 0.29, pins and journals 0.2, small ends 0.16; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.rd350lc.net/LC250to350conversion.pdf https://motorcyclespecs.co.za/model/yamaha/yamaha_rz250%2080.htm https://young-machine.com/2025/12/04/695348/ lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 2500,
     "opening": 0.00587,

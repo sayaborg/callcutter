@@ -5,23 +5,10 @@
   "cooling": "water",
   "engine": {
     "displacementCc": 249,
-    "cycle": 2,
     "compressionRatio": 12.2,
     "idleRpm": 1500,
     "redlineRpm": 19000,
     "torqueCurve": [
-      {
-        "rpm": 1000,
-        "torqueNewtonMeters": 9
-      },
-      {
-        "rpm": 4000,
-        "torqueNewtonMeters": 16.5
-      },
-      {
-        "rpm": 8000,
-        "torqueNewtonMeters": 21.5
-      },
       {
         "rpm": 11500,
         "torqueNewtonMeters": 25.5
@@ -29,22 +16,6 @@
       {
         "rpm": 15000,
         "torqueNewtonMeters": 21.1
-      },
-      {
-        "rpm": 17000,
-        "torqueNewtonMeters": 17
-      },
-      {
-        "rpm": 19000,
-        "torqueNewtonMeters": 11.5
-      },
-      {
-        "rpm": 21000,
-        "torqueNewtonMeters": 3.5
-      },
-      {
-        "rpm": 22000,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -54,7 +25,7 @@
     "high": 0.0052
   },
   "clutchTorque": 34,
-  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the CBR250RR's is taken (engines/breathing.json). Read off photographs of two tachometers: the red zone, from 19,000. Estimated: every other point of the torque curve and the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: Keihin CVK (https://news.webike.net/maintenance/245379/), a constant-vacuum type. lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the CBR250RR's is taken (engines/breathing.json). Read off photographs of two tachometers: the red zone, from 19,000. Estimated: the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: Keihin CVK (https://news.webike.net/maintenance/245379/), a constant-vacuum type. lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 2500,
     "opening": 0.000807,
@@ -132,25 +103,6 @@
         832
       ],
       "peak": 0.000413
-    },
-    {
-      "id": "STOCK_3ROOMS",
-      "name": "純正 3室",
-      "sound": "BALIUS_1991_STOCK_3ROOMS",
-      "idle": 0.00115,
-      "walls": [
-        847,
-        846,
-        848,
-        846,
-        863,
-        861,
-        745,
-        722,
-        706,
-        697
-      ],
-      "peak": 0.000366
     }
   ]
 }

@@ -26,6 +26,7 @@ const ORDER = [
   'GT380_1972',
   'KH250_1976',
   'RZ250_1980', // two-strokes
+  'APE50_2001', // the single
   'CIVIC_TYPE_R_1997', // the car
 ];
 const loaded = await loadBikes();

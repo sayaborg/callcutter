@@ -96,14 +96,14 @@ test('from its dimensions alone, a four-stroke gives its published greatest powe
 });
 
 test('each engine starts, idles at its published speed by the gas alone, and comes back to it from blips', async () => {
-  for (const { id, engine: facts } of bikes) {
+  for (const { id, engine: facts, pipes } of bikes) {
     const engine = mount(id);
     engine.start();
     run(engine, 2.5);
     let sum = 0;
     for (let n = 0; n < 30; n++) sum += run(engine, 0.05).rpm / 30;
     // A two-stroke fires now and then at idle, and wanders.
-    assert.ok(Math.abs(sum / facts.idleRpm - 1) < (facts.cycle === 1 ? 0.2 : 0.12), `${id} idles at ${sum}`);
+    assert.ok(Math.abs(sum / facts.idleRpm - 1) < (pipes[0].sound.cycleRevolutions === 1 ? 0.2 : 0.12), `${id} idles at ${sum}`);
     for (let blip = 0; blip < 4; blip++) {
       engine.throttle = 0.6;
       run(engine, 0.15);

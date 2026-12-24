@@ -1,0 +1,182 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 1,
+  "firingPhases": [
+    0,
+    0.3333,
+    0.6667
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.0272,
+      "open": 0.461
+    },
+    "primaries": [
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 0
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 1
+      },
+      {
+        "length": 0.35,
+        "diameter": 0.032,
+        "to": 2
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.1808,
+        "diameter": 0.065,
+        "from": 0,
+        "to": 3
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 3,
+        "to": 4
+      },
+      {
+        "length": 0.0679,
+        "diameter": 0.065,
+        "from": 4,
+        "to": 5
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 5,
+        "to": 6
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 6,
+        "to": 7
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 7,
+        "to": 8
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 8,
+        "to": 9
+      },
+      {
+        "length": 0.2077,
+        "diameter": 0.019,
+        "from": 9,
+        "to": null
+      },
+      {
+        "length": 0.1808,
+        "diameter": 0.065,
+        "from": 1,
+        "to": 10
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 10,
+        "to": 11
+      },
+      {
+        "length": 0.0679,
+        "diameter": 0.065,
+        "from": 11,
+        "to": 12
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 12,
+        "to": 13
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 13,
+        "to": 14
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 14,
+        "to": 15
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 15,
+        "to": 16
+      },
+      {
+        "length": 0.2077,
+        "diameter": 0.019,
+        "from": 16,
+        "to": null
+      },
+      {
+        "length": 0.1808,
+        "diameter": 0.065,
+        "from": 2,
+        "to": 17
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 17,
+        "to": 18
+      },
+      {
+        "length": 0.0679,
+        "diameter": 0.065,
+        "from": 18,
+        "to": 19
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 19,
+        "to": 20
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 20,
+        "to": 21
+      },
+      {
+        "length": 0.03,
+        "diameter": 0.026,
+        "from": 21,
+        "to": 22
+      },
+      {
+        "length": 0.0668,
+        "diameter": 0.065,
+        "from": 22,
+        "to": 23
+      },
+      {
+        "length": 0.2077,
+        "diameter": 0.019,
+        "from": 23,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "KH250, stock: a silencer to each cylinder, two right and one left (published). Even 120-degree firing. The port's area, 580 mm2, is worked out from Kawasaki's 30 x 22 mm, its corners' rounding guessed. The silencer is written as the RZ250's drawn one, three plates at the same shares of its length, each with a hole 0.4 of the body's bore and 30 mm long, then a tail tube: Kawasaki's manual tells of plates and a pierced tube through them, no cones and no wool, and gives no size. Its body's length and the tail's bore are the plain stock pipe's, estimates. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

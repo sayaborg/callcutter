@@ -1,27 +1,14 @@
 {
   "name": "GT380",
   "year": 1972,
-  "kind": "2ストローク",
+  "kind": "2ストローク 3気筒",
   "cooling": "air",
   "engine": {
     "displacementCc": 371,
-    "cycle": 1,
     "compressionRatio": 7.2,
     "idleRpm": 1100,
     "redlineRpm": 8000,
     "torqueCurve": [
-      {
-        "rpm": 1000,
-        "torqueNewtonMeters": 16
-      },
-      {
-        "rpm": 3000,
-        "torqueNewtonMeters": 24
-      },
-      {
-        "rpm": 5000,
-        "torqueNewtonMeters": 32
-      },
       {
         "rpm": 6500,
         "torqueNewtonMeters": 37.3
@@ -29,18 +16,6 @@
       {
         "rpm": 7500,
         "torqueNewtonMeters": 35.6
-      },
-      {
-        "rpm": 8500,
-        "torqueNewtonMeters": 22
-      },
-      {
-        "rpm": 9500,
-        "torqueNewtonMeters": 8
-      },
-      {
-        "rpm": 10500,
-        "torqueNewtonMeters": 0
       }
     ]
   },
@@ -50,7 +25,7 @@
     "high": 0.0161
   },
   "clutchTorque": 50,
-  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500, primary ratio 2.576, the idle, 1,100. Sources differ: the shop manual the idle is from, for the drum-brake model, gives compression 6.7 (corrected), 3.93 kgf m at 6,000 and a primary ratio of 2.833; why is not known, and the first figures are kept. Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. The exhaust port's opening, 173 degrees, is worked out from an owner's measure of a stock cylinder, its top about 32 mm below the cylinder's, with a 110 mm rod taken. Estimated: every other point of the torque curve. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.oldjapanesebikes.com/mraxl_GT_Resource/manuals/gt380man/img/page-1/sm39.jpg https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html https://www.suzuki2strokes.com/ (topic 13516) lufs: tools/bike-loudness.mjs.",
+  "note": "Published: 371 cc, 54 x 54 mm, compression 7.2, 38 PS at 7,500 rpm, 3.8 kgf m at 6,500, primary ratio 2.576, the idle, 1,100. Sources differ: the shop manual the idle is from, for the drum-brake model, gives compression 6.7 (corrected), 3.93 kgf m at 6,000 and a primary ratio of 2.833; why is not known, and the first figures are kept. Read off photographs of tachometers: the red zone, from 8,000 on most, later on some. The exhaust port's opening, 173 degrees, is worked out from an owner's measure of a stock cylinder, its top about 32 mm below the cylinder's, with a 110 mm rod taken. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 5.63, rotor 2, clutch basket 1.01, big ends 0.44, pins and journals 0.3, small ends 0.24; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.oldjapanesebikes.com/mraxl_GT_Resource/manuals/gt380man/img/page-1/sm39.jpg https://suzukicycles.org/GT-series/GT380.shtml https://www.suzuki.co.jp/suzuki_digital_library/2_moto/ss2_005.html https://www.suzuki2strokes.com/ (topic 13516) lufs: tools/bike-loudness.mjs.",
   "fastIdle": {
     "rpm": 2500,
     "opening": 0.0187,
@@ -164,6 +139,52 @@
         625
       ],
       "peak": 0.00139
+    },
+    {
+      "id": "STOCK_PLATES",
+      "name": "純正 仕切り板",
+      "sound": "GT380_1972_STOCK_PLATES",
+      "idle": 0.00422,
+      "walls": [
+        576,
+        588,
+        577,
+        444,
+        628,
+        434,
+        613,
+        413,
+        583,
+        399,
+        618,
+        448,
+        628,
+        440,
+        613,
+        420,
+        583,
+        400,
+        619,
+        574,
+        441,
+        614,
+        427,
+        591,
+        414,
+        570,
+        405,
+        607,
+        574,
+        441,
+        614,
+        427,
+        591,
+        414,
+        570,
+        405,
+        607
+      ],
+      "peak": 0.000726
     },
     {
       "id": "KING",

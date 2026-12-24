@@ -1,0 +1,51 @@
+{
+  "format": "superoutride.engine-sound",
+  "version": 2,
+  "cycleRevolutions": 2,
+  "firingPhases": [
+    0
+  ],
+  "exhaust": {
+    "valve": {
+      "diameter": 0.017,
+      "open": 0.355
+    },
+    "primaries": [
+      {
+        "length": 0.77,
+        "diameter": 0.023,
+        "to": 0
+      }
+    ],
+    "pipes": [
+      {
+        "length": 0.34,
+        "diameter": 0.105,
+        "from": 0,
+        "to": 1,
+        "wool": 0.02
+      },
+      {
+        "length": 0.08,
+        "diameter": 0.023,
+        "from": 1,
+        "to": 2
+      },
+      {
+        "length": 0.2,
+        "diameter": 0.105,
+        "from": 2,
+        "to": 3
+      },
+      {
+        "length": 0.05,
+        "diameter": 0.023,
+        "from": 3,
+        "to": null
+      }
+    ]
+  },
+  "metadata": {
+    "note": "Ape 50, stock: one header into a long silencer; its size is a rough measure of one photograph. Not the real inside, which was not seen: the two rooms of a silencer after the rule K settled by ear for mufflers (notes/handoff-engine-sound-mufflers-thread-4-2026-11-22.md): 20 mm of wool in the room nearer the engine, which is the larger, 0.08 m between the rooms, and no pipe narrower than the one that feeds them. The exhaust valve, 17 mm, and its lift are estimates; its timing: engines/breathing.json. Every length is an estimate, and every diameter not named as published; outside diameters less 1.2 mm walls."
+  }
+}

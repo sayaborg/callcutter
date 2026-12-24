@@ -1,0 +1,88 @@
+{
+  "name": "Ape 50",
+  "year": 2001,
+  "kind": "4ストローク 単気筒",
+  "cooling": "air",
+  "engine": {
+    "displacementCc": 49.3,
+    "compressionRatio": 9.2,
+    "idleRpm": 1500,
+    "redlineRpm": 9500,
+    "torqueCurve": [
+      {
+        "rpm": 6500,
+        "torqueNewtonMeters": 3.6
+      },
+      {
+        "rpm": 7500,
+        "torqueNewtonMeters": 3.5
+      }
+    ]
+  },
+  "inertia": {
+    "value": 0.0027,
+    "low": 0.0017,
+    "high": 0.0045
+  },
+  "clutchTorque": 4.9,
+  "fastIdle": {
+    "rpm": 2500,
+    "opening": 0.00305,
+    "note": "Estimated, after the CB400T's: no published speed was found. `opening`: tools/fast-idle.mjs."
+  },
+  "note": "The carburetted one, BA-AC16, 2001 to 2007. Published by Honda: 42.0 x 35.6 mm, compression 9.2, 3.7 PS at 7,500 rpm, 3.6 N m at 6,500, primary ratio 4.437. It has no red zone: `redlineRpm`, by which its valve springs are picked, is where a maker of controllers says the injected model's own limiter stands, 9,400 to 9,500. An owner says the carburetted one has no limiter; none is given. Estimated: the idle. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 0.84, flywheel 1.76 (1.1 kg on two owners' scales, its mass taken to lie 40 mm out), clutch basket 0.05, big end 0.03, pin and journals 0.02, small end 0.01, cam 0.01; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://global.honda/jp/news/2002/2020121-ape.html http://dilts-japan.com/download/Enigma(APE50)Operation(JP).pdf https://minkara.carview.co.jp/userid/1506203/car/2210760/4031122/note.aspx https://minkara.carview.co.jp/userid/1506203/car/2210760/8038319/parts.aspx https://minkara.carview.co.jp/userid/2557588/car/2109457/4302415/note.aspx",
+  "pipes": [
+    {
+      "id": "PRETTY",
+      "name": "PRETTY ショート管",
+      "sound": "APE50_2001_PRETTY",
+      "idle": 0.0033,
+      "walls": [
+        711,
+        664,
+        590,
+        590
+      ],
+      "peak": 0.00675
+    },
+    {
+      "id": "SHORT",
+      "name": "ショート管",
+      "sound": "APE50_2001_SHORT",
+      "idle": 0.0033,
+      "walls": [
+        744,
+        677
+      ],
+      "peak": 0.00657
+    },
+    {
+      "id": "STOCK_WOOL",
+      "name": "純正 ウール入り",
+      "sound": "APE50_2001_STOCK_WOOL",
+      "idle": 0.0033,
+      "walls": [
+        733,
+        633,
+        641,
+        374,
+        674
+      ],
+      "peak": 0.000218
+    },
+    {
+      "id": "STOCK",
+      "name": "純正",
+      "sound": "APE50_2001_STOCK",
+      "idle": 0.0033,
+      "walls": [
+        741,
+        357,
+        726,
+        345,
+        684
+      ],
+      "peak": 0.0000833
+    }
+  ]
+}
