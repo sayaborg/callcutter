@@ -2,32 +2,15 @@ import { AIR } from './gas-law.js';
 
 const TURN = 2 * Math.PI;
 /** The rider lets the starter's button go once the engine turns itself this much faster than its motor can. */
-const AWAY = 1.5;
+const AWAY = 2;
+/** The gears' teeth are followed in steps no longer than this, s. */
+const FINE = 5e-6;
 
 /** Pairs of gears that meet, by their teeth, from the motor or the pedal's shaft on to the crank; `null` where it was not found. */
 export type Gears = readonly (readonly [number | null, number])[];
 
-/** Two gears' teeth meeting: how many pairs meet in a turn of the crank, the teeth's module, m, and how many the smaller gear has. */
-interface Mesh {
-  readonly teeth: number;
-  readonly module: number;
-  readonly pinion: number;
-}
-
 /** A small motor's pinion has nine teeth (sold so for Honda's 400s). */
 const PINION = 9;
-/** The meshes of `gears`, each with its module, m. The last wheel turns with the crank. */
-const meshes = (gears: Gears, modules: readonly number[]): readonly Mesh[] => {
-  let turns = 1;
-  return gears
-    .map(([drives, driven], i) => ({ drives: drives ?? PINION, driven, module: modules[Math.min(i, modules.length - 1)]! }))
-    .reverse()
-    .map(({ drives, driven, module }) => {
-      const teeth = driven * turns;
-      turns = teeth / drives;
-      return { teeth, module, pinion: Math.min(drives, driven) };
-    });
-};
 
 /**
  * What turns a standing engine, and what of it is heard: typical values, all but the gears, for no maker gives them. The
@@ -35,12 +18,12 @@ const meshes = (gears: Gears, modules: readonly number[]): readonly Mesh[] => {
  */
 export const STARTS = Object.freeze({
   /**
-   * An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank; its most, W to each m^3 swept;
-   * how long it takes to its speed when nothing holds it, s, and what of its pull its own bearings and brushes take. Its
-   * gears, and their teeth's modules, m.
+   * An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank (a Hornet 250 heard in a video
+   * is turned at about 310); its most, W to each m^3 swept; how long it takes to its speed when nothing holds it, s, and what of its pull its
+   * own bearings and brushes take. Its gears, and their teeth's modules, m.
    */
   electric: {
-    freeRpm: 450,
+    freeRpm: 350,
     power: 1e6,
     spins: 0.04,
     drags: 0.1,
@@ -65,7 +48,7 @@ export const STARTS = Object.freeze({
     foot: 5,
     stays: 0.6,
     back: 1.5,
-    clicks: 6,
+    clicks: 3,
     pawl: 0.03,
     gears: [
       [36, 29],
@@ -74,44 +57,170 @@ export const STARTS = Object.freeze({
     ] as Gears,
     modules: [0.0025],
   },
-  /** Of the teeth's force, what comes and goes as one pair carries it or two, `pairs` of them on the mean. */
-  ripple: 0.05,
-  /** No gear is quite round: how much harder its teeth press on one side of it, of the mean. */
-  uneven: 0.4,
-  pairs: 1.6,
-  /** How long metal strikes metal through oil, s. */
-  strikes: 0.002,
-  /** The casing: what moves of it, in each of its tones, kg, the face that moves the air, m^2, how it is damped, and the tones, Hz. */
-  casing: { mass: 2, face: 0.05, damping: 0.03, tones: [650, 1150, 1900, 2800, 4100] },
+  /**
+   * The gears: their width, m; how stiff two teeth and what bears them are, N/m, and how a pair is damped, of its critical;
+   * the play between the teeth, m; how far each tooth stands from its place, m (cut, not ground, gears: DIN 3961's grade 9);
+   * how many pairs carry on the mean; and the driving end's own weight as the first teeth feel it, kg.
+   */
+  teeth: { wide: 0.01, stiff: 5e7, damping: 0.05, play: 1e-4, errs: 1e-5, pairs: 1.6, drives: 1.5 },
+  /** How long metal strikes metal, s. */
+  strikes: 0.0004,
+  /**
+   * The casing: plates of cast aluminium held at their edges, the covers and the wall between them, each so long, so high
+   * and so thick, m; how they are damped, bolted on gaskets with oil behind them; and how much of the bearings' force, which
+   * pulls along the wall, bends it.
+   */
+  casing: {
+    plates: [
+      [0.2, 0.16, 0.005],
+      [0.16, 0.14, 0.004],
+      [0.12, 0.1, 0.004],
+    ] as readonly (readonly [number, number, number])[],
+    damping: 0.03,
+    bends: 0.01,
+  },
 });
 
-/** A casing shaken by a force, and the sound of its face: a mass on a spring for each tone. */
+/** Aluminium: Young's modulus over 1 less Poisson's ratio squared, Pa, and density. */
+const ALUMINIUM = { stiff: 7e10 / (1 - 0.33 ** 2), density: 2700 };
+const STEEL = 7850;
+/** As far up as the casing's tones are followed, Hz. */
+const HEARD = 9000;
+
+/** How much of a plate's bending with `n` half waves along `length` reaches an ear aside, where the sound passes `phase` along it. */
+const reaches = (n: number, phase: number): number => {
+  const near = (phase / (n * Math.PI)) ** 2 - 1;
+  const [re, im] = [(n % 2 ? -1 : 1) * Math.cos(phase) - 1, (n % 2 ? 1 : -1) * Math.sin(phase)];
+  return Math.hypot(re, im) / (n * Math.PI) / Math.max(0.1, Math.abs(near));
+};
+
+/**
+ * A casing shaken by a force, and its sound. Each plate bends in its tones, which follow from its size (a plate held at its
+ * edges, free to turn there), and each tone reaches an ear 45 degrees aside as Wallace gives it (JASA 51, 1972).
+ */
 class Casing {
-  private readonly tones: { stiff: number; damp: number; x: number; v: number }[];
-  /** A small face's pressure far off goes with its area times its acceleration, here in the measure of the exhaust's. */
-  private readonly gives: number;
+  private readonly tones: { stiff: number; damp: number; takes: number; gives: number; x: number; v: number }[] = [];
   constructor(private readonly dt: number) {
-    const { face, damping, tones } = STARTS.casing;
-    this.gives = (2 * face) / (Math.PI * AIR.sound ** 2);
-    this.tones = tones.map((tone) => ({
-      // The step's own error in the tone, taken out.
-      stiff: ((2 / dt) * Math.sin(Math.PI * tone * dt)) ** 2,
-      damp: 2 * damping * TURN * tone,
-      x: 0,
-      v: 0,
-    }));
+    const { plates, damping, bends } = STARTS.casing;
+    const top = Math.min(HEARD, 0.4 / dt);
+    for (const [a, b, thick] of plates) {
+      const speed = (Math.PI / 2) * Math.sqrt((ALUMINIUM.stiff * thick * thick) / 12 / ALUMINIUM.density);
+      const weight = (ALUMINIUM.density * thick * a * b) / 4;
+      for (let m = 1; m < 20; m++)
+        for (let n = 1; n < 20; n++) {
+          const tone = speed * ((m / a) ** 2 + (n / b) ** 2);
+          if (tone > top) break;
+          // The ear stands 45 degrees aside, midway between the plate's length and its height.
+          const passes = (TURN * tone) / AIR.sound / 2;
+          this.tones.push({
+            // The step's own error in the tone, taken out.
+            stiff: ((2 / dt) * Math.sin(Math.PI * tone * dt)) ** 2,
+            damp: 2 * damping * TURN * tone,
+            // The bearing sits off the plate's middle.
+            takes: (bends * Math.sin(0.4 * Math.PI * m) * Math.sin(0.43 * Math.PI * n)) / weight,
+            // In the measure of the exhaust's sound.
+            gives: ((2 * a * b) / (Math.PI * AIR.sound ** 2)) * reaches(m, passes * a) * reaches(n, passes * b),
+            x: 0,
+            v: 0,
+          });
+        }
+    }
   }
   step(force: number): number {
     const { tones, dt } = this;
-    const push = force / STARTS.casing.mass;
     let sum = 0;
     for (const tone of tones) {
-      const quickens = push - tone.damp * tone.v - tone.stiff * tone.x;
+      const quickens = force * tone.takes - tone.damp * tone.v - tone.stiff * tone.x;
       tone.v += quickens * dt;
       tone.x += tone.v * dt;
-      sum += quickens;
+      sum += tone.gives * quickens;
     }
-    return this.gives * sum;
+    return sum;
+  }
+}
+
+/** Two gears that meet, and what drives the first of them. */
+interface Mesh {
+  /** How many pairs of teeth meet in a turn of the crank. */
+  readonly pairs: number;
+  /** The gears' radii, m. */
+  readonly drives: number;
+  readonly driven: number;
+  /** How far each tooth stands from its place, m. */
+  readonly errs: readonly (readonly number[])[];
+  /** The driving wheel's inertia, kg m^2, how far it is off its even turning, rad, and how fast. */
+  readonly inertia: number;
+  off: number;
+  going: number;
+  /** Teeth that have met. */
+  met: number;
+}
+
+/**
+ * A train of gears between a motor or a pedal and the crank. It turns as the crank does but for what its teeth do: none stands
+ * quite in its place, so the wheels are thrown to and fro between the teeth before them and behind them, across their play when little
+ * weighs on them (Kahraman and Singh's equation, J. Sound and Vibration 142, 1990).
+ */
+class Train {
+  private readonly meshes: Mesh[];
+  /** Turns of the first wheel to one of the crank. */
+  private readonly turns: number;
+  constructor(gears: Gears, modules: readonly number[]) {
+    const { wide, errs, drives: weight } = STARTS.teeth;
+    // Which tooth stands how far out is anyone's guess: a fixed row, the same at every start.
+    let seed = 1;
+    const row = (teeth: number) =>
+      Array.from({ length: teeth }, () => errs * (((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1) * Math.sqrt(3));
+    let turns = 1;
+    let behind = 0;
+    this.meshes = gears
+      .map(([first, driven], i) => ({ first: first ?? PINION, driven, half: modules[Math.min(i, modules.length - 1)]! / 2 }))
+      .map((mesh, i) => {
+        const [drives, driven] = [mesh.first * mesh.half, mesh.driven * mesh.half];
+        // A wheel is a disc of steel, as wide as its larger gear.
+        const inertia = i === 0 ? weight * drives ** 2 : (Math.PI / 2) * STEEL * wide * Math.max(behind, drives) ** 4;
+        behind = driven;
+        return { pairs: 0, drives, driven, errs: [row(mesh.first), row(mesh.driven)], inertia, off: 0, going: 0, met: 0, teeth: mesh };
+      })
+      .reverse()
+      .map(({ teeth, ...mesh }) => {
+        const pairs = teeth.driven * turns;
+        turns = pairs / teeth.first;
+        return { ...mesh, pairs };
+      })
+      .reverse();
+    this.turns = turns;
+  }
+
+  /** `dt` on, the crank at `omega` and taking `torque`: the force on the bearings. */
+  step(torque: number, omega: number, dt: number): number {
+    const { stiff, damping, play, pairs } = STARTS.teeth;
+    const { meshes } = this;
+    let bears = 0;
+    let before = torque / this.turns;
+    for (let i = 0; i < meshes.length; i++) {
+      const mesh = meshes[i]!;
+      const next = meshes[i + 1];
+      mesh.met += (mesh.pairs * omega * dt) / TURN;
+      const tooth = Math.floor(mesh.met);
+      const along = mesh.met - tooth;
+      // One pair hands over to the next while two carry.
+      const hands = Math.min(1, along / (pairs - 1));
+      const share = hands * hands * (3 - 2 * hands);
+      let out = 0;
+      for (const row of mesh.errs) out += row[tooth % row.length]! * share + row[(tooth + row.length - 1) % row.length]! * (1 - share);
+      const holds = hands < 1 ? stiff : stiff * 0.65;
+      const nears = mesh.drives * mesh.off - (next ? mesh.driven * next.off : 0) + out;
+      const speed = mesh.drives * mesh.going - (next ? mesh.driven * next.going : 0);
+      const pressed = nears > 0 ? nears : nears < -play ? nears + play : 0;
+      const light = mesh.inertia / mesh.drives ** 2;
+      const force = pressed === 0 ? 0 : holds * pressed + 2 * damping * Math.sqrt(stiff * light) * speed;
+      mesh.going += ((before - force * mesh.drives) / mesh.inertia) * dt;
+      before = force * mesh.driven;
+      bears += force;
+    }
+    for (const mesh of meshes) mesh.off += mesh.going * dt;
+    return bears;
   }
 }
 
@@ -130,10 +239,8 @@ export class Starting {
   private down = 0;
   private pressed = 0;
   private up = 0;
-  /** How far each gear has turned, in teeth. */
-  private readonly turned: number[];
-  private readonly motors: readonly Mesh[];
-  private readonly pedals: readonly Mesh[];
+  private readonly motors: Train;
+  private readonly pedals: Train;
   private readonly casing: Casing;
   /** A blow that the casing is taking: its momentum, N s, and how long ago it began, s. */
   private blow = 0;
@@ -148,9 +255,8 @@ export class Starting {
     gears: { readonly electric?: Gears | undefined; readonly kick?: Gears | undefined } = {},
   ) {
     const { electric, kick } = STARTS;
-    this.motors = meshes(gears.electric ?? electric.gears, electric.modules);
-    this.pedals = meshes(gears.kick ?? kick.gears, kick.modules);
-    this.turned = [...this.motors, ...this.pedals].map(() => 0);
+    this.motors = new Train(gears.electric ?? electric.gears, electric.modules);
+    this.pedals = new Train(gears.kick ?? kick.gears, kick.modules);
     this.pull = (4 * electric.power * swept) / this.free;
     this.casing = new Casing(dt);
   }
@@ -171,15 +277,10 @@ export class Starting {
     this.since = 0;
   }
 
-  /** What two gears that carry the crank's `torque`, turning with it at `omega`, shake their casing with. */
-  private mesh(at: number, { teeth, module, pinion }: Mesh, torque: number, omega: number): void {
-    const { pairs, ripple, uneven } = STARTS;
-    const turned = (this.turned[at] = (this.turned[at]! + (teeth * omega * this.dt) / TURN) % pinion);
-    const most = Math.min(4, Math.floor(0.4 / Math.max(1e-9, (teeth * omega * this.dt) / TURN)));
-    let wave = 0;
-    // Two pairs carry for the part of each tooth that `pairs` is over one: that square wave's first tones.
-    for (let n = 1; n <= most; n++) wave += ((2 * Math.sin(Math.PI * n * (pairs - 1))) / (Math.PI * n)) * Math.cos(TURN * n * turned);
-    this.force += ((2 * torque) / (teeth * module)) * ripple * wave * (1 + uneven * Math.cos((TURN * turned) / pinion));
+  /** What `train`, carrying `torque` to a crank at `omega`, shakes the casing with. Its teeth ring faster than the sound's samples. */
+  private rattle(train: Train, torque: number, omega: number): void {
+    const parts = Math.ceil(this.dt / FINE);
+    for (let i = 0; i < parts; i++) this.force += train.step(torque, omega, this.dt / parts) / parts;
   }
 
   /** A sample: what the starter, if it has `current`, and the foot turn a crank at `omega` with, N m. */
@@ -199,14 +300,14 @@ export class Starting {
         torque = drives;
         this.inertia = (pull * electric.spins) / free;
       }
-      this.motors.forEach((mesh, i) => this.mesh(i, mesh, Math.max(torque, drags), this.motor));
+      this.rattle(this.motors, Math.max(torque, drags), this.motor);
     }
     if (this.down > 0) {
       const { push, fastest, way, turns, pedal } = kick;
       const arm = way / (TURN * turns);
       const foots = Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
       const speed = Math.min(omega * arm, fastest * this.foot);
-      this.pedals.forEach((mesh, i) => this.mesh(this.motors.length + i, mesh, foots, speed / arm));
+      this.rattle(this.pedals, foots, speed / arm);
       torque += foots;
       this.down -= Math.max(speed, 1e-3 * fastest) * dt;
       this.pressed += dt;

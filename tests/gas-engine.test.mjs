@@ -610,24 +610,33 @@ test('a hard kick starts an engine and a weak one, met by its squeeze, may not',
   assert.ok(kicks(0.4) > 4);
 });
 
-test('a starter whines as its teeth meet, higher where the crank turns faster, and is silent once it has stopped', () => {
+test('a starter is heard over a wide band, louder where the crank turns faster, and is silent once it has stopped', () => {
   const dt = 1 / 48000;
   const starting = new Starting(4e-4, dt);
-  /** The share of the sound at `tone`, Hz, in half a second. */
+  /** How loud half a second of it is, and what of that lies within a tenth of `tone`, Hz. */
   const hears = (rpm, tone) => {
-    let [c, s] = [0, 0];
+    const width = 0.2 * tone;
+    const [stiff, damp] = [(2 * Math.PI * tone) ** 2, 2 * Math.PI * width];
+    let [all, near, x, v] = [0, 0, 0, 0];
     for (let n = 0; n < 24000; n++) {
       starting.button = true;
       starting.step((rpm * Math.PI) / 30, true);
-      const x = starting.sound();
-      c += x * Math.cos(2 * Math.PI * tone * n * dt);
-      s += x * Math.sin(2 * Math.PI * tone * n * dt);
+      const heard = starting.sound();
+      v += (heard - damp * v - stiff * x) * dt;
+      x += v * dt;
+      all += heard ** 2;
+      near += (damp * v) ** 2;
     }
-    return Math.hypot(c, s);
+    return { all, share: near / all };
   };
-  // The JADE's: 56 * 51 / 10 pairs of teeth to the crank's turn.
-  assert.ok(hears(300, 1428) > 10 * hears(300, 1523));
-  assert.ok(hears(320, 1523) > 10 * hears(320, 1428));
+  const slow = hears(200, 1428);
+  const fast = hears(330, 1428);
+  assert.ok(fast.all > 2 * slow.all, `${slow.all}, ${fast.all}`);
+  // The teeth meet 1428 times a second here, but no one tone holds it all.
+  for (const tone of [900, 1428, 2800]) {
+    const { share } = hears(300, tone);
+    assert.ok(share > 0.002 && share < 0.8, `${tone}: ${share}`);
+  }
   starting.button = false;
   for (let n = 0; n < 48000 * 2; n++) {
     starting.step(0, true);

@@ -69,9 +69,11 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   1.3 times its red line. An engine stalls when its last swing does not carry it over the next squeeze. It is started by what turns its crank: an
   electric motor whose pull falls with its speed, or a foot of so much push and speed on a kick's pedal (`STARTS`, typical values:
   no maker gives them). Whether a kick starts it follows from the foot, from where the crank stood and from the engine's warmth;
-  no chance is in it. What is heard of it is calculated too (`src/starting.ts`): the gears' teeth, which carry the crank's own
-  torque, the ratchet's and the pedal's blows shake a casing of five tones, whose face moves the air, in the exhaust's measure.
-  Its teeth are the JADE's and the GT380's own, lent to the others; its weights and tones are typical values. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
+  no chance is in it. What is heard of it is calculated too (`src/starting.ts`): no
+  tooth stands quite in its place, so the gears are thrown about between each other's teeth, across their play when a squeeze is passed and
+  little weighs on them; that, and the blows of the ratchet and the pedal, shakes the casing, plates that sound in the tones
+  their size gives them. The gears' teeth are the JADE's and the GT380's own, lent to the others; their errors, the
+  plates and the weights are typical values, and how much of the force bends the plates is a guess. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke
