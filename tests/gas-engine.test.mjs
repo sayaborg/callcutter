@@ -669,6 +669,8 @@ test('a starter is heard over a wide band, in a tone that follows the crank, and
   for (let n = 0; n < 48000 * 1.5; n++) turns += starting.step(30, true) > 0 ? 1 : 0;
   assert.ok(turns > 0);
   starting.kick(1);
+  // Its arm bends first, and then it pushes.
+  starting.step(30, true);
   assert.ok(starting.step(30, true) > 0);
 });
 

@@ -75,7 +75,7 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   little weighs on them; that, and the blows of the ratchet and the pedal, shakes the casing, plates that sound in the tones
   their size gives them. The gears' teeth are the JADE's and the GT380's own, lent to the others; the plates
   are estimates, large enough to sound at 400 to 1,000 Hz: lower than on telephones' recordings of real starters, as an ear that knows
-  them asked. What pushes from outside, the foot and the pedal's blows, also throws the whole engine about, which gives a kick its low part; the teeth's errors and the weights are typical values, and how much of the force bends the
+  them asked. What pushes from outside, the foot and the pedal's blows, passed on by an arm that gives, also throws the whole engine about; the teeth's errors and the weights are typical values, and how much of the force bends the
   plates is a guess. Against its idle the JADE's starter comes to -8 dB, on three real ones to -2 to -9. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No

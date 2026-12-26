@@ -50,7 +50,7 @@ export const STARTS = Object.freeze({
   },
   /**
    * A kick: the foot's push on the pedal, N, which falls in a line to none at `fastest`, m/s; the pedal's way, m; and how often
-   * the crank turns the while. The pedal's own weight as the foot feels it, kg, its play before the gears take it, m, and
+   * the crank turns the while. The pedal's own weight as the foot feels it, kg, its arm, a round bar of steel so long and so thick, m, its play before the gears take it, m, and
    * the foot's weight, kg. The foot stays on it so long at most, s; then its spring brings it back at `back`, m/s, over a ratchet of so many teeth and a pawl of so many kg.
    */
   kick: {
@@ -59,6 +59,7 @@ export const STARTS = Object.freeze({
     way: 0.3,
     turns: 1.5,
     pedal: 0.4,
+    arm: [0.2, 0.015] as readonly [number, number],
     play: 0.005,
     foot: 5,
     stays: 0.6,
@@ -75,7 +76,7 @@ export const STARTS = Object.freeze({
   },
   /** All the gears: their width, m; the play between the teeth, m; and how many pairs carry on the mean. */
   teeth: { wide: 0.01, play: 1e-4, pairs: 1.6 },
-  /** How long metal strikes metal, s. */
+  /** How long metal strikes metal, s: the ratchet's pawl. The pedal strikes for longer, for its arm gives. */
   strikes: 0.0004,
   /**
    * The casing: plates of cast aluminium held at their edges, the covers and the walls, each so long, so high and so thick, m;
@@ -103,6 +104,14 @@ const STEEL = 7850;
 /** A standing engine as one lump: kg, by what it sweeps, m^3 (an estimate: a 50 about 15, a 400 about 50, a car's 1600 about 170), and kg to each m^3 of it. */
 const lump = (swept: number): number => 10 + 1e5 * swept;
 const DENSE = 1500;
+/**
+ * How long a pedal strikes, s: half a swing of its weight on its arm, a steel bar held at the shaft (205 GPa).
+ */
+const swings = ((): number => {
+  const [long, thick] = STARTS.kick.arm;
+  const stiff = (3 * 2.05e11 * (Math.PI / 64) * thick ** 4) / long ** 3;
+  return Math.PI * Math.sqrt(STARTS.kick.pedal / stiff);
+})();
 /** As far up as the casing's tones are followed, Hz. */
 const HEARD = 9000;
 
@@ -295,9 +304,10 @@ export class Starting {
   private readonly pedals: Train;
   private readonly casing: Casing;
   private readonly body: Body;
-  /** A blow that the casing is taking: its momentum, N s, and how long ago it began, s. */
+  /** A blow that the casing is taking: its momentum, N s, how long ago it began and how long it lasts, s. */
   private blow = 0;
   private since = Infinity;
+  private lasts = 1;
   /** The force on the casing, and that on the whole engine. */
   private force = 0;
   private shove = 0;
@@ -324,11 +334,12 @@ export class Starting {
     this.down = way;
     this.pressed = 0;
     // The foot runs through the play, and the pedal's weight meets the gears.
-    this.strike(pedal * Math.sqrt((2 * push * strength * play) / foot));
+    this.strike(pedal * Math.sqrt((2 * push * strength * play) / foot), swings);
   }
 
-  private strike(momentum: number): void {
+  private strike(momentum: number, lasts: number): void {
     this.blow = momentum;
+    this.lasts = lasts;
     this.since = 0;
   }
 
@@ -361,7 +372,9 @@ export class Starting {
     if (this.down > 0) {
       const { push, fastest, way, turns, pedal } = kick;
       const arm = way / (TURN * turns);
-      const foots = Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
+      // The arm bends before it carries the whole push to the gears.
+      const bent = (1 - Math.cos(Math.PI * Math.min(1, this.pressed / swings))) / 2;
+      const foots = bent * Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
       const speed = Math.min(omega * arm, fastest * this.foot);
       this.rattle(this.pedals, foots, speed / arm);
       this.shove += foots / arm;
@@ -371,18 +384,18 @@ export class Starting {
       if (this.down <= 0 || this.pressed > kick.stays) {
         this.up = way - Math.max(0, this.down);
         this.down = 0;
-        this.strike(pedal * speed);
+        this.strike(pedal * speed, swings);
       }
     } else if (this.up > 0) {
       const { way, back, clicks, pawl, pedal } = kick;
       const before = Math.ceil((this.up * clicks) / way);
       this.up -= back * dt;
-      if (this.up <= 0) this.strike(pedal * back);
-      else if (Math.ceil((this.up * clicks) / way) < before) this.strike(pawl * back);
+      if (this.up <= 0) this.strike(pedal * back, swings);
+      else if (Math.ceil((this.up * clicks) / way) < before) this.strike(pawl * back, STARTS.strikes);
     }
-    if (this.since < STARTS.strikes) {
+    if (this.since < this.lasts) {
       this.since += dt;
-      const strikes = ((Math.PI * this.blow) / (2 * STARTS.strikes)) * Math.sin((Math.PI * Math.min(this.since, STARTS.strikes)) / STARTS.strikes);
+      const strikes = ((Math.PI * this.blow) / (2 * this.lasts)) * Math.sin((Math.PI * Math.min(this.since, this.lasts)) / this.lasts);
       this.force += strikes;
       this.shove += strikes;
     }
