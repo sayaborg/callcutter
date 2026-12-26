@@ -70,12 +70,13 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   electric motor whose pull falls with its speed, or a foot of so much push and speed on a kick's pedal (`STARTS`, typical values:
   no maker gives them). Whether a kick starts it follows from the foot, from where the crank stood and from the engine's warmth;
   no chance is in it. What is heard of it is calculated too (`src/starting.ts`): no
-  tooth stands quite in its place, so the gears are thrown about between each other's teeth, across their play when a squeeze is passed and
+  tooth has quite its true shape, all alike, which sounds as one tone that sinks and climbs as each squeeze slows the crank (heard so in recordings
+  of a CBR250RR and a Hornet 250); and none stands quite in its place, so the gears are thrown about between each other's teeth, across their play when a squeeze is passed and
   little weighs on them; that, and the blows of the ratchet and the pedal, shakes the casing, plates that sound in the tones
   their size gives them. The gears' teeth are the JADE's and the GT380's own, lent to the others; the plates
   are estimates, large enough to sound at 400 to 1,000 Hz: lower than on telephones' recordings of real starters, as an ear that knows
   them asked. What pushes from outside, the foot and the pedal's blows, also throws the whole engine about, which gives a kick its low part; the teeth's errors and the weights are typical values, and how much of the force bends the
-  plates is a guess. Against its idle the JADE's starter comes to -2 dB, on three real ones to -2 to -9. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
+  plates is a guess. Against its idle the JADE's starter comes to -7 dB, on three real ones to -2 to -9. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke

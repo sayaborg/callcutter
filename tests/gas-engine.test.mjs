@@ -610,12 +610,12 @@ test('a hard kick starts an engine and a weak one, met by its squeeze, may not',
   assert.ok(kicks(0.4) > 4);
 });
 
-test('a starter is heard over a wide band, louder where the crank turns faster, and is silent once it has stopped', () => {
+test('a starter is heard over a wide band, in a tone that follows the crank, and is silent once it has stopped', () => {
   const dt = 1 / 48000;
   const starting = new Starting(4e-4, dt);
   /** How loud half a second of it is, and what of that lies within a tenth of `tone`, Hz. */
-  const hears = (rpm, tone) => {
-    const width = 0.2 * tone;
+  const hears = (rpm, tone, wide = 0.2) => {
+    const width = wide * tone;
     const [stiff, damp] = [(2 * Math.PI * tone) ** 2, 2 * Math.PI * width];
     let [all, near, x, v] = [0, 0, 0, 0];
     for (let n = 0; n < 24000; n++) {
@@ -629,10 +629,10 @@ test('a starter is heard over a wide band, louder where the crank turns faster, 
     }
     return { all, share: near / all };
   };
-  // Over a few speeds each, for at any one the teeth may meet a plate's own tone.
-  const loud = (...speeds) => speeds.reduce((sum, rpm) => sum + hears(rpm, 1428).all, 0);
-  const [slow, fast] = [loud(170, 185, 200, 215), loud(300, 315, 330, 345)];
-  assert.ok(fast > 1.5 * slow, `${slow}, ${fast}`);
+  // The motor's teeth meet 285.6 times a turn of the crank, and that is heard. Both speeds at both tones: so the plates' own tones cancel out.
+  const at = (rpm, turning) => hears(turning, (285.6 * rpm) / 60, 0.03).share;
+  const follows = (at(230, 230) * at(290, 290)) / (at(230, 290) * at(290, 230));
+  assert.ok(follows > 4, `${follows}`);
   // The teeth meet 1428 times a second here, but no one tone holds it all.
   for (const tone of [900, 1428, 2800]) {
     const { share } = hears(300, tone);

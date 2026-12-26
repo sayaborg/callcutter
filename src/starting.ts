@@ -6,6 +6,19 @@ const AWAY = 2;
 /** The gears' teeth are followed in steps no longer than this, s. */
 const FINE = 5e-6;
 
+/**
+ * How a train's teeth meet: how stiff two of them and what bears them are, N/m, and how a pair is damped, of its critical (0.03
+ * to 0.17 is measured on gears in oil); how far each stands from its place, m; how far the shape of all alike leans from the true one,
+ * m, which is what sounds as the one tone of teeth meeting; and the driving end's own weight as the first teeth feel it, kg.
+ */
+interface Teeth {
+  readonly stiff: number;
+  readonly damping: number;
+  readonly errs: number;
+  readonly lean: number;
+  readonly drives: number;
+}
+
 /** Pairs of gears that meet, by their teeth, from the motor or the pedal's shaft on to the crank; `null` where it was not found. */
 export type Gears = readonly (readonly [number | null, number])[];
 
@@ -20,7 +33,8 @@ export const STARTS = Object.freeze({
   /**
    * An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank (a Hornet 250 heard in a video
    * is turned at about 310); its most, W to each m^3 swept; how long it takes to its speed when nothing holds it, s, and what of its pull its
-   * own bearings and brushes take. Its gears, and their teeth's modules, m.
+   * own bearings and brushes take. Its gears, their teeth's modules, m, and how these meet: finely cut (DIN 3961's grade 7), and
+   * the first teeth feel little but the pinion, for the rotor hangs behind a thin shaft.
    */
   electric: {
     freeRpm: 350,
@@ -32,6 +46,7 @@ export const STARTS = Object.freeze({
       [10, 51],
     ] as Gears,
     modules: [0.001, 0.00175],
+    teeth: { stiff: 1.5e8, damping: 0.17, errs: 3e-6, lean: 1.5e-5, drives: 0.1 },
   },
   /**
    * A kick: the foot's push on the pedal, N, which falls in a line to none at `fastest`, m/s; the pedal's way, m; and how often
@@ -56,13 +71,10 @@ export const STARTS = Object.freeze({
       [68, 24],
     ] as Gears,
     modules: [0.0025],
+    teeth: { stiff: 5e7, damping: 0.05, errs: 1e-5, lean: 1e-5, drives: 1.5 },
   },
-  /**
-   * The gears: their width, m; how stiff two teeth and what bears them are, N/m, and how a pair is damped, of its critical;
-   * the play between the teeth, m; how far each tooth stands from its place, m (cut, not ground, gears: DIN 3961's grade 9);
-   * how many pairs carry on the mean; and the driving end's own weight as the first teeth feel it, kg.
-   */
-  teeth: { wide: 0.01, stiff: 5e7, damping: 0.05, play: 1e-4, errs: 1e-5, pairs: 1.6, drives: 1.5 },
+  /** All the gears: their width, m; the play between the teeth, m; and how many pairs carry on the mean. */
+  teeth: { wide: 0.01, play: 1e-4, pairs: 1.6 },
   /** How long metal strikes metal, s. */
   strikes: 0.0004,
   /**
@@ -200,8 +212,11 @@ class Train {
   private readonly meshes: Mesh[];
   /** Turns of the first wheel to one of the crank. */
   private readonly turns: number;
-  constructor(gears: Gears, modules: readonly number[]) {
-    const { wide, errs, drives: weight } = STARTS.teeth;
+  private readonly teeth: Teeth;
+  constructor(gears: Gears, { modules, teeth }: { readonly modules: readonly number[]; readonly teeth: Teeth }) {
+    const { wide } = STARTS.teeth;
+    const { errs, drives: weight } = teeth;
+    this.teeth = teeth;
     // Which tooth stands how far out is anyone's guess: a fixed row, the same at every start.
     let seed = 1;
     const row = (teeth: number) =>
@@ -229,7 +244,8 @@ class Train {
 
   /** `dt` on, the crank at `omega` and taking `torque`: the force on the bearings. */
   step(torque: number, omega: number, dt: number): number {
-    const { stiff, damping, play, pairs } = STARTS.teeth;
+    const { play, pairs } = STARTS.teeth;
+    const { stiff, damping, lean } = this.teeth;
     const { meshes } = this;
     let bears = 0;
     let before = torque / this.turns;
@@ -242,7 +258,7 @@ class Train {
       // One pair hands over to the next while two carry.
       const hands = Math.min(1, along / (pairs - 1));
       const share = hands * hands * (3 - 2 * hands);
-      let out = 0;
+      let out = lean * (along - share);
       for (const row of mesh.errs) out += row[tooth % row.length]! * share + row[(tooth + row.length - 1) % row.length]! * (1 - share);
       const holds = hands < 1 ? stiff : stiff * 0.65;
       const nears = mesh.drives * mesh.off - (next ? mesh.driven * next.off : 0) + out;
@@ -292,8 +308,8 @@ export class Starting {
     gears: { readonly electric?: Gears | undefined; readonly kick?: Gears | undefined } = {},
   ) {
     const { electric, kick } = STARTS;
-    this.motors = new Train(gears.electric ?? electric.gears, electric.modules);
-    this.pedals = new Train(gears.kick ?? kick.gears, kick.modules);
+    this.motors = new Train(gears.electric ?? electric.gears, electric);
+    this.pedals = new Train(gears.kick ?? kick.gears, kick);
     this.pull = (4 * electric.power * swept) / this.free;
     this.casing = new Casing(dt);
     this.body = new Body(swept, dt);
