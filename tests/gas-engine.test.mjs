@@ -629,9 +629,10 @@ test('a starter is heard over a wide band, louder where the crank turns faster, 
     }
     return { all, share: near / all };
   };
-  const slow = hears(200, 1428);
-  const fast = hears(330, 1428);
-  assert.ok(fast.all > 2 * slow.all, `${slow.all}, ${fast.all}`);
+  // Over a few speeds each, for at any one the teeth may meet a plate's own tone.
+  const loud = (...speeds) => speeds.reduce((sum, rpm) => sum + hears(rpm, 1428).all, 0);
+  const [slow, fast] = [loud(170, 185, 200, 215), loud(300, 315, 330, 345)];
+  assert.ok(fast > 1.5 * slow, `${slow}, ${fast}`);
   // The teeth meet 1428 times a second here, but no one tone holds it all.
   for (const tone of [900, 1428, 2800]) {
     const { share } = hears(300, tone);

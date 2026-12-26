@@ -68,17 +68,19 @@ export const STARTS = Object.freeze({
   /**
    * The casing: plates of cast aluminium held at their edges, the covers and the walls, each so long, so high and so thick, m;
    * how they are damped; and how much of the bearings' force, which pulls along the wall, bends it, a guess. The plates' sizes
-   * and damping are chosen by recordings of real starters (three JADEs, a CBR250RR), loudest at 1,250 to 2,000 Hz, and of
-   * kicks' blows, which take 16 to 60 ms to fall 20 dB.
+   * are estimates, from a clutch's cover down to a generator's: loudest at 400 to 1,000 Hz, lower than telephones' recordings of real
+   * starters (1,250 to 2,000 Hz), as an ear that knows them asked. The damping lets a blow fall 20 dB in about 30 ms, as kicks' do in recordings (16 to 60).
    */
   casing: {
     plates: [
-      [0.16, 0.13, 0.006],
-      [0.14, 0.12, 0.006],
-      [0.13, 0.1, 0.005],
+      [0.26, 0.2, 0.006],
+      [0.23, 0.17, 0.006],
+      [0.2, 0.16, 0.006],
+      [0.17, 0.13, 0.005],
+      [0.14, 0.11, 0.005],
       [0.11, 0.09, 0.004],
     ] as readonly (readonly [number, number, number])[],
-    damping: 0.01,
+    damping: 0.02,
     bends: 0.01,
   },
 });
@@ -86,6 +88,9 @@ export const STARTS = Object.freeze({
 /** Aluminium: Young's modulus over 1 less Poisson's ratio squared, Pa, and density. */
 const ALUMINIUM = { stiff: 7e10 / (1 - 0.33 ** 2), density: 2700 };
 const STEEL = 7850;
+/** A standing engine as one lump: kg, by what it sweeps, m^3 (an estimate: a 50 about 15, a 400 about 50, a car's 1600 about 170), and kg to each m^3 of it. */
+const lump = (swept: number): number => 10 + 1e5 * swept;
+const DENSE = 1500;
 /** As far up as the casing's tones are followed, Hz. */
 const HEARD = 9000;
 
@@ -138,6 +143,34 @@ class Casing {
       sum += tone.gives * quickens;
     }
     return sum;
+  }
+}
+
+/**
+ * The whole engine, thrown about by what pushes it from outside, and its sound: that of a ball that swings to and fro
+ * (Morse and Ingard, Theoretical Acoustics), heard 45 degrees aside. The gears' forces are left out: they push the casing one way at one
+ * shaft and as much the other way at the next.
+ */
+class Body {
+  private readonly gives: number;
+  private readonly passes: number;
+  private x = 0;
+  private v = 0;
+  constructor(
+    swept: number,
+    private readonly dt: number,
+  ) {
+    const weight = lump(swept);
+    const radius = Math.cbrt((3 * weight) / (4 * Math.PI * DENSE));
+    this.passes = radius / AIR.sound;
+    // In the measure of the exhaust's sound.
+    this.gives = (8 * radius * Math.SQRT1_2) / (AIR.sound * weight);
+  }
+  step(force: number): number {
+    const { passes, dt } = this;
+    this.v += (force - (2 / passes) * this.v - (2 / passes ** 2) * this.x) * dt;
+    this.x += this.v * dt;
+    return this.gives * this.v;
   }
 }
 
@@ -244,11 +277,13 @@ export class Starting {
   private readonly motors: Train;
   private readonly pedals: Train;
   private readonly casing: Casing;
+  private readonly body: Body;
   /** A blow that the casing is taking: its momentum, N s, and how long ago it began, s. */
   private blow = 0;
   private since = Infinity;
-  /** The force on the casing. */
+  /** The force on the casing, and that on the whole engine. */
   private force = 0;
+  private shove = 0;
   private quiet = 0;
 
   constructor(
@@ -261,6 +296,7 @@ export class Starting {
     this.pedals = new Train(gears.kick ?? kick.gears, kick.modules);
     this.pull = (4 * electric.power * swept) / this.free;
     this.casing = new Casing(dt);
+    this.body = new Body(swept, dt);
   }
 
   /** One kick, `strength` 0 to 1; none until the pedal is back. */
@@ -290,6 +326,7 @@ export class Starting {
     const { dt, free, pull } = this;
     const { electric, kick } = STARTS;
     this.force = 0;
+    this.shove = 0;
     this.inertia = 0;
     let torque = 0;
     if (omega >= AWAY * free) this.button = false;
@@ -310,6 +347,7 @@ export class Starting {
       const foots = Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
       const speed = Math.min(omega * arm, fastest * this.foot);
       this.rattle(this.pedals, foots, speed / arm);
+      this.shove += foots / arm;
       torque += foots;
       this.down -= Math.max(speed, 1e-3 * fastest) * dt;
       this.pressed += dt;
@@ -327,15 +365,17 @@ export class Starting {
     }
     if (this.since < STARTS.strikes) {
       this.since += dt;
-      this.force += ((Math.PI * this.blow) / (2 * STARTS.strikes)) * Math.sin((Math.PI * Math.min(this.since, STARTS.strikes)) / STARTS.strikes);
+      const strikes = ((Math.PI * this.blow) / (2 * STARTS.strikes)) * Math.sin((Math.PI * Math.min(this.since, STARTS.strikes)) / STARTS.strikes);
+      this.force += strikes;
+      this.shove += strikes;
     }
     // Long after the last of it there is nothing to hear.
-    this.quiet = this.force === 0 ? this.quiet + dt : 0;
+    this.quiet = this.force === 0 && this.shove === 0 ? this.quiet + dt : 0;
     return torque;
   }
 
   /** What is heard of it in this sample. */
   sound(): number {
-    return this.quiet > 0.3 ? 0 : this.casing.step(this.force);
+    return this.quiet > 0.3 ? 0 : this.casing.step(this.force) + this.body.step(this.shove);
   }
 }
