@@ -610,6 +610,25 @@ test('a hard kick starts an engine and a weak one, met by its squeeze, may not',
   assert.ok(kicks(0.4) > 4);
 });
 
+test('the gears of a kick carry the foot quietly after its first blow, so that the puffs of the engine are heard', () => {
+  const dt = 1 / 48000;
+  const starting = new Starting(4e-4, dt);
+  // The level of the gears in a stretch of a stroke that a foot carries evenly, against the blow that began it.
+  const loud = (seconds) => {
+    let sum = 0;
+    for (let n = 0; n < seconds / dt; n++) {
+      starting.step(30, true);
+      sum += starting.sound() ** 2;
+    }
+    return sum / (seconds / dt);
+  };
+  starting.kick(1);
+  const blow = loud(0.02);
+  loud(0.06);
+  // Teeth that hand their load over bit by bit do not hammer: 15 dB under the blow at the least.
+  assert.ok(loud(0.1) < 0.03 * blow);
+});
+
 test('a starter is heard over a wide band, in a tone that follows the crank, and is silent once it has stopped', () => {
   const dt = 1 / 48000;
   const starting = new Starting(4e-4, dt);

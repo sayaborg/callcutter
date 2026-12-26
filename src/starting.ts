@@ -260,7 +260,8 @@ class Train {
       const share = hands * hands * (3 - 2 * hands);
       let out = lean * (along - share);
       for (const row of mesh.errs) out += row[tooth % row.length]! * share + row[(tooth + row.length - 1) % row.length]! * (1 - share);
-      const holds = hands < 1 ? stiff : stiff * 0.65;
+      // The coming pair takes its load bit by bit: two pairs hold most midway, and one alone holds 0.65 of that.
+      const holds = stiff * (0.65 + 1.4 * share * (1 - share));
       const nears = mesh.drives * mesh.off - (next ? mesh.driven * next.off : 0) + out;
       const speed = mesh.drives * mesh.going - (next ? mesh.driven * next.going : 0);
       const pressed = nears > 0 ? nears : nears < -play ? nears + play : 0;
