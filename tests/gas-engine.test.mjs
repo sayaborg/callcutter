@@ -625,9 +625,9 @@ test('a starter whines as its teeth meet, higher where the crank turns faster, a
     }
     return Math.hypot(c, s);
   };
-  // 180 pairs of teeth to the crank's turn.
-  assert.ok(hears(300, 900) > 10 * hears(300, 960));
-  assert.ok(hears(320, 960) > 10 * hears(320, 900));
+  // The JADE's: 56 * 51 / 10 pairs of teeth to the crank's turn.
+  assert.ok(hears(300, 1428) > 10 * hears(300, 1523));
+  assert.ok(hears(320, 1523) > 10 * hears(320, 1428));
   starting.button = false;
   for (let n = 0; n < 48000 * 2; n++) {
     starting.step(0, true);

@@ -65,7 +65,7 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   no maker gives them). Whether a kick starts it follows from the foot, from where the crank stood and from the engine's warmth;
   no chance is in it. What is heard of it is calculated too (`src/starting.ts`): the gears' teeth, which carry the crank's own
   torque, the ratchet's and the pedal's blows shake a casing of five tones, whose face moves the air, in the exhaust's measure.
-  Its teeth, weights and tones are typical values: none was measured. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
+  Its teeth are the JADE's and the GT380's own, lent to the others; its weights and tones are typical values. Without the key there is no spark. A little gas leaks past the rings, so a standing engine loses its squeeze.
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke

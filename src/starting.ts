@@ -4,6 +4,9 @@ const TURN = 2 * Math.PI;
 /** The rider lets the starter's button go once the engine turns itself this much faster than its motor can. */
 const AWAY = 1.5;
 
+/** Pairs of gears that meet, by their teeth, from the motor or the pedal's shaft on to the crank; `null` where it was not found. */
+export type Gears = readonly (readonly [number | null, number])[];
+
 /** Two gears' teeth meeting: how many pairs meet in a turn of the crank, the teeth's module, m, and how many the smaller gear has. */
 interface Mesh {
   readonly teeth: number;
@@ -11,25 +14,41 @@ interface Mesh {
   readonly pinion: number;
 }
 
+/** A small motor's pinion has nine teeth (sold so for Honda's 400s). */
+const PINION = 9;
+/** The meshes of `gears`, each with its module, m. The last wheel turns with the crank. */
+const meshes = (gears: Gears, modules: readonly number[]): readonly Mesh[] => {
+  let turns = 1;
+  return gears
+    .map(([drives, driven], i) => ({ drives: drives ?? PINION, driven, module: modules[Math.min(i, modules.length - 1)]! }))
+    .reverse()
+    .map(({ drives, driven, module }) => {
+      const teeth = driven * turns;
+      turns = teeth / drives;
+      return { teeth, module, pinion: Math.min(drives, driven) };
+    });
+};
+
 /**
- * What turns a standing engine, and what of it is heard. No maker gives any of it, and nothing of it was measured on these
- * engines: typical values, all of them.
+ * What turns a standing engine, and what of it is heard: typical values, all but the gears, for no maker gives them. The
+ * gears are the only ones found, the JADE's and the GT380's (their makers' parts lists), and stand in for the others'.
  */
 export const STARTS = Object.freeze({
   /**
    * An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank; its most, W to each m^3 swept;
    * how long it takes to its speed when nothing holds it, s, and what of its pull its own bearings and brushes take. Its
-   * pinion of nine turns twenty times to the crank's once, by an idler and a gear of sixty about the crank.
+   * gears, and their teeth's modules, m.
    */
   electric: {
     freeRpm: 450,
     power: 1e6,
     spins: 0.04,
     drags: 0.1,
-    meshes: [
-      { teeth: 180, module: 0.001, pinion: 9 },
-      { teeth: 60, module: 0.00175, pinion: 12 },
-    ] as readonly Mesh[],
+    gears: [
+      [null, 56],
+      [10, 51],
+    ] as Gears,
+    modules: [0.001, 0.00175],
   },
   /**
    * A kick: the foot's push on the pedal, N, which falls in a line to none at `fastest`, m/s; the pedal's way, m; and how often
@@ -48,10 +67,12 @@ export const STARTS = Object.freeze({
     back: 1.5,
     clicks: 6,
     pawl: 0.03,
-    meshes: [
-      { teeth: 25, module: 0.0025, pinion: 20 },
-      { teeth: 14, module: 0.0025, pinion: 14 },
-    ] as readonly Mesh[],
+    gears: [
+      [36, 29],
+      [29, 21],
+      [68, 24],
+    ] as Gears,
+    modules: [0.0025],
   },
   /** Of the teeth's force, what comes and goes as one pair carries it or two, `pairs` of them on the mean. */
   ripple: 0.05,
@@ -110,7 +131,9 @@ export class Starting {
   private pressed = 0;
   private up = 0;
   /** How far each gear has turned, in teeth. */
-  private readonly turned = [...STARTS.electric.meshes, ...STARTS.kick.meshes].map(() => 0);
+  private readonly turned: number[];
+  private readonly motors: readonly Mesh[];
+  private readonly pedals: readonly Mesh[];
   private readonly casing: Casing;
   /** A blow that the casing is taking: its momentum, N s, and how long ago it began, s. */
   private blow = 0;
@@ -122,8 +145,13 @@ export class Starting {
   constructor(
     swept: number,
     private readonly dt: number,
+    gears: { readonly electric?: Gears | undefined; readonly kick?: Gears | undefined } = {},
   ) {
-    this.pull = (4 * STARTS.electric.power * swept) / this.free;
+    const { electric, kick } = STARTS;
+    this.motors = meshes(gears.electric ?? electric.gears, electric.modules);
+    this.pedals = meshes(gears.kick ?? kick.gears, kick.modules);
+    this.turned = [...this.motors, ...this.pedals].map(() => 0);
+    this.pull = (4 * electric.power * swept) / this.free;
     this.casing = new Casing(dt);
   }
 
@@ -171,14 +199,14 @@ export class Starting {
         torque = drives;
         this.inertia = (pull * electric.spins) / free;
       }
-      electric.meshes.forEach((mesh, i) => this.mesh(i, mesh, Math.max(torque, drags), this.motor));
+      this.motors.forEach((mesh, i) => this.mesh(i, mesh, Math.max(torque, drags), this.motor));
     }
     if (this.down > 0) {
       const { push, fastest, way, turns, pedal } = kick;
       const arm = way / (TURN * turns);
       const foots = Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
       const speed = Math.min(omega * arm, fastest * this.foot);
-      kick.meshes.forEach((mesh, i) => this.mesh(electric.meshes.length + i, mesh, foots, speed / arm));
+      this.pedals.forEach((mesh, i) => this.mesh(this.motors.length + i, mesh, foots, speed / arm));
       torque += foots;
       this.down -= Math.max(speed, 1e-3 * fastest) * dt;
       this.pressed += dt;

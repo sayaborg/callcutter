@@ -27,7 +27,7 @@ export async function loadBikes() {
         ...bike,
         id,
         pipes,
-        facts: { ...breathes, inertia: inertia.value, idleRpm, redlineRpm, clutchTorque, limiter, fast: fastIdle.opening },
+        facts: { ...breathes, inertia: inertia.value, idleRpm, redlineRpm, clutchTorque, limiter, fast: fastIdle.opening, gears: { electric: bike.start.electric?.gears, kick: bike.start.kick?.gears } },
       };
     }),
   );

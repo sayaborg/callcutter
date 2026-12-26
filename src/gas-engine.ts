@@ -6,7 +6,7 @@ import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space
 import { GasLine } from './gas-line.js';
 import { Inlet } from './inlet.js';
 import { camLift, CamValve } from './cam-valve.js';
-import { Starting } from './starting.js';
+import { Starting, type Gears } from './starting.js';
 import { Stream } from './stream.js';
 import { TubeGas } from './tube-gas.js';
 import { Wall } from './wall.js';
@@ -48,6 +48,8 @@ export interface GasEngineFacts {
   readonly idle: number;
   /** Degrees before the top: at idle, and from `rpm` on; between, a line from a fifth over the idle's speed. */
   readonly spark: { readonly idle: number; readonly full: number; readonly rpm: number };
+  /** The gears by which it is started, where they were found. */
+  readonly gears?: { readonly electric?: Gears | undefined; readonly kick?: Gears | undefined };
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
   /** The red line, by which a four-stroke's valve springs were picked. */
   readonly redlineRpm: number;
@@ -344,7 +346,7 @@ export class GasEngine {
     const { runner, column, friction } = TYPICAL;
     if (this.plenum) this.trunk = new Inlet(null, { bore, before: column - runner, behind: runner, friction }, this.plenum, rate);
     const opens = this.middle() - (this.valve().open * this.period) / 2;
-    this.starting = new Starting(this.swept * primaries.length, this.dt);
+    this.starting = new Starting(this.swept * primaries.length, this.dt, facts.gears);
     this.cylinders = primaries.map((primary, i) => {
       const { down, up, stream } = lines(primary);
       meet(primary.to, primary.diameter, stream, down, up, rub(primary, 1));
