@@ -58,7 +58,13 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
   cylinder's least volume lies in the piston's crevices (`src/crevice.ts`; measured on a car engine), where the flame cannot
   follow;
 - a mixture too rich gives less heat, for the carbon and hydrogen its air cannot burn leave as CO and H2 (`heatOf`);
-- Woschni's heat loss, and Chen and Flynn's friction, which for the two-strokes is an estimate;
+- Woschni's heat loss;
+- friction. The four-strokes' is Honda's law, measured by turning over 300 of its motorcycle engines (Yagi, SAE 900223, as a
+  Chiba University thesis quotes it): 122.5 kPa, and 1.4 more at 1,000 rpm, growing as the square, the middle of its ranges but
+  for the growth, which goes by the valves and is least for valves as wide as ours; the Ape 50 takes those of a 97 cc single that the thesis measured. It counts what the gas takes too, so
+  `tools/friction.mjs` turns each engine by hand and leaves the rest to `rubbing`. How revs fall was not used for it, and comes
+  near: heard in videos, a CBX400F takes 0.93 s from 8,000 to 3,000 rpm and a ZX-25R 1.24 s from 16,000 to 4,000; here 0.97 and
+  1.38. What a burning charge's pressure adds is Chen and Flynn's, for a car, and so is all of the two-strokes', an estimate;
 - valves that leave their cams when they are turned too fast (`src/cam-valve.ts`), which ends a four-stroke's revs at about
   1.3 times its red line. An engine stalls when its last swing does not carry it over the next squeeze. It is started by what turns its crank: an
   electric motor whose pull falls with its speed, or a foot of so much push and speed on a kick's pedal (`STARTS`, typical values:
@@ -69,8 +75,8 @@ dimensions (`engines/bikes/`, `engines/breathing.json`) and published laws:
 
 Values that could be measured and were not are in `TYPICAL`; those chosen by feel, K's ear among them, are in `DRIVE`. No
 torque is fitted to the published ones (`tools/dyno.mjs` prints both): with stock pipes the four-stroke
-bikes' greatest torque comes to 0.82 to 1.07 of the published and their greatest power to 0.85 to 1.14, the Ape 50's to 1.25
-and 1.49, the Civic's power to 0.78, the KH250's and RZ250's to 0.45, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
+bikes' greatest torque comes to 0.82 to 1.07 of the published and their greatest power to 0.82 to 1.23, the Ape 50's to 1.25
+and 1.49, the Civic's power to 0.93, the KH250's and RZ250's to 0.45, the GT380's to 0.29. But the greatest torque comes too early, at 0.35 to 0.8 of
 the published speed on most: low down these engines pull harder than real ones, which is one reason why they rev up so
 readily. The GT380's published jet is one of the two smallest beside those that `tools/jets.mjs` finds, so from 4,500 rpm on it
 runs at 0.75 to 0.8 of the fuel its air needs. No other guess at its inlet port or its crankcase mends that, and no jet is fitted to the power.
@@ -85,7 +91,7 @@ At 24 kHz, the page's usual rate, a tube reads a value between two samples on a 
 wool-lined tube is cut into two pieces a sample. Against the same engine at 96 kHz the CBX400F's RPM pipe lacks 2 to 7 dB at 4
 to 6 kHz.
 
-After a change to a pipe, a valve or `engines/breathing.json`: `tools/jets.mjs`, `tools/walls.mjs` (how hot the tubes are that
+After a change to a pipe, a valve or `engines/breathing.json`: `tools/friction.mjs`, `tools/jets.mjs`, `tools/walls.mjs` (how hot the tubes are that
 the page starts from), `tools/idle.mjs` (the idle screws), `tools/fast-idle.mjs`,
 then `tools/peaks.mjs`.
 

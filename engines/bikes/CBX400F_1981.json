@@ -35,7 +35,7 @@
   "note": "Published: displacement, compression, 48 PS at 11,000 rpm, 3.4 kgf m at 9,000 rpm, the red zone from 11,500, the idle, 1,200 (Honda's shop manual). Estimated: the inertia (kg m^2, clutch pulled; summed from the parts) and the most the clutch carries (N m at the crank). No rev limiter is assumed. Sources for the idle and the valve timing: https://www.scribd.com/document/484653761/ https://www.manualslib.com/manual/1010733/Honda-1982-Cbx550-Four.html?page=36 Carburettors: Keihin VE50A (https://global.honda/jp/news/1981/2811027.html), a constant-vacuum type, as its name has it.",
   "fastIdle": {
     "rpm": 3000,
-    "opening": 0.00428,
+    "opening": 0.00498,
     "note": "Published: 3,000 within 500. `opening`: tools/fast-idle.mjs."
   },
   "pipes": [
@@ -43,86 +43,90 @@
       "id": "RPM",
       "name": "RPM管",
       "sound": "CBX400F_1981_RPM",
-      "idle": 0.00186,
+      "idle": 0.00216,
       "walls": [
-        788,
-        787,
-        791,
-        784,
-        816,
-        816,
-        691,
-        904,
-        696
+        779,
+        775,
+        780,
+        779,
+        806,
+        805,
+        686,
+        906,
+        695
       ],
-      "peak": 0.00867
+      "peak": 0.00784
     },
     {
       "id": "PRETTY",
       "name": "PRETTY管 改",
       "sound": "CBX400F_1981_PRETTY",
-      "idle": 0.00186,
+      "idle": 0.00216,
       "walls": [
-        787,
-        785,
-        789,
-        784,
-        820,
-        816,
-        716,
-        683
+        776,
+        779,
+        779,
+        774,
+        806,
+        803,
+        714,
+        679
       ],
-      "peak": 0.0143
+      "peak": 0.0121
     },
     {
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "CBX400F_1981_STOCK_WOOL",
-      "idle": 0.00186,
+      "idle": 0.00216,
       "walls": [
-        799,
-        795,
-        798,
-        795,
-        815,
-        812,
-        693,
-        693,
-        922,
-        922,
-        689,
-        689,
-        513,
-        513,
-        704,
-        704
+        790,
+        785,
+        789,
+        785,
+        804,
+        801,
+        684,
+        684,
+        923,
+        923,
+        677,
+        677,
+        499,
+        499,
+        692,
+        692
       ],
-      "peak": 0.00227
+      "peak": 0.00217
     },
     {
       "id": "STOCK",
       "name": "純正",
       "sound": "CBX400F_1981_STOCK",
-      "idle": 0.00186,
+      "idle": 0.00216,
       "walls": [
-        791,
-        789,
-        790,
-        787,
-        811,
-        808,
-        695,
-        695,
-        487,
-        487,
+        785,
+        779,
+        783,
+        780,
+        801,
+        797,
+        684,
+        684,
+        483,
+        483,
         805,
         805,
-        453,
-        453,
-        757,
-        757
+        454,
+        454,
+        760,
+        760
       ],
-      "peak": 0.0013
+      "peak": 0.00137
     }
+  ],
+  "rubbing": [
+    0.867,
+    0.0112
   ]
 }

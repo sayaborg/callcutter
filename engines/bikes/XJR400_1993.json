@@ -35,7 +35,7 @@
   "note": "Published: 399 cc, 55 x 42 mm, compression 10.7, 53 PS at 11,000 rpm, 3.6 kgf m at 9,500, primary ratio 2.606 (the 2007 XJR400R's). From the service manual as a web search quotes it, the file itself not opened: the exhaust valve open from 55 before to 25 after, 260 degrees, 6.8 mm of lift; taken as seat to seat. Read off photographs of the tachometer: the red zone, from 12,000. Estimated: the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 2.48, rotor 1.38, clutch basket 0.88, big ends 0.32, pins and journals 0.38, small ends 0.18, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://en.wikipedia.org/wiki/Yamaha_XJR400 https://www.bikebros.co.jp/ (XJR400R) https://bikeman.jp/en/products/rpm-3016-01 https://item.rakuten.co.jp/auc-pretty/c/0000000163/ Carburettors: Mikuni BSR30 (https://en.wikipedia.org/wiki/Yamaha_XJR400), a constant-vacuum type.",
   "fastIdle": {
     "rpm": 2500,
-    "opening": 0.00174,
+    "opening": 0.0019,
     "note": "Estimated, after the CB400T's: no published speed was found. `opening`: tools/fast-idle.mjs."
   },
   "pipes": [
@@ -43,76 +43,80 @@
       "id": "PRETTY",
       "name": "PRETTY管 改",
       "sound": "XJR400_1993_PRETTY",
-      "idle": 0.00131,
+      "idle": 0.00147,
       "walls": [
-        731,
+        729,
+        726,
+        726,
+        725,
+        736,
         733,
-        732,
-        731,
-        745,
-        743,
-        675,
-        642
+        669,
+        636
       ],
-      "peak": 0.0139
+      "peak": 0.0128
     },
     {
       "id": "RPM",
       "name": "RPM管",
       "sound": "XJR400_1993_RPM",
-      "idle": 0.00131,
+      "idle": 0.00147,
       "walls": [
-        730,
-        731,
-        732,
-        730,
-        756,
-        755,
-        644,
-        878,
-        636
+        725,
+        724,
+        727,
+        726,
+        749,
+        748,
+        641,
+        876,
+        634
       ],
-      "peak": 0.00172
+      "peak": 0.00196
     },
     {
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "XJR400_1993_STOCK_WOOL",
-      "idle": 0.00131,
+      "idle": 0.00147,
       "walls": [
-        744,
+        739,
+        737,
         741,
-        746,
-        744,
-        747,
-        744,
-        687,
-        857,
-        674,
-        472,
-        677
+        736,
+        738,
+        736,
+        682,
+        850,
+        665,
+        464,
+        669
       ],
-      "peak": 0.00097
+      "peak": 0.00116
     },
     {
       "id": "STOCK",
       "name": "純正",
       "sound": "XJR400_1993_STOCK",
-      "idle": 0.00131,
+      "idle": 0.00147,
       "walls": [
-        741,
         737,
-        739,
-        735,
-        739,
+        732,
         736,
-        687,
-        471,
-        775,
-        453,
-        748
+        734,
+        731,
+        729,
+        682,
+        464,
+        768,
+        449,
+        743
       ],
-      "peak": 0.000544
+      "peak": 0.000535
     }
+  ],
+  "rubbing": [
+    0.783,
+    0.0119
   ]
 }

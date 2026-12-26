@@ -35,7 +35,7 @@
   "clutchTorque": 4.9,
   "fastIdle": {
     "rpm": 2500,
-    "opening": 0.00318,
+    "opening": 0.00334,
     "note": "Estimated, after the CB400T's: no published speed was found. `opening`: tools/fast-idle.mjs."
   },
   "note": "The carburetted one, BA-AC16, 2001 to 2007. Published by Honda: 42.0 x 35.6 mm, compression 9.2, 3.7 PS at 7,500 rpm, 3.6 N m at 6,500, primary ratio 4.437. It has no red zone: `redlineRpm`, by which its valve springs are picked, is where a maker of controllers says the injected model's own limiter stands, 9,400 to 9,500. An owner says the carburetted one has no limiter; none is given. Estimated: the idle. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 0.84, flywheel 1.76 (1.1 kg on two owners' scales, its mass taken to lie 40 mm out), clutch basket 0.05, big end 0.03, pin and journals 0.02, small end 0.01, cam 0.01; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://global.honda/jp/news/2002/2020121-ape.html http://dilts-japan.com/download/Enigma(APE50)Operation(JP).pdf https://minkara.carview.co.jp/userid/1506203/car/2210760/4031122/note.aspx https://minkara.carview.co.jp/userid/1506203/car/2210760/8038319/parts.aspx https://minkara.carview.co.jp/userid/2557588/car/2109457/4302415/note.aspx",
@@ -44,37 +44,37 @@
       "id": "PRETTY",
       "name": "PRETTY ショート管",
       "sound": "APE50_2001_PRETTY",
-      "idle": 0.0033,
+      "idle": 0.0038,
       "walls": [
-        695,
-        650,
-        582,
+        700,
+        654,
+        583,
         581
       ],
-      "peak": 0.00834
+      "peak": 0.00802
     },
     {
       "id": "SHORT",
       "name": "ショート管",
       "sound": "APE50_2001_SHORT",
-      "idle": 0.00334,
+      "idle": 0.0038,
       "walls": [
-        732,
-        663
+        730,
+        664
       ],
-      "peak": 0.0085
+      "peak": 0.0105
     },
     {
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "APE50_2001_STOCK_WOOL",
-      "idle": 0.00334,
+      "idle": 0.0038,
       "walls": [
-        729,
-        631,
+        726,
+        628,
         638,
-        373,
-        666
+        366,
+        668
       ],
       "peak": 0.000219
     },
@@ -82,15 +82,19 @@
       "id": "STOCK",
       "name": "純正",
       "sound": "APE50_2001_STOCK",
-      "idle": 0.00334,
+      "idle": 0.0038,
       "walls": [
-        719,
-        354,
-        707,
-        340,
-        667
+        721,
+        345,
+        710,
+        333,
+        670
       ],
-      "peak": 0.000117
+      "peak": 0.0000797
     }
+  ],
+  "rubbing": [
+    0.747,
+    0.00815
   ]
 }

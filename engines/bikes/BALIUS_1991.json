@@ -35,7 +35,7 @@
   "note": "Published: 249 cc, 45 PS at 15,000 rpm, 2.6 kgf m at 11,500; 49.0 x 33.1 mm, compression 12.2, primary ratio 3.291 (the 1996 40 PS model's table). The exhaust valves, 16.0 mm, are the ZXR250's published seat size, the head taken as shared. The valve timing was not found: the CBR250RR's is taken (engines/breathing.json). Read off photographs of two tachometers: the red zone, from 19,000. Estimated: the idle. No rev limiter is assumed. Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.33, rotor 0.91, clutch basket 0.4, big ends 0.14, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://manualmachine.com/kawasaki/zxr250/7768584-service-manual-04--engine--top--end/ https://www.autoby.jp/_ct/17320045/album/16787709/image/16859032 https://item.rakuten.co.jp/auc-pretty/c/0000000173/ Carburettors: Keihin CVK (https://news.webike.net/maintenance/245379/), a constant-vacuum type.",
   "fastIdle": {
     "rpm": 2500,
-    "opening": 0.00117,
+    "opening": 0.00128,
     "note": "Estimated, after the CB400T's: no published speed was found. `opening`: tools/fast-idle.mjs."
   },
   "pipes": [
@@ -43,31 +43,31 @@
       "id": "PRETTY_KIWAMI",
       "name": "PRETTY管 極",
       "sound": "BALIUS_1991_PRETTY_KIWAMI",
-      "idle": 0.00122,
+      "idle": 0.00144,
       "walls": [
-        837,
-        831,
-        834,
-        832,
-        855,
-        854,
-        721
+        786,
+        785,
+        788,
+        785,
+        799,
+        797,
+        699
       ],
-      "peak": 0.0108
+      "peak": 0.0101
     },
     {
       "id": "SHORT",
       "name": "ショート管",
       "sound": "BALIUS_1991_SHORT",
-      "idle": 0.00122,
+      "idle": 0.00145,
       "walls": [
-        838,
-        829,
-        834,
-        831,
-        853,
-        847,
-        722
+        787,
+        782,
+        785,
+        782,
+        796,
+        788,
+        671
       ],
       "peak": 0.0134
     },
@@ -75,41 +75,45 @@
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "BALIUS_1991_STOCK_WOOL",
-      "idle": 0.00121,
+      "idle": 0.00144,
       "walls": [
-        847,
-        844,
-        844,
-        842,
-        863,
-        859,
-        775,
-        1014,
+        802,
+        797,
+        803,
+        797,
+        813,
+        806,
+        747,
+        974,
         755,
-        491,
-        734
+        503,
+        740
       ],
-      "peak": 0.000548
+      "peak": 0.000562
     },
     {
       "id": "STOCK",
       "name": "純正",
       "sound": "BALIUS_1991_STOCK",
-      "idle": 0.00119,
+      "idle": 0.00142,
       "walls": [
-        836,
-        835,
-        839,
-        834,
-        856,
-        851,
-        780,
-        487,
-        858,
-        471,
-        828
+        799,
+        792,
+        798,
+        792,
+        802,
+        798,
+        761,
+        485,
+        862,
+        464,
+        822
       ],
-      "peak": 0.000395
+      "peak": 0.00039
     }
+  ],
+  "rubbing": [
+    0.775,
+    0.0123
   ]
 }

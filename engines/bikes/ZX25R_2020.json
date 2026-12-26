@@ -55,7 +55,7 @@
   "note": "Published: 249 cc, 50.0 x 31.8 mm, compression 11.5, 45 PS at 15,500 rpm, 21 N m at 13,000, primary ratio 2.900, exhaust valves 15.9 mm, the red zone from 17,000, the limiter at 18,000 and the idle, 1,500. The torque from 4,000 to 17,000 rpm is read off Kawasaki's graph, whose axes have no numbers: scaled by the published peaks. The valve timing was not found: that of its 400 cc sister, the ZX-4RR (55 before to 25 after, at 0.3 mm of lift), is taken. The opening in the sound files is the angle from seat to seat that makes the calculation's lift curve pass the measured lift at the measured angle (6.5 mm of lift taken). Estimated: how long the limiter cuts (0.06 s). Inertia (kg m^2, clutch pulled) is summed from estimated parts, in 10^-3: webs 1.2, rotor 0.91, clutch basket 0.51, big ends 0.13, pins and journals 0.2, small ends 0.07, cams 0.05; its range is taken as wide as the CBX400F's (0.63 to 1.67). The clutch's most (N m at the crank) is 1.35 of the greatest torque. Sources: https://www.scribd.com/document/714540028/ https://young-machine.com/2020/07/17/113000/ https://young-machine.com/2020/07/17/113531/ https://www.over.co.jp/ec/item/IovercN15827.html https://www.roadracingworld.com/news/2023-kawasaki-ninja-zx-4rr-intro-from-the-august-2023-issue-with-video/",
   "fastIdle": {
     "rpm": 3000,
-    "opening": 0.00123,
+    "opening": 0.00138,
     "note": "One owner's word. `opening`: tools/fast-idle.mjs."
   },
   "pipes": [
@@ -63,73 +63,77 @@
       "id": "FULL",
       "name": "4-2-1 フルエキ",
       "sound": "ZX25R_2020_FULL",
-      "idle": 0.00114,
+      "idle": 0.00139,
       "walls": [
-        844,
-        846,
-        846,
-        845,
-        904,
-        899,
-        745,
-        1059,
-        729
+        874,
+        875,
+        874,
+        877,
+        927,
+        926,
+        769,
+        1094,
+        748
       ],
-      "peak": 0.00373
+      "peak": 0.00391
     },
     {
       "id": "STRAIGHT",
       "name": "直管",
       "sound": "ZX25R_2020_STRAIGHT",
-      "idle": 0.00116,
+      "idle": 0.00144,
       "walls": [
-        850,
-        845,
-        844,
-        841,
-        903,
-        897,
-        745
+        874,
+        873,
+        874,
+        875,
+        926,
+        922,
+        760
       ],
-      "peak": 0.0129
+      "peak": 0.013
     },
     {
       "id": "STOCK_WOOL",
       "name": "純正 ウール入り",
       "sound": "ZX25R_2020_STOCK_WOOL",
-      "idle": 0.00115,
+      "idle": 0.00142,
       "walls": [
-        839,
-        838,
-        843,
-        841,
-        878,
-        877,
-        818,
-        711,
-        430,
-        701
+        874,
+        874,
+        873,
+        873,
+        901,
+        901,
+        882,
+        743,
+        437,
+        725
       ],
-      "peak": 0.000712
+      "peak": 0.000695
     },
     {
       "id": "STOCK",
       "name": "純正",
       "sound": "ZX25R_2020_STOCK",
-      "idle": 0.00115,
+      "idle": 0.00142,
       "walls": [
-        829,
-        834,
-        823,
-        835,
-        862,
-        868,
-        399,
-        866,
+        844,
+        844,
+        845,
+        844,
+        867,
+        867,
+        400,
+        896,
         415,
-        849
+        869
       ],
-      "peak": 0.000212
+      "peak": 0.000154
     }
+  ],
+  "rubbing": [
+    0.891,
+    0.012
   ]
 }

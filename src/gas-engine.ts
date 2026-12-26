@@ -48,6 +48,8 @@ export interface GasEngineFacts {
   readonly idle: number;
   /** Degrees before the top: at idle, and from `rpm` on; between, a line from a fifth over the idle's speed. */
   readonly spark: { readonly idle: number; readonly full: number; readonly rpm: number };
+  /** A four-stroke's rubbing, bar: standing, and what is added at 1,000 rpm, which grows as the square (`tools/friction.mjs`). */
+  readonly rubbing?: readonly [number, number] | undefined;
   /** The gears by which it is started, where they were found. */
   readonly gears?: { readonly electric?: Gears | undefined; readonly kick?: Gears | undefined };
   readonly limiter?: { readonly rpm: number; readonly cutSeconds: number } | undefined;
@@ -104,12 +106,13 @@ export const TYPICAL = Object.freeze({
 });
 /**
  * Chen and Flynn's friction, bar: standing, over the peak pressure, over the crank pin's m/s, and its square, with the
- * numbers x-engineer.org's page on mechanical efficiency gives them for a petrol engine. It is a
- * four-stroke's. A two-stroke's crank on rollers alone has less (Blair: 3150 Pa over the piston's mean m/s), but with
+ * numbers x-engineer.org's page on mechanical efficiency gives them for a petrol engine. A four-stroke of ours has `rubbing`
+ * in place of the first and the last two, from a law measured on motorcycles; the third is left it for what cold oil adds. For a
+ * two-stroke none was found. Its crank on rollers alone has less (Blair: 3150 Pa over the piston's mean m/s), but with
  * the clutch pulled that crank also drags the primary gears, the clutch's oil and the generator, of which no measured
  * values were found: by Blair's alone the revs take twice as long to fall. So it stands for the whole, an estimate.
  */
-const FRICTION = [0.3, 0.006, 0.05, 0.00085] as const;
+export const FRICTION = [0.3, 0.006, 0.05, 0.00085] as const;
 /**
  * The share of a sharp-edged square hole that a jet fills, at `ratio` of the pressures before and behind it: measured
  * from 1.15 to 3.2 (Callaghan and Bowden, NACA TN 1947), one line for a jet slower than sound and one for a choked one.
@@ -240,7 +243,7 @@ export class GasEngine {
   /** Holds the crank at a speed, for measuring; then `work` is what the gas gave less friction, J. */
   held: number | null = null;
   work = 0;
-  /** The gas's own work, and friction's, J. */
+  /** The gas's own work, J. */
   gasWork = 0;
   private omega = 0;
   private plates = 0;
@@ -792,11 +795,13 @@ export class GasEngine {
       peak += cylinder.lastPeak / this.cylinders.length;
     }
     const pin = (omega * facts.stroke) / 2;
-    const bars = FRICTION[0] + FRICTION[1] * peak + FRICTION[2] * this.rubs * pin + FRICTION[3] * pin * pin;
-    const rubbing = (this.lossScale * bars * 1e5 * this.swept * this.cylinders.length) / (2 * TURN);
+    const { rubbing } = facts;
+    const warm = rubbing ? rubbing[0] + rubbing[1] * (this.rpm / 1000) ** 2 : FRICTION[0] + FRICTION[2] * pin + FRICTION[3] * pin * pin;
+    const bars = warm + FRICTION[1] * peak + FRICTION[2] * (this.rubs - 1) * pin;
+    const drags = (this.lossScale * bars * 1e5 * this.swept * this.cylinders.length) / (2 * TURN);
     this.gasWork += work;
-    this.work += work - rubbing * turned;
-    this.heat += rubbing * turned;
+    this.work += work - drags * turned;
+    this.heat += drags * turned;
     const drag = this.gear === 0 ? 0 : facts.clutchTorque * this.plates ** DRIVE.clutchPower;
     if (this.held !== null) this.rpm = this.held;
     else {
@@ -804,7 +809,7 @@ export class GasEngine {
       // From a stand only what turns it counts: the gas has leaked to rest.
       const angle = Math.max(turned, turns > 0 ? 1e-6 : 0);
       // Work over the sample is the change of the crank's energy.
-      const gives = work + (turns - rubbing - drag) * angle;
+      const gives = work + (turns - drags - drag) * angle;
       this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * gives) / (facts.inertia * this.weight + this.starting.inertia)));
       if (this.omega === 0) this.caught = false;
     }
