@@ -43,6 +43,8 @@ export interface CallMessage {
   readonly divisor?: RateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
+  /** How loud the starter and the kick are, of what is calculated. */
+  readonly startsLoud?: number;
   /** The compressor's: 1 is none. */
   readonly ratio?: number;
   /** The key: off, the engine dies. */
@@ -111,8 +113,8 @@ export class CallSim {
     this.upsampler = new Upsampler(divisor);
     this.raised = divisor;
     if (!last) return;
-    const { throttle, clutch, key, gear, weight, lossScale } = last;
-    Object.assign(this.engine, { throttle, clutch, key, gear, weight, lossScale });
+    const { throttle, clutch, key, gear, weight, lossScale, startsLoud } = last;
+    Object.assign(this.engine, { throttle, clutch, key, gear, weight, lossScale, startsLoud });
     if (runs) this.engine.start();
   }
 
@@ -147,6 +149,7 @@ export class CallSim {
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
     if (message.ratio !== undefined) this.compressor.ratio = message.ratio;
+    if (message.startsLoud !== undefined) engine.startsLoud = message.startsLoud;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
     if (message.rush !== undefined) this.rush = engine.rush = message.rush;
     if (message.choke !== undefined) {

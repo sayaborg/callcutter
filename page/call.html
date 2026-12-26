@@ -100,6 +100,8 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <input type="range" id="loss" min="50" max="200" step="5" value="100">
     <label for="ratio">コンプ（強いほどアイドリングが大きい）<output id="ratioOut"></output></label>
     <input type="range" id="ratio" min="1" max="4" step="0.1">
+    <label for="starts">セルとキックの音<output id="startsOut"></output></label>
+    <input type="range" id="starts" min="0" max="4" step="0.1">
     <label for="divisor">音の細かさ
       <select id="divisor"><option value="1">48 kHz</option><option value="2" selected>24 kHz</option><option value="4">12 kHz（軽い）</option></select></label>
     <label for="rush">置いた後や冷えた始動の、暖まる速さ
@@ -108,7 +110,7 @@ aside p { margin: 14px 0 0; font-size: 15px; }
     <p><button type="button" id="reset">調整を元に戻す</button></p>
   </details>
   <p>キー操作：アクセルはスペースで全開、1〜9で10〜90%。半クラは Z・X・C・V で30・40・50・60%。Enter を押すたびに、キーオン、始動、クラッチを切る、2速に入れる、の順に進みます（セルはかかるまで押し続け、キックは1回ずつ）。キックは、短く鋭く押すほど強く踏み、弱いとかからないことがあります。クラッチのつながったまま2速に入れるとエンストします。後ろのブレーキをかけている想定なので、車体は動きません。車両や管を替えると、エンジンはかけ直しになります。</p>
-  <p>アイドリングが聞こえるように、コンプで音の強弱を縮めています。「コンプ」を左端にすると、計算したままの強弱になります。3m離れて立ち、道路に返る音も一緒に聴く位置です。</p>
+  <p>アイドリングが聞こえるように、コンプで音の強弱を縮めています。「コンプ」を左端にすると、計算したままの強弱になります。セルとキックの音も録音ではなく計算で、歯車の歯数、ペダルの重さ、ケースの響きは推定です。3m離れて立ち、道路に返る音も一緒に聴く位置です。</p>
   <p>「純正」の消音器の中身は、RZ250（図面から）のほかは推定です。「純正 ウール入り」は、聴いて選んだ中身で、実車の再現ではありません。</p>
   <p>音が出ない時は、iPhoneの消音モードを切ってください。</p>
 </div></aside>
@@ -338,16 +340,18 @@ $('bike').addEventListener('change', (event) => {
 drawPipes();
 $('pipes').addEventListener('change', (event) => { set({ pipe: event.target.value }); event.target.blur(); });
 const tune = () => {
-  const weight = +$('weight').value, loss = +$('loss').value, ratio = +$('ratio').value;
+  const weight = +$('weight').value, loss = +$('loss').value, ratio = +$('ratio').value, startsLoud = +$('starts').value;
   $('weightOut').textContent = weight.toFixed(1) + '倍';
   $('lossOut').textContent = loss + '%';
   $('ratioOut').textContent = ratio === 1 ? 'なし' : ratio.toFixed(1);
-  set({ weight, lossScale: loss / 100, ratio });
+  $('startsOut').textContent = startsLoud ? startsLoud.toFixed(1) + '倍' : 'なし';
+  set({ weight, lossScale: loss / 100, ratio, startsLoud });
 };
 const reset = () => {
   $('weight').value = CC.DRIVE.weight;
   $('loss').value = 100;
   $('ratio').value = CC.RATIO;
+  $('starts').value = 1;
   $('divisor').value = 2;
   $('rush').value = 20;
   tune();
@@ -356,6 +360,7 @@ const reset = () => {
 $('weight').addEventListener('input', tune);
 $('loss').addEventListener('input', tune);
 $('ratio').addEventListener('input', tune);
+$('starts').addEventListener('input', tune);
 $('reset').addEventListener('click', reset);
 $('divisor').addEventListener('change', () => set({ divisor: +$('divisor').value }));
 reset();

@@ -8,6 +8,7 @@ import { GasEngine, portShare } from '../src/gas-engine.js';
 import { RealSpace } from '../src/real-space.js';
 import { Ground } from '../src/ground.js';
 import { Inlet } from '../src/inlet.js';
+import { Starting } from '../src/starting.js';
 import { TubeGas } from '../src/tube-gas.js';
 import { Compressor } from '../src/compressor.js';
 import { Upsampler } from '../src/upsampler.js';
@@ -566,7 +567,7 @@ test('started cold on its fast idle a four-stroke turns faster as it warms, and 
     assert.ok(engine.warmth.share > 0.5 && (id === 'KH250_1976' || warm > 1.1 * cold), `${id}: ${cold}, ${warm}`);
     engine.choke = 0;
     // Not yet quite warm, a two-stroke idles low.
-    run(engine, 9);
+    run(engine, 13);
     const idle = mean(3);
     assert.equal(engine.state, 'running');
     assert.ok(Math.abs(idle / bike.engine.idleRpm - 1) < 0.15, `${id}: ${idle}`);
@@ -607,6 +608,39 @@ test('a hard kick starts an engine and a weak one, met by its squeeze, may not',
   };
   assert.ok(kicks(1) <= 3);
   assert.ok(kicks(0.4) > 4);
+});
+
+test('a starter whines as its teeth meet, higher where the crank turns faster, and is silent once it has stopped', () => {
+  const dt = 1 / 48000;
+  const starting = new Starting(4e-4, dt);
+  /** The share of the sound at `tone`, Hz, in half a second. */
+  const hears = (rpm, tone) => {
+    let [c, s] = [0, 0];
+    for (let n = 0; n < 24000; n++) {
+      starting.button = true;
+      starting.step((rpm * Math.PI) / 30, true);
+      const x = starting.sound();
+      c += x * Math.cos(2 * Math.PI * tone * n * dt);
+      s += x * Math.sin(2 * Math.PI * tone * n * dt);
+    }
+    return Math.hypot(c, s);
+  };
+  // 180 pairs of teeth to the crank's turn.
+  assert.ok(hears(300, 900) > 10 * hears(300, 960));
+  assert.ok(hears(320, 960) > 10 * hears(320, 900));
+  starting.button = false;
+  for (let n = 0; n < 48000 * 2; n++) {
+    starting.step(0, true);
+    starting.sound();
+  }
+  assert.equal(starting.sound(), 0);
+  // The pedal strikes, comes back, and only then can be kicked again.
+  starting.kick(1);
+  let turns = 0;
+  for (let n = 0; n < 48000 * 1.5; n++) turns += starting.step(30, true) > 0 ? 1 : 0;
+  assert.ok(turns > 0);
+  starting.kick(1);
+  assert.ok(starting.step(30, true) > 0);
 });
 
 test('in neutral the clutch is not felt', () => {

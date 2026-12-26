@@ -6,6 +6,7 @@ import { AIR, CHOKED, criticalRatio, endFlow, headIntoTube, headOutOfTube, Space
 import { GasLine } from './gas-line.js';
 import { Inlet } from './inlet.js';
 import { camLift, CamValve } from './cam-valve.js';
+import { Starting } from './starting.js';
 import { Stream } from './stream.js';
 import { TubeGas } from './tube-gas.js';
 import { Wall } from './wall.js';
@@ -120,19 +121,6 @@ const EDDIES = 7.5;
 /** Lighthill's constant of a jet's noise: the power it radiates over (rho^2 / rho0) U^8 D^2 / c0^5, the jet's rho and the air's. */
 const JET = 6e-5;
 
-/** The rider lets the starter's button go once the engine turns itself this much faster than its motor can. */
-const AWAY = 1.5;
-/** What turns a standing engine. No maker gives any of it: typical values. */
-export const STARTS = Object.freeze({
-  /** An electric starter: a motor whose pull falls in a line to none at `freeRpm` of the crank; its most, W to each m^3 swept. */
-  electric: { freeRpm: 450, power: 1e6 },
-  /**
-   * A kick: the foot's push on the pedal, N, which falls in a line to none at `fastest`, m/s; the pedal's way, m; and how often
-   * the crank turns the while.
-   */
-  kick: { push: 700, fastest: 3, way: 0.3, turns: 1.5 },
-});
-
 /** None measured: the first two by K's ear, the rest the bars' and the starter's feel. */
 export const DRIVE = Object.freeze({
   /** Every engine's estimated inertia is multiplied by this: by the estimate alone revs came and went too quickly. */
@@ -229,12 +217,13 @@ export class GasEngine {
   clutch = 0;
   weight: number = DRIVE.weight;
   lossScale = 1;
+  /** How loud the starter and the kick are, of what is calculated. */
+  startsLoud = 1;
   /** The key: without it no spark, and no electric starter. An injected engine gets no fuel either. */
   key = true;
   /** The clutch is felt only in a gear, whichever: the wheel stands. */
   gear = 1;
-  /** The starter's button. Its freewheel lets go of an engine that has got away. */
-  starter = false;
+  private readonly starting: Starting;
   cut = false;
   /** How far the starting device is pulled, 0 to 1. An injected engine lets it go by itself as it warms. */
   choke = 0;
@@ -253,9 +242,6 @@ export class GasEngine {
   gasWork = 0;
   private omega = 0;
   private plates = 0;
-  /** How hard the foot is on the pedal, 0 to 1, and how far the pedal has still to go, m. */
-  private foot = 0;
-  private pedal = 0;
   /** Whether a charge has lit since the crank last stood. */
   private caught = false;
   private cutLeft = 0;
@@ -358,6 +344,7 @@ export class GasEngine {
     const { runner, column, friction } = TYPICAL;
     if (this.plenum) this.trunk = new Inlet(null, { bore, before: column - runner, behind: runner, friction }, this.plenum, rate);
     const opens = this.middle() - (this.valve().open * this.period) / 2;
+    this.starting = new Starting(this.swept * primaries.length, this.dt);
     this.cylinders = primaries.map((primary, i) => {
       const { down, up, stream } = lines(primary);
       meet(primary.to, primary.diameter, stream, down, up, rub(primary, 1));
@@ -437,35 +424,21 @@ export class GasEngine {
     return this.omega === 0 ? 'stopped' : this.caught ? 'running' : 'cranking';
   }
 
+  /** The starter's button. */
+  get starter(): boolean {
+    return this.starting.button;
+  }
+  set starter(held: boolean) {
+    this.starting.button = held;
+  }
   /** Holds the starter's button until the engine has got away from it. */
   start(): void {
-    this.starter = true;
+    this.starting.button = true;
   }
 
   /** One kick, `strength` 0 to 1; none while the pedal is on its way. */
   kick(strength = 1): void {
-    if (this.pedal > 0) return;
-    this.foot = strength;
-    this.pedal = STARTS.kick.way;
-  }
-
-  /** What the starter and the foot turn the crank with, N m. */
-  private turning(): number {
-    const { omega, dt } = this;
-    let torque = 0;
-    if (this.starter && this.key) {
-      const { freeRpm, power } = STARTS.electric;
-      const free = freeRpm * RADIANS;
-      if (omega >= AWAY * free) this.starter = false;
-      else if (omega < free) torque += ((4 * power * this.swept * this.cylinders.length) / free) * (1 - omega / free);
-    }
-    if (this.pedal > 0) {
-      const { push, fastest, way, turns } = STARTS.kick;
-      const arm = way / (TURN * turns);
-      torque += Math.max(0, push * this.foot * (1 - (omega * arm) / (fastest * this.foot))) * arm;
-      this.pedal -= Math.max(omega * arm, 1e-3 * fastest) * dt;
-    }
-    return torque;
+    this.starting.kick(strength);
   }
 
   /** `seconds` have passed: what the walls and the oil took in warms them. */
@@ -825,12 +798,12 @@ export class GasEngine {
     const drag = this.gear === 0 ? 0 : facts.clutchTorque * this.plates ** DRIVE.clutchPower;
     if (this.held !== null) this.rpm = this.held;
     else {
-      const turns = this.turning();
+      const turns = this.starting.step(omega, this.key);
       // From a stand only what turns it counts: the gas has leaked to rest.
       const angle = Math.max(turned, turns > 0 ? 1e-6 : 0);
       // Work over the sample is the change of the crank's energy.
       const gives = work + (turns - rubbing - drag) * angle;
-      this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * gives) / (facts.inertia * this.weight)));
+      this.omega = Math.sqrt(Math.max(0, omega * omega + (2 * gives) / (facts.inertia * this.weight + this.starting.inertia)));
       if (this.omega === 0) this.caught = false;
     }
 
@@ -894,7 +867,7 @@ export class GasEngine {
       }
     }
     this.warm();
-    return heard;
+    return heard + this.startsLoud * this.starting.sound();
   }
 
   /** The streams take in what has come, and cool by the walls. */
