@@ -21,10 +21,20 @@
   },
   "start": {
     "electric": {
-      "crankRpm": null
+      "crankRpm": null,
+      "gears": [
+        [
+          null,
+          56
+        ],
+        [
+          10,
+          51
+        ]
+      ]
     },
     "kick": null,
-    "note": "Electric alone. How fast the starter turns the engine was not found."
+    "note": "Electric alone. How fast the starter turns the engine was not found. `gears`: teeth of each pair, from the motor to the crank, from a dealer's copy of Honda's parts list (the motor's own pinion was not found; the whine of a relative's starter, the CBR250RR's, fits 51 and not the 61 another dealer gives): https://www.bike-parts-honda.es/honda-motocicleta/250-MOTO/JADE/1992/CB250FN/Motor/EMBRAGUE-DE-ARRANQUE/100878/E_06/1/34582"
   },
   "inertia": {
     "value": 0.0032,

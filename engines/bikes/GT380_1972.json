@@ -23,9 +23,23 @@
     "electric": null,
     "kick": {
       "turns": null,
-      "lever": null
+      "lever": null,
+      "gears": [
+        [
+          36,
+          29
+        ],
+        [
+          29,
+          21
+        ],
+        [
+          68,
+          24
+        ]
+      ]
     },
-    "note": "Kick alone. How often a stroke of the kick turns the crank and its lever's length were not found."
+    "note": "Kick alone. How often a stroke of the kick turns the crank and its lever's length were not found. `gears`: teeth of each pair, from the pedal's shaft to the crank, from Suzuki's parts catalogue, their order read off its drawings: the crank turns 4.857 times to the shaft's once. https://www.oldjapanesebikes.com/mraxl_GT_Resource/manuals/partsgt380/index.php (figures 7, 17, 18, 20)"
   },
   "inertia": {
     "value": 0.0096,
