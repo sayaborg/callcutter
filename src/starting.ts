@@ -47,9 +47,9 @@ export const STARTS = Object.freeze({
     play: 0.005,
     foot: 5,
     stays: 0.6,
-    back: 1.5,
-    clicks: 3,
-    pawl: 0.03,
+    back: 1,
+    clicks: 7,
+    pawl: 0.3,
     gears: [
       [36, 29],
       [29, 21],
@@ -66,17 +66,19 @@ export const STARTS = Object.freeze({
   /** How long metal strikes metal, s. */
   strikes: 0.0004,
   /**
-   * The casing: plates of cast aluminium held at their edges, the covers and the wall between them, each so long, so high
-   * and so thick, m; how they are damped, bolted on gaskets with oil behind them; and how much of the bearings' force, which
-   * pulls along the wall, bends it.
+   * The casing: plates of cast aluminium held at their edges, the covers and the walls, each so long, so high and so thick, m;
+   * how they are damped; and how much of the bearings' force, which pulls along the wall, bends it, a guess. The plates' sizes
+   * and damping are chosen by recordings of real starters (three JADEs, a CBR250RR), loudest at 1,250 to 2,000 Hz, and of
+   * kicks' blows, which take 16 to 60 ms to fall 20 dB.
    */
   casing: {
     plates: [
-      [0.2, 0.16, 0.005],
-      [0.16, 0.14, 0.004],
-      [0.12, 0.1, 0.004],
+      [0.16, 0.13, 0.006],
+      [0.14, 0.12, 0.006],
+      [0.13, 0.1, 0.005],
+      [0.11, 0.09, 0.004],
     ] as readonly (readonly [number, number, number])[],
-    damping: 0.03,
+    damping: 0.01,
     bends: 0.01,
   },
 });
