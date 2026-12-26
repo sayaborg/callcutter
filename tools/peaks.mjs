@@ -16,15 +16,18 @@ for (const bike of await loadBikes()) {
     const engine = new GasEngine(pipe.sound, gasFacts(bike, pipe), RATE);
     const upsampler = new Upsampler(2);
     let most = 0;
+    let stalls = 0;
     engine.start();
     for (const [seconds, throttle] of PLAY) {
       engine.throttle = throttle;
       for (let n = 0; n < seconds * RATE; n++) {
         upsampler.push(engine.step());
         for (const x of upsampler.ready) most = Math.max(most, Math.abs(x));
+        // An engine that did not catch, or stalled, is started again.
+        if (engine.state === 'stopped' && !engine.starter && ++stalls) engine.start();
       }
     }
-    console.log(bike.id, pipe.id, (20 * Math.log10(most)).toFixed(1));
+    console.log(bike.id, pipe.id, (20 * Math.log10(most)).toFixed(1), stalls ? `started again ${stalls} times` : '');
     peaks.push(+most.toPrecision(3));
   }
   const file = new URL(`../engines/bikes/${bike.id}.json`, import.meta.url);

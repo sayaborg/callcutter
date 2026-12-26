@@ -74,8 +74,9 @@ readily. The GT380's published jet is one of the two smallest beside those that 
 runs at 0.75 to 0.8 of the fuel its air needs. No other guess at its inlet port or its crankcase mends that, and no jet is fitted to the power.
 
 It is heard as it is calculated: `src/upsampler.ts` brings it to the output's rate, `src/ground.ts` adds the road's one echo,
-for an ear 1.5 m up and 3 m away (places chosen, not measured), and nothing evens out its strong and weak, so an idle lies 20
-to 45 dB under an open throttle. Each pipe's greatest pressure (`peak`) stands 3 dB below the top: so the page does not tell
+for an ear 1.5 m up and 3 m away (places chosen, not measured), where an idle lies 20 to 45 dB
+under an open throttle. K could not hear it there, so a compressor (`src/compressor.ts`) halves that, in dB; the page's slider at
+1 takes it out. Each pipe's greatest pressure (`peak`) stands 3 dB below the top: so the page does not tell
 how much louder one pipe is than another.
 
 At 24 kHz, the page's usual rate, a tube reads a value between two samples on a cubic wherever no shock is near, and a

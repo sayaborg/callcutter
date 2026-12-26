@@ -9,6 +9,7 @@ import { RealSpace } from '../src/real-space.js';
 import { Ground } from '../src/ground.js';
 import { Inlet } from '../src/inlet.js';
 import { TubeGas } from '../src/tube-gas.js';
+import { Compressor } from '../src/compressor.js';
 import { Upsampler } from '../src/upsampler.js';
 import { GasLine } from '../src/gas-line.js';
 import { Stream } from '../src/stream.js';
@@ -641,6 +642,27 @@ test('raised to the output\'s rate a tone stays what it was, with nothing beside
       assert.ok(Math.abs(heard[n - 1] + heard[n + 1] - 2 * Math.cos(w / divisor) * heard[n]) < 1e-3);
     assert.ok(Math.max(...heard.slice(-200)) > 0.99);
   }
+});
+
+test('the compressor halves a sound\'s spread in dB, and lets nothing past the top', () => {
+  const RATE = 48000;
+  const heard = (compressor, loud) => {
+    let sum = 0;
+    let most = 0;
+    for (let n = 0; n < RATE; n++) {
+      const y = compressor.process(loud * Math.sin((2 * Math.PI * 200 * n) / RATE));
+      if (n >= RATE / 2) sum += y * y;
+      most = Math.max(most, Math.abs(y));
+    }
+    assert.ok(most <= 1, `${most}`);
+    return 10 * Math.log10(sum / (RATE / 2));
+  };
+  const compressor = new Compressor(RATE, 2);
+  // From quiet straight to the loudest, as a throttle thrown open.
+  const [quiet, loud] = [heard(compressor, 0.01), heard(compressor, 1)];
+  assert.ok(Math.abs(loud - quiet - 20) < 0.1, `${loud - quiet}`);
+  compressor.ratio = 1;
+  assert.equal(compressor.process(0.3), 0.3);
 });
 
 test("the road gives a click back once, a millisecond later and weaker", () => {

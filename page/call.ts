@@ -1,5 +1,6 @@
 // The call simulator: the chosen vehicle's engine under two bars, the throttle and the clutch, heard through the pipe that
 // is fitted.
+import { Compressor } from '../src/compressor.js';
 import { DRIVE, GasEngine, type GasEngineFacts } from '../src/gas-engine.js';
 import { Ground } from '../src/ground.js';
 import { type RateDivisor, Upsampler } from '../src/upsampler.js';
@@ -9,10 +10,11 @@ import { WARM } from '../src/warmth.js';
 export { DRIVE, WARM };
 
 /**
- * Where the greatest pressure of a pipe stands in the output: 3 dB below its top, for the echo's sake. Nothing else is done
- * to the sound, so an idle is as much weaker than an open throttle as it is calculated.
+ * Where the greatest pressure of a pipe stands in the output: 3 dB below its top, for the echo's sake.
  */
 const LOUDEST = 0.7;
+/** How far the compressor narrows the strong and the weak, in dB, for K, who could not hear the idles: the game's own 2. */
+export const RATIO = 2;
 
 /** A bike as the page carries it (`build-call.mjs`). */
 export interface CallBike {
@@ -41,6 +43,8 @@ export interface CallMessage {
   readonly divisor?: RateDivisor;
   readonly weight?: number;
   readonly lossScale?: number;
+  /** The compressor's: 1 is none. */
+  readonly ratio?: number;
   /** The key: off, the engine dies. */
   readonly key?: boolean;
   /** The electric starter's button, as long as it is held. */
@@ -76,6 +80,7 @@ export class CallSim {
   private upsampler!: Upsampler;
   private raised = 0;
   private readonly ground: Ground;
+  private readonly compressor: Compressor;
   private stood = 0;
   private rush = 20;
   private ridden = true;
@@ -86,6 +91,7 @@ export class CallSim {
     private readonly rate: number,
   ) {
     this.ground = new Ground(rate);
+    this.compressor = new Compressor(rate, RATIO);
     this.bike = bikes[0]!;
     this.pipe = this.bike.pipes[0]!;
     this.build();
@@ -140,6 +146,7 @@ export class CallSim {
     if (message.throttle !== undefined) engine.throttle = message.throttle;
     if (message.clutch !== undefined) engine.clutch = message.clutch;
     if (message.weight !== undefined) engine.weight = message.weight;
+    if (message.ratio !== undefined) this.compressor.ratio = message.ratio;
     if (message.lossScale !== undefined) engine.lossScale = message.lossScale;
     if (message.rush !== undefined) this.rush = engine.rush = message.rush;
     if (message.choke !== undefined) {
@@ -163,8 +170,8 @@ export class CallSim {
 
   /** Fills `out` (any length) with sound, the engine following its bars. */
   process(out: Float32Array): void {
-    const { engine, upsampler, ground, divisor, rate } = this;
-    const gain = LOUDEST / this.pipe.peak;
+    const { engine, upsampler, ground, compressor, divisor, rate } = this;
+    const { peak } = this.pipe;
     const clock: { now(): number } = (globalThis as { performance?: { now(): number } }).performance ?? Date;
     const started = clock.now();
     for (let i = 0; i < out.length; i++) {
@@ -172,7 +179,7 @@ export class CallSim {
         upsampler.push(engine.step());
         this.raised = 0;
       }
-      out[i] = gain * ground.process(upsampler.ready[this.raised++]!);
+      out[i] = LOUDEST * compressor.process(ground.process(upsampler.ready[this.raised++]!) / peak);
     }
     this.ride(out.length / rate);
     const spent = (clock.now() - started) / 1000 / (out.length / rate);
