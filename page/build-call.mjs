@@ -1,4 +1,4 @@
-// Builds the call page, one file: bundles call.ts and lays it and the bikes into call.html.  -> page/call-index.html
+// Builds the call page, one file: bundles call.ts and lays it, the bikes and their photographs into call.html.  -> page/call-index.html
 import { buildSync } from 'esbuild';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadBikes } from '../tests/bikes.mjs';
@@ -44,12 +44,16 @@ const data = ORDER.map((id) => {
     pipes: bike.pipes.map(({ id, name, sound, idle, walls, peak }) => ({ id, name, sound, idle, walls, peak })),
   };
 });
+// Each one's photograph and what must be said of it (photos/README.md).
+const photos = JSON.parse(readFileSync(here('photos/photos.json'), 'utf8'));
+for (const { id } of data) photos[id].image = `data:image/webp;base64,${readFileSync(here(`photos/${id}.webp`)).toString('base64')}`;
 writeFileSync(
   here('call-index.html'),
   readFileSync(here('call.html'), 'utf8')
     .replace('__FONTS__', () => fonts)
     .replace('__BUNDLE__', () => bundle('call.ts', 'CC'))
     .replace('__DIALS__', () => bundle('clusters.ts', 'DIALS'))
-    .replace('__BIKES__', () => JSON.stringify(data)),
+    .replace('__BIKES__', () => JSON.stringify(data))
+    .replace('__PHOTOS__', () => JSON.stringify(photos)),
 );
 for (const { name, pipes } of data) console.log(`${name}: ${pipes.map((pipe) => pipe.name).join(', ')}`);
